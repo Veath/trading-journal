@@ -1,6 +1,6 @@
 # 原帖索引（2026）
 
-采集范围：[@Keyshotvv](https://x.com/Keyshotvv) 的「帖子」页（原创推文 513 条，2026-02-02 起）和「回复」页（1003 条，2026-02-06 起），截至 2026-11-18，共 1516 条。其中：
+截至 2026-11-23，已从 [@Keyshotvv](https://x.com/Keyshotvv) 的「帖子」页采集 531 条原创推文（2026-02-02 起），从「回复」页采集 1073 条（2026-02-06 起），共 1604 条。
 
 - 原创推文多为交易记录、复盘和长帖观点，是提炼的主要来源；回复里 20 字以上的约 190 条，其余多为简短回复和闲聊
 - 2026 年 1 月和 6–8 月几乎没有内容
@@ -318,3 +318,17 @@
 | 11-14 | 工具 | 答疑：HH / HL 对日内参考意义大、只用 EMA20、不看成交量、抵扣价只适合强趋势 [↗](https://x.com/Keyshotvv/status/2121637842283802909) [↗](https://x.com/Keyshotvv/status/2121414197355618661) [↗](https://x.com/Keyshotvv/status/2122132024962302362) [↗](https://x.com/Keyshotvv/status/2121819712111751605) |
 | 11-15 | 止盈 | 纽元 11-10：盈亏比按左边最低点算，TP1 在上涨波段 50% [↗](https://x.com/Keyshotvv/status/2121819261589131401) |
 | 11-15 | 学习 | 答疑：直接看 ICT 原版、往死里看、体系完整 = 每笔有理有据、实盘敢开敢持仓 [↗](https://x.com/Keyshotvv/status/2121589567660978254) [↗](https://x.com/Keyshotvv/status/2121486217846173963) [↗](https://x.com/Keyshotvv/status/2121970883942318311) [↗](https://x.com/Keyshotvv/status/2121974158167032285) [↗](https://x.com/Keyshotvv/status/2121426769907749286) [↗](https://x.com/Keyshotvv/status/2121557187038212358) [↗](https://x.com/Keyshotvv/status/2121567189279125708) [↗](https://x.com/Keyshotvv/status/2121484812951359636) [↗](https://x.com/Keyshotvv/status/2121553685058924874) [↗](https://x.com/Keyshotvv/status/2121400454571872392) |
+| 11-19 | 心态 | 靠希望扛单的负担。纳指和美元方向看不清、连续看错后休息 [↗](https://x.com/Keyshotvv/status/2123298963545870660) [↗](https://x.com/Keyshotvv/status/2123325897470366028) |
+| 11-19 | 方向 | 用交易周期 EMA20 辅助区分回调和转折，结合日线、周线趋势 [↗](https://x.com/Keyshotvv/status/2123328491349532812) [↗](https://x.com/Keyshotvv/status/2123335089794973928) |
+| 11-19 | 统计 | 外盘、内盘的胜率及平均净 R，自述口径包括亏损单 [↗](https://x.com/Keyshotvv/status/2123334777780773286) [↗](https://x.com/Keyshotvv/status/2123342994179051620) |
+| 11-19 至 11-20 | 时段 | 纳指欧盘可做，23 点后不开仓是他沿用的夏令时习惯 [↗](https://x.com/Keyshotvv/status/2123445384299307504) [↗](https://x.com/Keyshotvv/status/2123446719321149528) [↗](https://x.com/Keyshotvv/status/2123452268246974859) |
+| 11-20 | 进场 | AUDJPY 干净的 EQH 清扫可等 5M 收盘入场。进场周期缩短时，单笔风险额度不自动下调 [↗](https://x.com/Keyshotvv/status/2123455130020593731) [↗](https://x.com/Keyshotvv/status/2123669677587234859) |
+| 11-20 | 交易 | 1M 交易和数笔同价 TP 未能同时成交的经历，欧盘周五短单（图片帖），纳指近一个月复盘（视频帖） [↗](https://x.com/Keyshotvv/status/2123667542476763326) [↗](https://x.com/Keyshotvv/status/2123716554886176872) [↗](https://x.com/Keyshotvv/status/2123701609427591461) |
+| 11-20 | 学习 | 用可验证的成绩筛选学习对象，跟随他人观点前先梳理交易逻辑 [↗](https://x.com/Keyshotvv/status/2123786424604676450) [↗](https://x.com/Keyshotvv/status/2123795557097652649) |
+| 11-21 | 心态 | 区分方向判断与执行。答疑图标清开仓点、SL 和 TP。连续看错时停手，持仓周期按性格选择 [↗](https://x.com/Keyshotvv/status/2123934380007780769) [↗](https://x.com/Keyshotvv/status/2123953118048379030) [↗](https://x.com/Keyshotvv/status/2123957230823526740) [↗](https://x.com/Keyshotvv/status/2124153591107862746) |
+| 11-21 至 11-22 | 进场 | 高级别清扫收信号 K 后先观察，出现位移再下切找小级别回踩信号，止损按入场级别。关键位置有次级别信号时可先试，清扫反应偏弱视为失败 [↗](https://x.com/Keyshotvv/status/2123981659334734023) [↗](https://x.com/Keyshotvv/status/2123981725705605609) [↗](https://x.com/Keyshotvv/status/2124024023852237245) [↗](https://x.com/Keyshotvv/status/2124151826023067978) [↗](https://x.com/Keyshotvv/status/2124179636368392365) |
+| 11-21 | 管理 | 按目标价止盈，持仓中移动止损，走势改变时提前离场。USDCHF 案例用 IFVG 收盘入场，第一个摆动点做好保本 [↗](https://x.com/Keyshotvv/status/2123981893775626442) [↗](https://x.com/Keyshotvv/status/2124154531944759645) |
+| 11-21 | 流动性 | CRT 交易第三根 K 线。对照强单边顺势回踩、均线密集处的流动性、震荡区间突破和纳指清扫后反应不足的例子 [↗](https://x.com/Keyshotvv/status/2124151450871931158) [↗](https://x.com/Keyshotvv/status/2124151680900145482) [↗](https://x.com/Keyshotvv/status/2124156580791001236) [↗](https://x.com/Keyshotvv/status/2124156747061641295) [↗](https://x.com/Keyshotvv/status/2124153254590472280) |
+| 11-21 至 11-22 | 学习 | 给初学者的建议是从 ICT 2022 系列开始。长帖回顾 LEI、方方土和 Jadecap 对自己的影响，并说明他本人学 ICT 看的是二创。11 月中旬提到完整看过的是 Jadecap 的视频 [↗](https://x.com/Keyshotvv/status/2124156679503962614) [↗](https://x.com/Keyshotvv/status/2124202642025153014) [↗](https://x.com/Keyshotvv/status/2121976674476851470) [↗](https://x.com/Keyshotvv/status/2121410525263524122) |
+| 11-22 | 体系 | 已不用缠论，是否继续沿用方法取决于实际交易反馈 [↗](https://x.com/Keyshotvv/status/2124370411303690683) [↗](https://x.com/Keyshotvv/status/2124498936807543208) |
+| 11-23 | 风控 | 内盘 BR 和鸡蛋的收盘前机会与隔夜跳空风险 [↗](https://x.com/Keyshotvv/status/2124684092386226296) [↗](https://x.com/Keyshotvv/status/2124687305021800926) |
