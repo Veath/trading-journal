@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { binanceSymbol, indexAt, newYorkOffset, offsetMs, parseTime, tradeTz, type Candle } from './market'
+import { DEFAULT_TIMEFRAMES, binanceSymbol, indexAt, newYorkOffset, offsetMs, parseTime, tradeTz, type Candle } from './market'
 
 describe('market', () => {
+  it('默认行情周期包含 15m', () => {
+    expect(DEFAULT_TIMEFRAMES).toEqual(['1d', '4h', '1h', '15m'])
+  })
+
   it('纽约时区随夏令时切换', () => {
     expect(newYorkOffset('2026-07-01')).toBe('-04:00')
     expect(newYorkOffset('2026-12-01')).toBe('-05:00')

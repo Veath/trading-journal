@@ -1,6 +1,6 @@
 // 用法：pnpm trade:chart <交易 id>
 // 读取 journal/trades/**/<id>.md，从 Binance USDT 永续拉取公开 K 线，
-// 生成日线 / 4H / 1H（可选 15m）复盘图到 journal/screenshots/<id>-<周期>.svg，并写入交易的 screenshots 字段。
+// 默认生成日线 / 4H / 1H / 15m 复盘图到 journal/screenshots/<id>-<周期>.svg，并写入交易的 screenshots 字段。
 // 入场 / 止损 / 目标 / 出场自动标注；EQH、信号 K 等需要判断的标注写在 journal/charts/<id>.json（可选）。
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

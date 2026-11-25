@@ -98,7 +98,7 @@ src/
 
 交易详情页有交互式行情图（TradingView `lightweight-charts`），打开页面时在浏览器里直接拉取 Binance USDT 永续的公开 K 线，不需要账户或密钥：
 
-- 周期切换：默认日线 / 4H / 1H，旁注 `timeframes` 可加 15m；初始停在交易的 `timeframe`
+- 默认可切换日线 / 4H / 1H / 15m，旁注的 `timeframes` 可指定周期。优先打开交易记录的 `timeframe`，没有匹配时打开列表最后一个周期
 - 入场、止损、目标、出场画成价格线，入场 / 出场 K 线加箭头；`journal/charts/<id>.json` 里的 zones / lines / marks 同样会画上去
 - 持仓中（`status: open`）的交易每 30 秒刷新最新 K 线
 - 目前只支持 Binance USDT 永续上有的品种；交易所代码和 `symbol` 推断不一致时，在旁注里写 `"symbol": "BTCUSDT"`
@@ -112,9 +112,9 @@ src/
 pnpm trade:chart 2026-10-28-btc-01
 ```
 
-- 从 Binance USDT 永续拉取公开 K 线，生成 `journal/screenshots/<id>-1d.svg`、`-4h.svg`、`-1h.svg`，并自动写入交易的 `screenshots`
+- 从 Binance USDT 永续拉取公开 K 线，默认生成 `journal/screenshots/<id>-1d.svg`、`-4h.svg`、`-1h.svg`、`-15m.svg`，并自动写入交易的 `screenshots`
 - 入场、止损、目标、出场自动标注；EQH、信号 K、震荡区间等写在 `journal/charts/<id>.json`（时间按其中的 `tz` 解释，默认纽约时间）
-- 默认生成日线 / 4H / 1H；旁注里写 `"timeframes": ["1d", "4h", "1h", "15m"]` 可加上 15m
+- 用旁注的 `timeframes` 指定要生成的周期
 - 平仓后在旁注里填 `exitTime` 再运行一次，图会延伸到出场位置
 
 ### 从币安同步实际成交

@@ -49,11 +49,11 @@ export interface Sidecar {
   symbol?: string // 交易所代码，如 BTCUSDT；默认由交易的 symbol 推断
   tz?: string // 交易时间与图表时间轴的时区偏移，如 "+08:00"；默认纽约时间（与模板约定一致）
   exitTime?: string // 平仓时间
-  timeframes?: Interval[] // 要显示 / 生成的周期，默认 1d / 4h / 1h
+  timeframes?: Interval[] // 要显示 / 生成的周期，默认 1d / 4h / 1h / 15m
   intervals?: Partial<Record<Interval, IntervalSpec>>
 }
 
-export const DEFAULT_TIMEFRAMES: Interval[] = ['1d', '4h', '1h']
+export const DEFAULT_TIMEFRAMES: Interval[] = ['1d', '4h', '1h', '15m']
 
 /** 纽约时区在某天的 UTC 偏移，如 "-04:00" */
 export function newYorkOffset(date: string): string {
