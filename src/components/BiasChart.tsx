@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CandlestickSeries,
   type AutoscaleInfo,
   LineStyle,
   createChart,
   createSeriesMarkers,
+  type IChartApi,
+  type IRange,
   type SeriesMarker,
   type Time,
   type UTCTimestamp,
@@ -13,7 +15,8 @@ import type { AgentBiasDay } from '../types'
 import { chartSidecar } from '../lib/load'
 import { baseChartOptions, candleColors, themeColors } from '../lib/chartTheme'
 import { Overlay, sidecarOverlayItems } from '../lib/chartOverlay'
-import { DEFAULT_TIMEFRAMES, INTERVALS, fetchKlines, indexAt, offsetMs, parseTime, type Candle, type Interval, type Sidecar } from '../lib/market'
+import Segmented from './Segmented'
+import { DEFAULT_TIMEFRAMES, INTERVALS, fetchKlines, fetchKlinesCached, indexAt, offsetMs, parseTime, type Candle, type Interval, type Sidecar } from '../lib/market'
 
 type Watch = AgentBiasDay['watch'][number]
 
@@ -30,42 +33,84 @@ export default function BiasChart({ day, watch }: { day: AgentBiasDay; watch: Wa
   const sidecar = chartSidecar(`bias-${day.id}-${watch.symbol.toLowerCase()}`)
   const timeframes = sidecar.timeframes ?? DEFAULT_TIMEFRAMES
   const [tab, setTab] = useState<Interval>(timeframes[timeframes.length - 1])
+  const [resetTick, setResetTick] = useState(0)
   const tz = day.tz ?? '+08:00'
   const live = watch.status === 'watching' || watch.status === 'triggered'
+
+  const tfOptions = useMemo(
+    () => timeframes.map((t) => ({ value: t, label: INTERVALS[t].label })),
+    [timeframes],
+  )
 
   return (
     <section className="card">
       <div className="card-head">
         <div>
           <h2>{watch.symbol} 行情图</h2>
-          <p className="sub">
-            Binance 永续 · 时间 UTC{tz}
-            {live && ' · 每 30 秒刷新'}
+          <p className="sub chart-meta-line">
+            <span>Binance 永续 · 时间 UTC{tz}</span>
+            {live && <span className="status open chart-live-tag">每 30 秒刷新</span>}
           </p>
         </div>
-        <div className="segmented" role="group" aria-label="周期">
-          {timeframes.map((t) => (
-            <button key={t} type="button" aria-pressed={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-              {INTERVALS[t].label}
-            </button>
-          ))}
+        <div className="chart-controls">
+          <button
+            type="button"
+            className="chart-reset-btn"
+            onClick={() => setResetTick((n) => n + 1)}
+            title="恢复初始视野"
+          >
+            重置视图
+          </button>
+          <Segmented label="周期" value={tab} options={tfOptions} onChange={setTab} />
         </div>
       </div>
-      <CandleChart key={tab} day={day} watch={watch} sidecar={sidecar} interval={tab} tz={tz} live={live} />
+      <CandleChart day={day} watch={watch} sidecar={sidecar} interval={tab} resetTick={resetTick} tz={tz} live={live} />
     </section>
   )
 }
 
-function CandleChart({ day, watch, sidecar, interval, tz, live }: { day: AgentBiasDay; watch: Watch; sidecar: Sidecar; interval: Interval; tz: string; live: boolean }) {
+function CandleChart({
+  day,
+  watch,
+  sidecar,
+  interval,
+  resetTick,
+  tz,
+  live,
+}: {
+  day: AgentBiasDay
+  watch: Watch
+  sidecar: Sidecar
+  interval: Interval
+  resetTick: number
+  tz: string
+  live: boolean
+}) {
   const ref = useRef<HTMLDivElement>(null)
+  const chartRef = useRef<IChartApi | null>(null)
+  const initialRangeRef = useRef<IRange<number> | null>(null)
   const [error, setError] = useState<string>()
   const [loading, setLoading] = useState(true)
+
+  const resetView = useCallback(() => {
+    if (chartRef.current && initialRangeRef.current) {
+      chartRef.current.timeScale().setVisibleLogicalRange(initialRangeRef.current)
+      chartRef.current.priceScale('right').applyOptions({ autoScale: true })
+    }
+  }, [])
+
+  useEffect(() => {
+    if (resetTick > 0) resetView()
+  }, [resetTick, resetView])
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     let cancelled = false
     let timer: ReturnType<typeof setInterval> | undefined
+    setError(undefined)
+    setLoading(true)
+
     const c = themeColors()
     const { ms } = INTERVALS[interval]
     const shift = offsetMs(tz)
@@ -78,6 +123,9 @@ function CandleChart({ day, watch, sidecar, interval, tz, live }: { day: AgentBi
       timeScale: { ...base.timeScale, timeVisible: interval !== '1d', secondsVisible: false },
       localization: { locale: 'zh-CN', dateFormat: 'yyyy-MM-dd' },
     })
+    chartRef.current = chart
+    initialRangeRef.current = null
+
     const series = chart.addSeries(CandlestickSeries, {
       ...candleColors(c),
       priceLineVisible: live,
@@ -121,14 +169,17 @@ function CandleChart({ day, watch, sidecar, interval, tz, live }: { day: AgentBi
       }
       series.attachPrimitive(new Overlay(items, { font: c.font, text: c.text, muted: c.text2, halo: c.bg }))
 
-      chart.timeScale().setVisibleLogicalRange({
+      const range: IRange<number> = {
         from: Math.max(0, indexAt(candles, analysisMs, ms) - VIEW[interval]),
         to: candles.length - 1 + 8,
-      })
+      }
+      initialRangeRef.current = range
+      chart.timeScale().setVisibleLogicalRange(range)
     }
 
     const now = Date.now()
-    fetchKlines(watch.symbol, interval, analysisMs - FETCH[interval] * ms, now)
+    const ttl = live ? 20_000 : 0
+    fetchKlinesCached(watch.symbol, interval, analysisMs - FETCH[interval] * ms, now, ttl)
       .then((candles) => {
         if (cancelled) return
         if (!candles.length) throw new Error(`Binance 没有 ${watch.symbol} ${interval} 的数据`)
@@ -156,16 +207,20 @@ function CandleChart({ day, watch, sidecar, interval, tz, live }: { day: AgentBi
     return () => {
       cancelled = true
       clearInterval(timer)
+      chartRef.current = null
       chart.remove()
     }
   }, [day, watch, sidecar, interval, tz, live])
 
   return (
     <div className={error ? 'trade-chart failed' : 'trade-chart'}>
-      <div ref={ref} className="trade-chart-canvas" />
-      {loading && <div className="trade-chart-msg">加载 K 线…</div>}
+      <div ref={ref} className={`trade-chart-canvas ${loading ? 'is-loading' : ''}`} />
+      <div className={`trade-chart-msg is-loading ${loading ? 'is-visible' : ''}`} aria-hidden={!loading}>
+        <span className="chart-shimmer" />
+        <span>加载 {INTERVALS[interval].label} K 线…</span>
+      </div>
       {error && (
-        <div className="trade-chart-msg">
+        <div className="trade-chart-msg is-visible">
           <p>行情加载失败：{error}</p>
         </div>
       )}

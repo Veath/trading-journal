@@ -24,24 +24,53 @@ const DIMENSIONS: { key: string; label: string; fn: (t: Trade) => string | strin
   { key: 'confidence', label: '信心 (1-5)', fn: (t) => (t.confidence == null ? undefined : String(t.confidence)) },
 ]
 
-export default function Dashboard({ trades }: { trades: Trade[] }) {
+interface Props {
+  trades: Trade[]
+  allTradesCount: number
+  isFiltered: boolean
+  onResetFilters: () => void
+  onSelectMistake: (mistake: string) => void
+}
+
+export default function Dashboard({ trades, allTradesCount, isFiltered, onResetFilters, onSelectMistake }: Props) {
   const s = useMemo(() => computeStats(trades), [trades])
   const curve = useMemo(() => equityCurve(trades), [trades])
   const buckets = useMemo(() => rDistribution(trades), [trades])
   const mistakes = useMemo(() => mistakeCosts(trades), [trades])
-  const [dim, setDim] = useState(DIMENSIONS[0].key)
-  const dimension = DIMENSIONS.find((d) => d.key === dim)!
-  const groups = useMemo(() => groupStats(trades, dimension.fn), [trades, dimension])
+  const openTrades = useMemo(() => trades.filter((t) => t.status === 'open'), [trades])
+
+  // 系统自动判断每个维度在当前样本下是否有有效分组，过滤掉全空维度（只剩「（未填）」的）
+  const availableDims = useMemo(() => {
+    const computed = DIMENSIONS.map((d) => {
+      const rows = groupStats(trades, d.fn)
+      const meaningful = rows.filter((r) => r.key !== '（未填）')
+      return { ...d, rows, meaningfulCount: meaningful.length }
+    })
+    const populated = computed.filter((d) => d.meaningfulCount > 0)
+    return populated.length > 0 ? populated : computed
+  }, [trades])
+
+  const [dimKey, setDimKey] = useState<string>(DIMENSIONS[0].key)
+  const activeDim = availableDims.find((d) => d.key === dimKey) ?? availableDims[0]
   const byPlan = useMemo(
     () => groupStats(trades.filter((t) => t.followedPlan != null), (t) => (t.followedPlan ? '按计划执行' : '违反计划')),
     [trades],
   )
   // 错过的单按「如果做了」的 exit 计算潜在 R
   const missedR = trades.filter((t) => t.status === 'missed').reduce((a, t) => a + (t.rMultiple ?? 0), 0)
-
   const edge = s.winRate != null && s.breakevenWinRate != null ? s.winRate - s.breakevenWinRate : null
+  const maxMistakeAbs = useMemo(() => Math.max(...mistakes.map((m) => Math.abs(m.totalR)), 0.01), [mistakes])
 
-  if (s.trades === 0) return <NoClosedTrades trades={trades} />
+  if (s.trades === 0) {
+    return (
+      <NoClosedTrades
+        trades={trades}
+        allTradesCount={allTradesCount}
+        isFiltered={isFiltered}
+        onResetFilters={onResetFilters}
+      />
+    )
+  }
 
   return (
     <div className="stack">
@@ -54,16 +83,45 @@ export default function Dashboard({ trades }: { trades: Trade[] }) {
         </div>
         <p className="sub">所有统计以 R 为单位；胜率不含保本单，只统计已平仓交易。</p>
       </header>
+
+      {openTrades.length > 0 && (
+        <section className="card open-strip">
+          <div className="open-strip-head">
+            <p className="eyebrow"><b>Live</b> / 当前持仓 · {openTrades.length} 笔</p>
+            <span className="status open">持仓监控中</span>
+          </div>
+          <ul className="open-strip-list">
+            {openTrades.map((t) => (
+              <li key={t.id}>
+                <a href={href('trades', t.id)} className="open-strip-item">
+                  <div className="open-strip-top">
+                    <span className="tc-symbol">
+                      {t.symbol}
+                      <span className={`dir ${t.direction}`}>{t.direction === 'long' ? '多' : '空'}</span>
+                    </span>
+                    <span className="muted num-v">
+                      {t.setup ?? t.strategy} · {t.date} {t.time} · 计划 {fmtNum(t.plannedRR, 1)}R
+                    </span>
+                    <span className="row-arrow" aria-hidden="true">查看详情 →</span>
+                  </div>
+                  <RiskLadder trade={t} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="kpis">
         <Kpi label="总 R" value={fmtR(s.totalR, 1)} tone={signClass(s.totalR)} hint={s.totalPnl != null ? `盈亏 ${fmtMoney(s.totalPnl)}` : `${s.trades} 笔已平仓`} />
         <Kpi
           label="胜率"
           value={fmtPct(s.winRate)}
           hint={`${s.wins} 胜 ${s.losses} 负 ${s.breakevens} 平`}
-          title="盈 / (盈 + 亏)，保本单不计入；竖线为当前盈亏比下的保本胜率"
+          title="盈 / (盈 + 亏)，保本单不计入；金色竖线为当前盈亏比下的保本胜率"
           meter={s.winRate == null ? undefined : { value: s.winRate, mark: s.breakevenWinRate, tone: edge != null && edge < 0 ? 'neg' : 'pos' }}
         />
-        <Kpi label="盈亏比" value={fmtNum(s.payoffRatio)} hint={`${fmtR(s.avgWinR, 1)} / ${fmtR(s.avgLossR, 1)}`} title="平均盈利 R / |平均亏损 R|" />
+        <Kpi label="盈亏比" value={fmtNum(s.payoffRatio)} hint={`${fmtR(s.avgWinR, 1)} / ${fmtR(s.avgLossR, 1)}`} title="平均盈利 R ÷ |平均亏损 R|" />
         <Kpi label="期望值" value={fmtR(s.expectancyR)} tone={signClass(s.expectancyR)} hint="平均每笔" />
         <Kpi label="利润因子" value={fmtNum(s.profitFactor)} hint="盈利 R ÷ 亏损 R" />
         <Kpi
@@ -71,16 +129,16 @@ export default function Dashboard({ trades }: { trades: Trade[] }) {
           value={edge == null ? '—' : `${edge > 0 ? '+' : ''}${(edge * 100).toFixed(1)}%`}
           tone={signClass(edge)}
           hint={`保本线 ${fmtPct(s.breakevenWinRate)}`}
-          title="实际胜率 − 当前盈亏比下的保本胜率"
+          title="实际胜率 − 当前盈亏比下的保本胜率，正值说明具备统计优势"
         />
-        <Kpi label="最大回撤" value={fmtR(s.maxDrawdownR, 1)} tone={signClass(s.maxDrawdownR)} hint={`连亏 ${s.maxLossStreak} 连胜 ${s.maxWinStreak}`} />
-        <Kpi label="SQN" value={fmtNum(s.sqn)} hint={sqnLabel(s.sqn)} title="√N × 期望 / R 标准差；样本 < 30 时参考意义有限" />
+        <Kpi label="最大回撤" value={fmtR(s.maxDrawdownR, 1)} tone={signClass(s.maxDrawdownR)} hint={`连亏 ${s.maxLossStreak} · 连胜 ${s.maxWinStreak}`} />
+        <Kpi label="SQN" value={fmtNum(s.sqn)} hint={sqnLabel(s.sqn)} title="√N × 期望 ÷ R 标准差；样本 < 30 笔时参考意义有限" />
       </section>
 
       <section className="card">
         <p className="eyebrow"><b>01</b> / Equity curve</p>
         <h2>权益曲线，<em>以 R 计。</em></h2>
-        <p className="sub">按交易顺序的累计 R；点击曲线可跳转到对应交易</p>
+        <p className="sub">按交易顺序的累计 R；悬停查看单笔明细，点击任意点跳转复盘</p>
         <EquityChart points={curve} />
       </section>
 
@@ -98,19 +156,19 @@ export default function Dashboard({ trades }: { trades: Trade[] }) {
           <div className="kpis compact">
             <Kpi label="按计划执行率" value={fmtPct(s.planAdherence)} />
             <Kpi label="平均计划 R:R" value={fmtNum(s.avgPlannedRR)} />
-            <Kpi label="盈利单兑现率" value={fmtPct(s.avgCaptureRatio)} title="盈利单实际 R / 计划 R:R，过低说明经常提前离场" />
+            <Kpi label="盈利单兑现率" value={fmtPct(s.avgCaptureRatio)} title="盈利单实际 R ÷ 计划 R:R，过低说明经常提前离场" />
             <Kpi label="错过的机会" value={String(s.missed)} hint={s.missed ? `潜在 ${fmtR(missedR, 1)}` : undefined} />
           </div>
-          {byPlan.length > 0 && <GroupTable rows={byPlan} label="纪律" />}
+          {byPlan.length > 0 && <GroupTable rows={byPlan} label="纪律" compact />}
         </section>
       </div>
 
       <section className="card">
         <p className="eyebrow"><b>04</b> / Mistakes</p>
         <h2>错误的<em>代价</em></h2>
-        <p className="sub">每类错误出现在哪些交易里，这些交易一共贡献了多少 R</p>
+        <p className="sub">每类错误出现在哪些交易里，一共贡献了多少 R；点击任意一行筛选对应交易</p>
         {mistakes.length === 0 ? (
-          <div className="empty">没有记录错误标签 👍</div>
+          <div className="empty">当前范围内没有记录错误标签</div>
         ) : (
           <div className="table-wrap">
             <table>
@@ -118,19 +176,49 @@ export default function Dashboard({ trades }: { trades: Trade[] }) {
                 <tr>
                   <th>错误</th>
                   <th className="num">次数</th>
-                  <th className="num">合计 R</th>
                   <th className="num">平均 R</th>
+                  <th>合计 R 影响</th>
                 </tr>
               </thead>
               <tbody>
-                {mistakes.map((m) => (
-                  <tr key={m.mistake}>
-                    <td>{m.mistake}</td>
-                    <td className="num">{m.count}</td>
-                    <td className={`num ${signClass(m.totalR)}`}>{fmtR(m.totalR, 1)}</td>
-                    <td className={`num ${signClass(m.avgR)}`}>{fmtR(m.avgR)}</td>
-                  </tr>
-                ))}
+                {mistakes.map((m) => {
+                  const pct = (Math.abs(m.totalR) / maxMistakeAbs) * 50
+                  return (
+                    <tr
+                      key={m.mistake}
+                      className="clickable"
+                      tabIndex={0}
+                      onClick={() => onSelectMistake(m.mistake)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          onSelectMistake(m.mistake)
+                        }
+                      }}
+                    >
+                      <td>
+                        <span className="mistake-name">{m.mistake}</span>
+                      </td>
+                      <td className="num">{m.count}</td>
+                      <td className={`num ${signClass(m.avgR)}`}>{fmtR(m.avgR)}</td>
+                      <td>
+                        <div className="bar-cell">
+                          <div className="bar-track">
+                            <div
+                              className={`bar-fill ${m.totalR >= 0 ? 'pos-bg' : 'neg-bg'}`}
+                              style={{
+                                width: `${pct}%`,
+                                left: m.totalR >= 0 ? '50%' : `${50 - pct}%`,
+                              }}
+                            />
+                          </div>
+                          <span className={signClass(m.totalR)}>{fmtR(m.totalR, 1)}</span>
+                          <span className="row-arrow" aria-hidden="true">→</span>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -144,9 +232,18 @@ export default function Dashboard({ trades }: { trades: Trade[] }) {
             <h2>分维度统计</h2>
             <p className="sub">找出真正赚钱的 setup、时段和状态</p>
           </div>
-          <Select label="统计维度" value={dim} onChange={setDim} options={DIMENSIONS.map((d) => ({ value: d.key, label: d.label }))} />
+          <Select
+            label="统计维度"
+            value={activeDim.key}
+            onChange={setDimKey}
+            options={availableDims.map((d) => ({
+              value: d.key,
+              label: d.label,
+              hint: `${d.rows.length} 组`,
+            }))}
+          />
         </div>
-        <GroupTable rows={groups} label={dimension.label} />
+        <GroupTable rows={activeDim.rows} label={activeDim.label} />
       </section>
     </div>
   )
@@ -161,12 +258,47 @@ function sqnLabel(sqn: number | null): string {
   return '极佳'
 }
 
-/** 当前范围内还没有已平仓交易时，用说明代替一整页空图表 */
-function NoClosedTrades({ trades }: { trades: Trade[] }) {
+/** 当前范围内还没有已平仓交易时，按是否处于筛选状态给出精准反馈 */
+function NoClosedTrades({
+  trades,
+  allTradesCount,
+  isFiltered,
+  onResetFilters,
+}: {
+  trades: Trade[]
+  allTradesCount: number
+  isFiltered: boolean
+  onResetFilters: () => void
+}) {
   const open = trades.filter((t) => t.status === 'open')
+
+  if (isFiltered && allTradesCount > 0) {
+    return (
+      <section className="card empty-panel">
+        <p className="eyebrow"><b>Empty View</b> / 当前筛选无已平仓交易</p>
+        <h2>当前筛选条件下没有已平仓交易</h2>
+        <p className="sub">
+          {open.length > 0
+            ? `该范围内有 ${open.length} 笔持仓中交易，平仓后会自动计入统计。`
+            : '可以放宽时间范围、切换策略或品种，或一键恢复全部交易。'}
+        </p>
+        <div className="empty-actions">
+          <button type="button" className="btn-accent" onClick={onResetFilters}>
+            重置全部筛选
+          </button>
+          {open.length > 0 && (
+            <a className="btn-ghost" href={href('trades', open[0].id)}>
+              查看持仓 {open[0].symbol} →
+            </a>
+          )}
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="card onboarding">
-      <h2>当前范围内还没有已平仓的交易</h2>
+      <h2>还没有已平仓的交易</h2>
       <p className="sub">胜率、盈亏比、权益曲线等统计从第一笔平仓交易开始计算。</p>
       {open.length > 0 && (
         <>
@@ -210,4 +342,3 @@ function NoClosedTrades({ trades }: { trades: Trade[] }) {
     </section>
   )
 }
-

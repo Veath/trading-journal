@@ -1,9 +1,10 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { screenshotUrl, trades } from '../lib/load'
 import { fmtMoney, fmtNum, fmtR, signClass } from '../lib/format'
 import { href } from '../lib/router'
 import Markdown from '../components/Markdown'
 import RiskLadder from '../components/RiskLadder'
+import Lightbox, { type LightboxItem } from '../components/Lightbox'
 import { handleRepoLinkClick } from '../lib/links'
 
 // 行情图按需加载，不进首页的包
@@ -13,15 +14,62 @@ export default function TradeDetail({ id }: { id: string }) {
   const index = trades.findIndex((t) => t.id === id)
   const t = trades[index]
   const [chartFailedId, setChartFailedId] = useState<string>()
-  if (!t) return <div className="empty card">找不到交易 {id}</div>
-  // pnpm trade:chart 生成的静态复盘图（<id>-1d.svg 等）与交互行情图内容相同：
-  // 行情图正常时不显示；没有 time（不画行情图）或行情加载失败时作为兜底显示
-  const generated = new RegExp(`^${t.id}-(1d|4h|1h|15m)\\.svg$`)
-  const showGenerated = !t.time || chartFailedId === t.id
-  const shots = (t.screenshots ?? []).filter((s) => showGenerated || !generated.test(s))
-  const hasFallback = (t.screenshots ?? []).some((s) => generated.test(s) && screenshotUrl(s))
-  const prev = trades[index - 1]
-  const next = trades[index + 1]
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
+
+  const prev = index > 0 ? trades[index - 1] : undefined
+  const next = index >= 0 ? trades[index + 1] : undefined
+
+  // 键盘快捷键：← / → 切换上下一笔，Esc 返回列表（灯箱打开或输入时不触发）
+  useEffect(() => {
+    if (!t || lightboxIdx != null) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      if (e.key === 'ArrowLeft' && prev) {
+        e.preventDefault()
+        window.location.hash = href('trades', prev.id)
+      } else if (e.key === 'ArrowRight' && next) {
+        e.preventDefault()
+        window.location.hash = href('trades', next.id)
+      } else if (e.key === 'Escape') {
+        window.location.hash = href('trades')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [t, prev, next, lightboxIdx])
+
+  const generated = t ? new RegExp(`^${t.id}-(1d|4h|1h|15m)\\.svg$`) : null
+  const showGenerated = !t?.time || chartFailedId === t?.id
+  const shots = useMemo(
+    () => (t?.screenshots ?? []).filter((s) => showGenerated || !generated?.test(s)),
+    [t, showGenerated, generated],
+  )
+  const lightboxItems: LightboxItem[] = useMemo(
+    () =>
+      shots
+        .map((s) => {
+          const url = screenshotUrl(s)
+          return url ? { url, alt: s } : null
+        })
+        .filter((x): x is LightboxItem => x != null),
+    [shots],
+  )
+
+  if (!t) {
+    return (
+      <section className="card empty-panel">
+        <p className="eyebrow"><b>Not Found</b></p>
+        <h2>找不到交易 {id}</h2>
+        <div className="empty-actions">
+          <a className="btn-accent" href={href('trades')}>返回交易账本</a>
+        </div>
+      </section>
+    )
+  }
+
+  const hasFallback = (t.screenshots ?? []).some((s) => generated!.test(s) && screenshotUrl(s))
 
   const fields: [string, React.ReactNode][] = [
     ['日期', `${t.date} ${t.time ?? ''}`],
@@ -45,9 +93,20 @@ export default function TradeDetail({ id }: { id: string }) {
   return (
     <div className="stack">
       <div className="pager">
-        <a href={href('trades')}>← 全部交易</a>
-        <span>
-          {prev && <a href={href('trades', prev.id)}>‹ 上一笔</a>} {next && <a href={href('trades', next.id)}>下一笔 ›</a>}
+        <a href={href('trades')} className="pager-back">
+          ← 全部交易
+        </a>
+        <span className="pager-steps">
+          {prev && (
+            <a href={href('trades', prev.id)} title={`${prev.date} ${prev.symbol}（快捷键 ←）`}>
+              ‹ {prev.symbol} <span className="pager-date">{prev.date.slice(5)}</span>
+            </a>
+          )}
+          {next && (
+            <a href={href('trades', next.id)} title={`${next.date} ${next.symbol}（快捷键 →）`}>
+              <span className="pager-date">{next.date.slice(5)}</span> {next.symbol} ›
+            </a>
+          )}
         </span>
       </div>
       <section className="card">
@@ -93,18 +152,32 @@ export default function TradeDetail({ id }: { id: string }) {
         ) : null}
       </section>
       {t.time && (
-        <Suspense fallback={<section className="card"><div className="trade-chart" /></section>}>
+        <Suspense fallback={<section className="card"><div className="trade-chart"><div className="trade-chart-msg is-loading"><span className="chart-shimmer" /><span>准备行情图…</span></div></div></section>}>
           <TradeChart key={t.id} trade={t} hasFallback={hasFallback} onError={() => setChartFailedId(t.id)} />
         </Suspense>
       )}
       {shots.length ? (
         <section className="card shots">
+          <div className="card-head">
+            <div>
+              <p className="eyebrow"><b>Screenshots</b> / {shots.length} 张复盘图</p>
+              <h2>复盘截图</h2>
+            </div>
+            <span className="muted num-v">点击放大查看</span>
+          </div>
           {shots.map((s) => {
             const url = screenshotUrl(s)
+            const lbIndex = lightboxItems.findIndex((x) => x.url === url)
             return url ? (
-              <a key={s} href={url} target="_blank" rel="noreferrer">
-                <img src={url} alt={s} />
-              </a>
+              <button
+                key={s}
+                type="button"
+                className="shot-btn"
+                onClick={() => setLightboxIdx(lbIndex >= 0 ? lbIndex : 0)}
+                aria-label={`放大查看 ${s}`}
+              >
+                <img src={url} alt={s} loading="lazy" />
+              </button>
             ) : (
               <div key={s} className="empty">找不到截图 journal/screenshots/{s}</div>
             )
@@ -116,6 +189,12 @@ export default function TradeDetail({ id }: { id: string }) {
           <Markdown source={t.body} />
         </section>
       )}
+      <Lightbox
+        items={lightboxItems}
+        index={lightboxIdx}
+        onClose={() => setLightboxIdx(null)}
+        onChange={setLightboxIdx}
+      />
     </div>
   )
 }

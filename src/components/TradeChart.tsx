@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CandlestickSeries,
   type AutoscaleInfo,
   LineStyle,
   createChart,
   createSeriesMarkers,
+  type IChartApi,
+  type IRange,
   type SeriesMarker,
   type Time,
   type UTCTimestamp,
@@ -15,11 +17,13 @@ import { BREAKEVEN_THRESHOLD, exitLabel } from '../lib/parse'
 import { fmtR } from '../lib/format'
 import { baseChartOptions, candleColors, themeColors } from '../lib/chartTheme'
 import { Overlay, sidecarOverlayItems } from '../lib/chartOverlay'
+import Segmented from './Segmented'
 import {
   DEFAULT_TIMEFRAMES,
   INTERVALS,
   binanceSymbol,
   fetchKlines,
+  fetchKlinesCached,
   indexAt,
   offsetMs,
   parseTime,
@@ -60,44 +64,88 @@ export default function TradeChart({ trade, onError, hasFallback }: Props) {
   const timeframes = sidecar.timeframes ?? DEFAULT_TIMEFRAMES
   const initial = (trade.timeframe && timeframes.find((t) => t === trade.timeframe)) || timeframes[timeframes.length - 1]
   const [tab, setTab] = useState<Interval>(initial)
+  const [resetTick, setResetTick] = useState(0)
   const tz = tradeTz(trade, sidecar)
+
+  const tfOptions = useMemo(
+    () => timeframes.map((t) => ({ value: t, label: INTERVALS[t].label })),
+    [timeframes],
+  )
 
   return (
     <section className="card">
       <div className="card-head">
         <div>
           <h2>行情图</h2>
-          <p className="sub">
-            Binance 永续 {binanceSymbol(trade, sidecar)} · 时间 UTC{tz}
-            {trade.status === 'open' && ' · 每 30 秒刷新'}
+          <p className="sub chart-meta-line">
+            <span>Binance 永续 {binanceSymbol(trade, sidecar)} · 时间 UTC{tz}</span>
+            {trade.status === 'open' && <span className="status open chart-live-tag">每 30 秒刷新</span>}
           </p>
         </div>
-        <div className="segmented" role="group" aria-label="周期">
-          {timeframes.map((t) => (
-            <button key={t} type="button" aria-pressed={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-              {INTERVALS[t].label}
-            </button>
-          ))}
+        <div className="chart-controls">
+          <button
+            type="button"
+            className="chart-reset-btn"
+            onClick={() => setResetTick((n) => n + 1)}
+            title="恢复初始视野"
+          >
+            重置视图
+          </button>
+          <Segmented label="周期" value={tab} options={tfOptions} onChange={setTab} />
         </div>
       </div>
-      <CandleChart key={tab} trade={trade} sidecar={sidecar} interval={tab} onError={onError} hasFallback={hasFallback} />
+      <CandleChart
+        trade={trade}
+        sidecar={sidecar}
+        interval={tab}
+        resetTick={resetTick}
+        onError={onError}
+        hasFallback={hasFallback}
+      />
     </section>
   )
 }
 
-function CandleChart({ trade, sidecar, interval, onError, hasFallback }: { trade: Trade; sidecar: Sidecar; interval: Interval } & Pick<Props, 'onError' | 'hasFallback'>) {
+function CandleChart({
+  trade,
+  sidecar,
+  interval,
+  resetTick,
+  onError,
+  hasFallback,
+}: {
+  trade: Trade
+  sidecar: Sidecar
+  interval: Interval
+  resetTick: number
+} & Pick<Props, 'onError' | 'hasFallback'>) {
   const ref = useRef<HTMLDivElement>(null)
-  // 回调放进 ref，避免父组件每次渲染都重建图表
+  const chartRef = useRef<IChartApi | null>(null)
+  const initialRangeRef = useRef<IRange<number> | null>(null)
   const onErrorRef = useRef(onError)
   onErrorRef.current = onError
   const [error, setError] = useState<string>()
   const [loading, setLoading] = useState(true)
+
+  const resetView = useCallback(() => {
+    if (chartRef.current && initialRangeRef.current) {
+      chartRef.current.timeScale().setVisibleLogicalRange(initialRangeRef.current)
+      chartRef.current.priceScale('right').applyOptions({ autoScale: true })
+    }
+  }, [])
+
+  useEffect(() => {
+    if (resetTick > 0) resetView()
+  }, [resetTick, resetView])
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     let cancelled = false
     let timer: ReturnType<typeof setInterval> | undefined
+    setError(undefined)
+    setLoading(true)
+
     const c = themeColors()
     const symbol = binanceSymbol(trade, sidecar)
     const tz = tradeTz(trade, sidecar)
@@ -112,6 +160,9 @@ function CandleChart({ trade, sidecar, interval, onError, hasFallback }: { trade
       timeScale: { ...base.timeScale, timeVisible: interval !== '1d', secondsVisible: false },
       localization: { locale: 'zh-CN', dateFormat: 'yyyy-MM-dd' },
     })
+    chartRef.current = chart
+    initialRangeRef.current = null
+
     const series = chart.addSeries(CandlestickSeries, {
       ...candleColors(c),
       // 最新价线和止损 / 目标线同色，已平仓的交易不显示，免得混淆
@@ -129,7 +180,10 @@ function CandleChart({ trade, sidecar, interval, onError, hasFallback }: { trade
     if (!trade.time) {
       setLoading(false)
       setError('交易缺少 time 字段，无法定位入场 K 线')
-      return () => chart.remove()
+      return () => {
+        chartRef.current = null
+        chart.remove()
+      }
     }
     const entryMs = parseTime(`${trade.date} ${trade.time}`, tz)
     const exitMs = sidecar.exitTime ? parseTime(sidecar.exitTime, tz) : undefined
@@ -182,13 +236,16 @@ function CandleChart({ trade, sidecar, interval, onError, hasFallback }: { trade
       const view = VIEW[interval]
       const entryIdx = indexAt(candles, entryMs, ms)
       const lastIdx = exitMs != null ? indexAt(candles, exitMs, ms) : candles.length - 1
-      chart.timeScale().setVisibleLogicalRange({
+      const range: IRange<number> = {
         from: Math.max(0, entryIdx - view.before),
         to: Math.max(lastIdx + view.after, candles.length - 1 + 4),
-      })
+      }
+      initialRangeRef.current = range
+      chart.timeScale().setVisibleLogicalRange(range)
     }
 
-    fetchKlines(symbol, interval, start, end)
+    const ttl = trade.status === 'open' ? 20_000 : 0
+    fetchKlinesCached(symbol, interval, start, end, ttl)
       .then((candles) => {
         if (cancelled) return
         if (!candles.length) throw new Error(`Binance 没有 ${symbol} ${interval} 的数据`)
@@ -218,16 +275,20 @@ function CandleChart({ trade, sidecar, interval, onError, hasFallback }: { trade
     return () => {
       cancelled = true
       clearInterval(timer)
+      chartRef.current = null
       chart.remove()
     }
   }, [trade, sidecar, interval])
 
   return (
     <div className={error ? 'trade-chart failed' : 'trade-chart'}>
-      <div ref={ref} className="trade-chart-canvas" />
-      {loading && <div className="trade-chart-msg">加载 K 线…</div>}
+      <div ref={ref} className={`trade-chart-canvas ${loading ? 'is-loading' : ''}`} />
+      <div className={`trade-chart-msg is-loading ${loading ? 'is-visible' : ''}`} aria-hidden={!loading}>
+        <span className="chart-shimmer" />
+        <span>加载 {INTERVALS[interval].label} K 线…</span>
+      </div>
       {error && (
-        <div className="trade-chart-msg">
+        <div className="trade-chart-msg is-visible">
           <p>行情加载失败：{error}</p>
           <p>
             {hasFallback

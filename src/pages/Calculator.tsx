@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   calculatePosition,
   CONTRACT_SIZE_PRESETS,
@@ -9,8 +9,12 @@ import {
   type RiskMode,
   type StopMode,
 } from '../lib/calc'
+import Segmented from '../components/Segmented'
+import Collapse from '../components/Collapse'
+import { showToast } from '../components/Toast'
 
 const STORAGE_KEY = 'tj-calc-v2'
+const SESSION_PRICES_KEY = 'tj-calc-prices-v1'
 
 const QUICK_RISK_USD = [25, 50, 100, 200, 500]
 const QUICK_RISK_PCT = [0.5, 1, 1.5, 2]
@@ -37,6 +41,13 @@ interface PersistedState {
   leverage: string
 }
 
+interface SessionPrices {
+  entryStr: string
+  stopStr: string
+  targetStr: string
+  distStr: string
+}
+
 const DEFAULT_STATE: PersistedState = {
   contractSize: '100',
   minLot: '0.01',
@@ -60,6 +71,22 @@ function loadState(): PersistedState {
     return { ...DEFAULT_STATE, ...parsed }
   } catch {
     return DEFAULT_STATE
+  }
+}
+
+function loadSessionPrices(): SessionPrices {
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_PRICES_KEY)
+    if (!raw) return { entryStr: '', stopStr: '', targetStr: '', distStr: '' }
+    const parsed = JSON.parse(raw) as Partial<SessionPrices>
+    return {
+      entryStr: parsed.entryStr ?? '',
+      stopStr: parsed.stopStr ?? '',
+      targetStr: parsed.targetStr ?? '',
+      distStr: parsed.distStr ?? '',
+    }
+  } catch {
+    return { entryStr: '', stopStr: '', targetStr: '', distStr: '' }
   }
 }
 
@@ -114,12 +141,17 @@ async function copyText(text: string): Promise<boolean> {
 
 export default function Calculator() {
   const [saved, setSaved] = useState<PersistedState>(loadState)
-  const [entryStr, setEntryStr] = useState('')
-  const [stopStr, setStopStr] = useState('')
-  const [targetStr, setTargetStr] = useState('')
-  const [distStr, setDistStr] = useState('')
+  const initialPrices = useMemo(loadSessionPrices, [])
+  const [entryStr, setEntryStr] = useState(initialPrices.entryStr)
+  const [stopStr, setStopStr] = useState(initialPrices.stopStr)
+  const [targetStr, setTargetStr] = useState(initialPrices.targetStr)
+  const [distStr, setDistStr] = useState(initialPrices.distStr)
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [swapSpin, setSwapSpin] = useState(0)
+  const [lotPulse, setLotPulse] = useState(false)
+  const prevLotRef = useRef<string | null>(null)
+  const copyTimerRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     try {
@@ -128,6 +160,20 @@ export default function Calculator() {
       // 隐私模式或空间满时静默忽略
     }
   }, [saved])
+
+  // 切去查笔记或行情图再回来，价位不丢失（不打断人手上的事）
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        SESSION_PRICES_KEY,
+        JSON.stringify({ entryStr, stopStr, targetStr, distStr }),
+      )
+    } catch {
+      // ignore
+    }
+  }, [entryStr, stopStr, targetStr, distStr])
+
+  useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
 
   const patch = (next: Partial<PersistedState>) => setSaved((prev) => ({ ...prev, ...next }))
 
@@ -167,13 +213,32 @@ export default function Calculator() {
     [contractSizeNum, minLotNum, lotStepNum, saved, entryNum, stopNum, distNum, targetNum],
   )
 
-  const triggerCopy = async (key: string, value: string) => {
+  const recLotText = result.valid && !result.belowMinLot ? formatLot(result.recommendedLot, lotStepNum) : null
+  const ceilLotText = result.valid ? formatLot(result.lotCeil, lotStepNum) : null
+  const lotUnit = saved.centAccount ? '美分手' : 'Lot'
+
+  // 主手数变化时轻微高亮回应，帮助视线快速捕捉变化
+  useEffect(() => {
+    if (recLotText && prevLotRef.current != null && prevLotRef.current !== recLotText) {
+      setLotPulse(true)
+      const t = window.setTimeout(() => setLotPulse(false), 260)
+      prevLotRef.current = recLotText
+      return () => window.clearTimeout(t)
+    }
+    prevLotRef.current = recLotText
+  }, [recLotText])
+
+  const triggerCopy = async (key: string, value: string, toastLabel?: string) => {
     const ok = await copyText(value)
     if (!ok) return
     setCopiedKey(key)
-    window.setTimeout(() => {
+    window.clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = window.setTimeout(() => {
       setCopiedKey((curr) => (curr === key ? null : curr))
     }, 1500)
+    if (toastLabel) {
+      showToast({ message: `已复制 ${toastLabel}：${value}`, tone: 'pos' })
+    }
   }
 
   const fillTargetByR = (r: number) => {
@@ -185,23 +250,33 @@ export default function Calculator() {
   }
 
   const swapEntryStop = () => {
+    setSwapSpin((n) => n + 1)
     setEntryStr(stopStr)
     setStopStr(entryStr)
   }
 
+  // 会丢东西的难误碰 / 再按能收回：清空价位后立刻提供 5 秒内一键撤销
   const clearPrices = () => {
+    const backup = { entryStr, stopStr, targetStr, distStr }
     setEntryStr('')
     setStopStr('')
     setTargetStr('')
     setDistStr('')
+    showToast({
+      message: '已清空当前价位',
+      actionLabel: '撤销',
+      onAction: () => {
+        setEntryStr(backup.entryStr)
+        setStopStr(backup.stopStr)
+        setTargetStr(backup.targetStr)
+        setDistStr(backup.distStr)
+      },
+      durationMs: 5000,
+    })
   }
 
   const needsQuoteRate =
     saved.quoteMode === 'QUOTE_FX' || (saved.quoteMode === 'USD_BASE' && saved.stopMode === 'distance')
-
-  const recLotText = result.valid && !result.belowMinLot ? formatLot(result.recommendedLot, lotStepNum) : null
-  const ceilLotText = result.valid ? formatLot(result.lotCeil, lotStepNum) : null
-  const lotUnit = saved.centAccount ? '美分手' : 'Lot'
 
   const effectiveBalance = parseNum(saved.balanceUsd)
   const effectiveRiskPct = parseNum(saved.riskPct)
@@ -236,102 +311,98 @@ export default function Calculator() {
               <p className="eyebrow">
                 <b>01</b> / 风险预算 (1R)
               </p>
-              <div className="segmented" role="group" aria-label="风险输入方式">
-                <button
-                  type="button"
-                  className={saved.riskMode === 'usd' ? 'on' : ''}
-                  onClick={() => patch({ riskMode: 'usd' })}
-                >
-                  固定金额 $
-                </button>
-                <button
-                  type="button"
-                  className={saved.riskMode === 'pct' ? 'on' : ''}
-                  onClick={() => patch({ riskMode: 'pct' })}
-                >
-                  账户比例 %
-                </button>
-              </div>
+              <Segmented
+                label="风险输入方式"
+                variant="pill"
+                value={saved.riskMode}
+                options={[
+                  { value: 'usd', label: '固定金额 $' },
+                  { value: 'pct', label: '账户比例 %' },
+                ]}
+                onChange={(riskMode) => patch({ riskMode })}
+              />
             </div>
 
-            {saved.riskMode === 'usd' ? (
-              <div className="calc-fields-stack">
-                <div className="calc-inline-2">
-                  <label className="calc-field">
-                    <span className="calc-field-label">单笔最大亏损 ($)</span>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="例如 100"
-                      value={saved.riskUsd}
-                      onChange={(e) => patch({ riskUsd: e.target.value })}
-                    />
-                  </label>
-                  <label className="calc-field">
-                    <span className="calc-field-label">账户余额 ($, 可选)</span>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="用于算风控占比"
-                      value={saved.balanceUsd}
-                      onChange={(e) => patch({ balanceUsd: e.target.value })}
-                    />
-                  </label>
-                </div>
-                <div className="calc-chips">
-                  {QUICK_RISK_USD.map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      className={`calc-chip ${saved.riskUsd === String(v) ? 'on' : ''}`}
-                      onClick={() => patch({ riskUsd: String(v) })}
-                    >
-                      ${v}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="calc-fields-stack">
-                <div className="calc-inline-2">
-                  <label className="calc-field">
-                    <span className="calc-field-label">账户余额 ($)</span>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="例如 5000"
-                      value={saved.balanceUsd}
-                      onChange={(e) => patch({ balanceUsd: e.target.value })}
-                    />
-                  </label>
-                  <label className="calc-field">
-                    <div className="calc-field-top">
-                      <span className="calc-field-label">单笔风险 (%)</span>
-                      {pctRiskPreview != null && <span className="calc-inline-hint">= {fmtUsd(pctRiskPreview)}</span>}
-                    </div>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="例如 1"
-                      value={saved.riskPct}
-                      onChange={(e) => patch({ riskPct: e.target.value })}
-                    />
-                  </label>
-                </div>
-                <div className="calc-chips">
-                  {QUICK_RISK_PCT.map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      className={`calc-chip ${saved.riskPct === String(v) ? 'on' : ''}`}
-                      onClick={() => patch({ riskPct: String(v) })}
-                    >
-                      {v}%
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            <div key={saved.riskMode} className="calc-fields-stack mode-swap">
+              {saved.riskMode === 'usd' ? (
+                <>
+                  <div className="calc-inline-2">
+                    <label className="calc-field">
+                      <span className="calc-field-label">单笔最大亏损 ($)</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="例如 100"
+                        value={saved.riskUsd}
+                        onChange={(e) => patch({ riskUsd: e.target.value })}
+                      />
+                    </label>
+                    <label className="calc-field">
+                      <span className="calc-field-label">账户余额 ($, 可选)</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="用于算风控占比"
+                        value={saved.balanceUsd}
+                        onChange={(e) => patch({ balanceUsd: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                  <div className="calc-chips">
+                    {QUICK_RISK_USD.map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        className={`calc-chip ${saved.riskUsd === String(v) ? 'on' : ''}`}
+                        onClick={() => patch({ riskUsd: String(v) })}
+                      >
+                        ${v}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="calc-inline-2">
+                    <label className="calc-field">
+                      <span className="calc-field-label">账户余额 ($)</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="例如 5000"
+                        value={saved.balanceUsd}
+                        onChange={(e) => patch({ balanceUsd: e.target.value })}
+                      />
+                    </label>
+                    <label className="calc-field">
+                      <div className="calc-field-top">
+                        <span className="calc-field-label">单笔风险 (%)</span>
+                        {pctRiskPreview != null && <span className="calc-inline-hint">= {fmtUsd(pctRiskPreview)}</span>}
+                      </div>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="例如 1"
+                        value={saved.riskPct}
+                        onChange={(e) => patch({ riskPct: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                  <div className="calc-chips">
+                    {QUICK_RISK_PCT.map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        className={`calc-chip ${saved.riskPct === String(v) ? 'on' : ''}`}
+                        onClick={() => patch({ riskPct: String(v) })}
+                      >
+                        {v}%
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           {/* 02 价位与止损 */}
@@ -340,100 +411,111 @@ export default function Calculator() {
               <p className="eyebrow">
                 <b>02</b> / 价位与止损
               </p>
-              <div className="segmented" role="group" aria-label="止损输入方式">
-                <button
-                  type="button"
-                  className={saved.stopMode === 'price' ? 'on' : ''}
-                  onClick={() => patch({ stopMode: 'price' })}
-                >
-                  入场 / 止损价
-                </button>
-                <button
-                  type="button"
-                  className={saved.stopMode === 'distance' ? 'on' : ''}
-                  onClick={() => patch({ stopMode: 'distance' })}
-                >
-                  按止损价差
-                </button>
-              </div>
+              <Segmented
+                label="止损输入方式"
+                variant="pill"
+                value={saved.stopMode}
+                options={[
+                  { value: 'price', label: '入场 / 止损价' },
+                  { value: 'distance', label: '按止损价差' },
+                ]}
+                onChange={(stopMode) => patch({ stopMode })}
+              />
             </div>
 
-            {saved.stopMode === 'price' ? (
-              <div className="calc-fields-stack">
+            <div key={saved.stopMode} className="calc-fields-stack mode-swap">
+              {saved.stopMode === 'price' ? (
+                <>
+                  <div className="calc-inline-2">
+                    <label className="calc-field">
+                      <div className="calc-field-top">
+                        <span className="calc-field-label">入场价 Entry</span>
+                        {(entryStr || stopStr || targetStr) && (
+                          <button type="button" className="calc-link-btn" onClick={clearPrices}>
+                            清空
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="MT5 入场价"
+                        value={entryStr}
+                        onChange={(e) => setEntryStr(e.target.value)}
+                      />
+                    </label>
+
+                    <label className="calc-field">
+                      <div className="calc-field-top">
+                        <span className="calc-field-label">止损价 Stop Loss</span>
+                        {(entryStr || stopStr) && (
+                          <button type="button" className="calc-link-btn swap-btn" onClick={swapEntryStop} title="互换入场价与止损价">
+                            <span
+                              className="swap-icon"
+                              aria-hidden="true"
+                              style={{ transform: `rotate(${swapSpin * 180}deg)` }}
+                            >
+                              ⇅
+                            </span>
+                            互换
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="止损价位"
+                        value={stopStr}
+                        onChange={(e) => setStopStr(e.target.value)}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="calc-field">
+                    <div className="calc-field-top">
+                      <span className="calc-field-label">目标价 Target（可选）</span>
+                      <div className="calc-r-quick">
+                        {[1.5, 2, 3].map((r) => {
+                          const isCurrent = result.plannedRR != null && Math.abs(result.plannedRR - r) < 0.02
+                          return (
+                            <button
+                              key={r}
+                              type="button"
+                              className={`calc-chip sm ${isCurrent ? 'on' : ''}`}
+                              disabled={entryNum == null || stopNum == null || entryNum === stopNum}
+                              onClick={() => fillTargetByR(r)}
+                            >
+                              +{r}R
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="选填，计算计划 R:R 与预期盈利"
+                      value={targetStr}
+                      onChange={(e) => setTargetStr(e.target.value)}
+                    />
+                    {result.targetInvalid && (
+                      <p className="calc-field-err">
+                        目标价方向与当前{result.direction === 'long' ? '做多' : '做空'}相反，请检查价格
+                      </p>
+                    )}
+                  </div>
+                </>
+              ) : (
                 <div className="calc-inline-2">
                   <label className="calc-field">
                     <div className="calc-field-top">
-                      <span className="calc-field-label">入场价 Entry</span>
-                      {(entryStr || stopStr || targetStr) && (
+                      <span className="calc-field-label">止损价差（价格单位）</span>
+                      {(distStr || entryStr) && (
                         <button type="button" className="calc-link-btn" onClick={clearPrices}>
                           清空
                         </button>
                       )}
                     </div>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="MT5 入场价"
-                      value={entryStr}
-                      onChange={(e) => setEntryStr(e.target.value)}
-                    />
-                  </label>
-
-                  <label className="calc-field">
-                    <div className="calc-field-top">
-                      <span className="calc-field-label">止损价 Stop Loss</span>
-                      {(entryStr || stopStr) && (
-                        <button type="button" className="calc-link-btn" onClick={swapEntryStop} title="互换入场价与止损价">
-                          ⇅ 互换
-                        </button>
-                      )}
-                    </div>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="止损价位"
-                      value={stopStr}
-                      onChange={(e) => setStopStr(e.target.value)}
-                    />
-                  </label>
-                </div>
-
-                <div className="calc-field">
-                  <div className="calc-field-top">
-                    <span className="calc-field-label">目标价 Target（可选）</span>
-                    <div className="calc-r-quick">
-                      {[1.5, 2, 3].map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          className="calc-chip sm"
-                          disabled={entryNum == null || stopNum == null || entryNum === stopNum}
-                          onClick={() => fillTargetByR(r)}
-                        >
-                          +{r}R
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="选填，计算计划 R:R 与预期盈利"
-                    value={targetStr}
-                    onChange={(e) => setTargetStr(e.target.value)}
-                  />
-                  {result.targetInvalid && (
-                    <p className="calc-field-err">
-                      目标价方向与当前{result.direction === 'long' ? '做多' : '做空'}相反，请检查价格
-                    </p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="calc-fields-stack">
-                <div className="calc-inline-2">
-                  <label className="calc-field">
-                    <span className="calc-field-label">止损价差（价格单位）</span>
                     <input
                       type="text"
                       inputMode="decimal"
@@ -453,8 +535,8 @@ export default function Calculator() {
                     />
                   </label>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           {/* 03 MT5 合约参数 */}
@@ -463,8 +545,16 @@ export default function Calculator() {
               <p className="eyebrow">
                 <b>03</b> / MT5 合约大小
               </p>
-              <button type="button" className="calc-link-btn" onClick={() => setShowAdvanced((v) => !v)}>
-                {showAdvanced ? '收起进阶参数 ▴' : '进阶参数 ▾'}
+              <button
+                type="button"
+                className={`calc-link-btn disclosure-btn ${showAdvanced ? 'is-open' : ''}`}
+                aria-expanded={showAdvanced}
+                onClick={() => setShowAdvanced((v) => !v)}
+              >
+                <span>{showAdvanced ? '收起进阶参数' : '进阶参数'}</span>
+                <svg className="disclosure-chevron" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                  <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             </div>
 
@@ -503,7 +593,7 @@ export default function Calculator() {
                 在 MT5 iOS 行情页点击任意品种 →「详情 / 规格」即可看到<b>合约大小</b>（Contract size），填到上方即可适用于 Exness 所有品种。
               </p>
 
-              {needsQuoteRate && (
+              <Collapse open={needsQuoteRate}>
                 <label className="calc-field">
                   <span className="calc-field-label">折算汇率（1 USD = ? 计价货币，如 USDJPY 填 155）</span>
                   <input
@@ -514,39 +604,39 @@ export default function Calculator() {
                     onChange={(e) => patch({ quotePerUsd: e.target.value })}
                   />
                 </label>
-              )}
+              </Collapse>
 
               {hasNonDefaultAdvanced && !showAdvanced && (
-                <div className="calc-spec-bar">
+                <button
+                  type="button"
+                  className="calc-spec-bar"
+                  onClick={() => setShowAdvanced(true)}
+                  title="点击展开修改进阶参数"
+                >
                   <div className="calc-spec-meta">
                     <span>最小 {minLotNum}</span>
                     <span>步长 {lotStepNum}</span>
                     {saved.quoteMode !== 'USD' && <span className="calc-badge-gold">{QUOTE_MODE_LABELS[saved.quoteMode]}</span>}
                     {saved.centAccount && <span className="calc-badge-gold">美分 ÷100</span>}
                   </div>
-                </div>
+                  <span className="muted">修改 ▾</span>
+                </button>
               )}
 
-              {showAdvanced && (
+              <Collapse open={showAdvanced}>
                 <div className="calc-spec-drawer">
                   <div className="calc-spec-row">
                     <span className="calc-field-label">账户类型</span>
-                    <div className="segmented" role="group" aria-label="Exness 账户类型">
-                      <button
-                        type="button"
-                        className={!saved.centAccount ? 'on' : ''}
-                        onClick={() => patch({ centAccount: false })}
-                      >
-                        标准 / Pro / Raw
-                      </button>
-                      <button
-                        type="button"
-                        className={saved.centAccount ? 'on' : ''}
-                        onClick={() => patch({ centAccount: true })}
-                      >
-                        美分 Cent (÷100)
-                      </button>
-                    </div>
+                    <Segmented
+                      label="Exness 账户类型"
+                      variant="pill"
+                      value={saved.centAccount ? 'cent' : 'std'}
+                      options={[
+                        { value: 'std', label: '标准 / Pro / Raw' },
+                        { value: 'cent', label: '美分 Cent (÷100)' },
+                      ]}
+                      onChange={(v) => patch({ centAccount: v === 'cent' })}
+                    />
                   </div>
 
                   <div className="calc-inline-2">
@@ -572,24 +662,17 @@ export default function Calculator() {
 
                   <div className="calc-field">
                     <span className="calc-field-label">计价方式（默认 USD 计价，非美元结汇品种才需切换）</span>
-                    <div className="segmented" role="group" aria-label="计价方式">
-                      {(
-                        [
-                          ['USD', 'USD 计价'],
-                          ['USD_BASE', 'USD 基础货币'],
-                          ['QUOTE_FX', '非 USD 计价'],
-                        ] as [QuoteMode, string][]
-                      ).map(([m, label]) => (
-                        <button
-                          key={m}
-                          type="button"
-                          className={saved.quoteMode === m ? 'on' : ''}
-                          onClick={() => patch({ quoteMode: m })}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
+                    <Segmented
+                      label="计价方式"
+                      variant="pill"
+                      value={saved.quoteMode}
+                      options={[
+                        { value: 'USD', label: 'USD 计价' },
+                        { value: 'USD_BASE', label: 'USD 基础货币' },
+                        { value: 'QUOTE_FX', label: '非 USD 计价' },
+                      ]}
+                      onChange={(quoteMode) => patch({ quoteMode })}
+                    />
                   </div>
 
                   <div className="calc-field">
@@ -611,7 +694,7 @@ export default function Calculator() {
                     </div>
                   </div>
                 </div>
-              )}
+              </Collapse>
             </div>
           </div>
         </section>
@@ -648,11 +731,11 @@ export default function Calculator() {
               <p className="sub">{result.error ?? '输入风险预算、止损价位与合约大小即可实时算出 MT5 手数'}</p>
             </div>
           ) : (
-            <>
+            <div className="calc-ready">
               {/* 主手数显示 + 一键复制 */}
               <div className="calc-hero">
                 <div className="calc-hero-num">
-                  <span className={`calc-big-lot ${result.belowMinLot ? 'neg' : ''}`}>
+                  <span className={`calc-big-lot ${result.belowMinLot ? 'neg' : ''} ${lotPulse ? 'is-pulse' : ''}`}>
                     {result.belowMinLot ? formatLot(0, lotStepNum) : recLotText}
                   </span>
                   <span className="calc-big-unit">{lotUnit}</span>
@@ -663,7 +746,19 @@ export default function Calculator() {
                     className={`calc-copy-btn ${copiedKey === 'main' ? 'copied' : ''}`}
                     onClick={() => triggerCopy('main', recLotText)}
                   >
-                    {copiedKey === 'main' ? '已复制 ✓' : `复制 ${recLotText}`}
+                    <span className="copy-icon-wrap" aria-hidden="true">
+                      {copiedKey === 'main' ? (
+                        <svg className="copy-check-svg" width="14" height="14" viewBox="0 0 14 14">
+                          <path d="M2.5 7.4 5.6 10.4 11.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      ) : (
+                        <svg width="14" height="14" viewBox="0 0 16 16">
+                          <rect x="5" y="5" width="8" height="9" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                          <path d="M11 5V3.2A1.2 1.2 0 0 0 9.8 2H3.2A1.2 1.2 0 0 0 2 3.2v6.6A1.2 1.2 0 0 0 3.2 11H5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                        </svg>
+                      )}
+                    </span>
+                    <span>{copiedKey === 'main' ? '已复制' : `复制 ${recLotText}`}</span>
                   </button>
                 )}
               </div>
@@ -688,12 +783,12 @@ export default function Calculator() {
               <div className="calc-compare">
                 <button
                   type="button"
-                  className={`calc-cmp-box ${!result.belowMinLot ? 'primary' : ''}`}
+                  className={`calc-cmp-box ${!result.belowMinLot ? 'primary' : ''} ${copiedKey === 'floor' ? 'is-copied' : ''}`}
                   disabled={!recLotText}
-                  onClick={() => recLotText && triggerCopy('floor', recLotText)}
+                  onClick={() => recLotText && triggerCopy('floor', recLotText, '保守手数')}
                 >
                   <span className="calc-cmp-label">
-                    向下取整 · 严控风险 {copiedKey === 'floor' && <em className="pos">已复制</em>}
+                    向下取整 · 严控风险 {copiedKey === 'floor' && <em className="pos">已复制 ✓</em>}
                   </span>
                   <span className="calc-cmp-lot">
                     {formatLot(result.lotFloor, lotStepNum)} <small>{lotUnit}</small>
@@ -712,13 +807,13 @@ export default function Calculator() {
 
                 <button
                   type="button"
-                  className="calc-cmp-box"
+                  className={`calc-cmp-box ${copiedKey === 'ceil' ? 'is-copied' : ''}`}
                   disabled={!ceilLotText}
-                  onClick={() => ceilLotText && triggerCopy('ceil', ceilLotText)}
+                  onClick={() => ceilLotText && triggerCopy('ceil', ceilLotText, '进取手数')}
                 >
                   <span className="calc-cmp-label">
                     {result.belowMinLot ? '最小手数参考' : '向上取整 · 进取对照'}{' '}
-                    {copiedKey === 'ceil' && <em className="pos">已复制</em>}
+                    {copiedKey === 'ceil' && <em className="pos">已复制 ✓</em>}
                   </span>
                   <span className="calc-cmp-lot">
                     {ceilLotText} <small>{lotUnit}</small>
@@ -775,15 +870,31 @@ export default function Calculator() {
                     <div className="kpi-value">{fmtUsd(result.valuePerStepUsd)}</div>
                     <div className="kpi-hint">每 1 手止损 {fmtUsd(result.lossPerLotUsd)}</div>
                   </div>
-                  <div className="kpi">
-                    <div className="kpi-label">分批止盈拆分</div>
+                  <div
+                    className={`kpi ${result.splitHalf ? 'kpi-clickable' : ''}`}
+                    role={result.splitHalf ? 'button' : undefined}
+                    tabIndex={result.splitHalf ? 0 : undefined}
+                    onClick={() =>
+                      result.splitHalf &&
+                      triggerCopy('split', formatLot(result.splitHalf[0], lotStepNum), '半仓平仓手数')
+                    }
+                    onKeyDown={(e) => {
+                      if (result.splitHalf && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault()
+                        triggerCopy('split', formatLot(result.splitHalf[0], lotStepNum), '半仓平仓手数')
+                      }
+                    }}
+                  >
+                    <div className="kpi-label">
+                      分批止盈拆分 {copiedKey === 'split' && <span className="pos">· 已复制</span>}
+                    </div>
                     <div className="kpi-value">
                       {result.splitHalf
                         ? `${formatLot(result.splitHalf[0], lotStepNum)} + ${formatLot(result.splitHalf[1], lotStepNum)}`
                         : '不可拆'}
                     </div>
                     <div className="kpi-hint">
-                      {result.splitHalf ? 'MT5 可分两笔部分平仓' : `需 ≥ ${formatLot(minLotNum * 2, lotStepNum)} 手`}
+                      {result.splitHalf ? '点击复制首笔半仓手数' : `需 ≥ ${formatLot(minLotNum * 2, lotStepNum)} 手`}
                     </div>
                   </div>
                 </div>
@@ -802,6 +913,10 @@ export default function Calculator() {
                     <div className="ladder-bar" aria-hidden="true">
                       <i className="risk" style={{ flex: 1 }} />
                       <i className="reward" style={{ flex: result.plannedRR }} />
+                      <span
+                        className="ladder-entry-tick"
+                        style={{ left: `${(1 / (1 + result.plannedRR)) * 100}%` }}
+                      />
                     </div>
                     <div className="ladder-labels">
                       <span style={{ flex: 1 }}>止损 {formatPrice(stopNum, priceDecimals)}</span>
@@ -818,7 +933,7 @@ export default function Calculator() {
               {result.rLevels.length > 0 && (
                 <div className="calc-r-table">
                   <p className="eyebrow">
-                    <b>Take Profit</b> / 多 R 目标价（点击复制）
+                    <b>Take Profit</b> / 多 R 目标价（点击任意行复制）
                   </p>
                   <div className="table-wrap">
                     <table>
@@ -836,12 +951,19 @@ export default function Calculator() {
                           return (
                             <tr
                               key={lv.label}
+                              tabIndex={0}
                               className={`clickable ${lv.isCustom ? 'calc-custom-row' : ''}`}
-                              onClick={() => triggerCopy(key, priceText)}
+                              onClick={() => triggerCopy(key, priceText, `${lv.label} 目标价`)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault()
+                                  triggerCopy(key, priceText, `${lv.label} 目标价`)
+                                }
+                              }}
                             >
                               <td>
                                 <span className="num-v">{lv.label}</span>
-                                {copiedKey === key && <span className="calc-copied-inline">已复制</span>}
+                                {copiedKey === key && <span className="calc-copied-inline">已复制 ✓</span>}
                               </td>
                               <td className="num">{priceText}</td>
                               <td className="num pos">{fmtUsd(lv.profitUsd, true)}</td>
@@ -853,7 +975,7 @@ export default function Calculator() {
                   </div>
                 </div>
               )}
-            </>
+            </div>
           )}
         </section>
       </div>

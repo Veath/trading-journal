@@ -86,6 +86,39 @@ export async function fetchKlines(symbol: string, interval: Interval, start: num
   return rows.map((r) => ({ t: r[0], open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) }))
 }
 
+interface CacheEntry {
+  at: number
+  data: Candle[]
+}
+
+const klineCache = new Map<string, CacheEntry>()
+
+/** 带会话级内存缓存的 K 线拉取：反复切换 1D/4H/1H/15m 时无需重新等待网络 */
+export async function fetchKlinesCached(
+  symbol: string,
+  interval: Interval,
+  start: number,
+  end: number,
+  ttlMs = 0,
+): Promise<Candle[]> {
+  const step = INTERVALS[interval].ms
+  const bucketStart = Math.floor(start / step)
+  const bucketEnd = Math.floor(end / step)
+  const key = `${symbol}:${interval}:${bucketStart}:${bucketEnd}`
+  const hit = klineCache.get(key)
+  if (hit && (ttlMs === 0 || Date.now() - hit.at < ttlMs)) {
+    return hit.data
+  }
+  const data = await fetchKlines(symbol, interval, start, end)
+  // 控制缓存上限，避免长会话占内存
+  if (klineCache.size > 120) {
+    const oldest = klineCache.keys().next().value
+    if (oldest) klineCache.delete(oldest)
+  }
+  klineCache.set(key, { at: Date.now(), data })
+  return data
+}
+
 /** 最新成交价（一次请求取全部合约，再按 symbols 过滤） */
 export async function fetchPrices(symbols: string[]): Promise<Map<string, number>> {
   const res = await fetch('https://fapi.binance.com/fapi/v1/ticker/price')

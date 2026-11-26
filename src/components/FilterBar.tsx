@@ -1,46 +1,85 @@
 import type { Trade } from '../types'
-import { PERIOD_LABELS, type Filters, type Period } from '../lib/filters'
+import { defaultFilters, hasActiveFilters, PERIOD_LABELS, type Filters, type Period } from '../lib/filters'
 import Select from './Select'
+import Segmented from './Segmented'
 
 interface Props {
   trades: Trade[]
+  filteredCount: number
   value: Filters
   onChange: (f: Filters) => void
 }
 
 const unique = (xs: string[]) => [...new Set(xs)].sort()
 
-export default function FilterBar({ trades, value, onChange }: Props) {
+const PERIOD_OPTIONS = (Object.keys(PERIOD_LABELS) as Period[]).map((p) => ({
+  value: p,
+  label: PERIOD_LABELS[p],
+}))
+
+export default function FilterBar({ trades, filteredCount, value, onChange }: Props) {
   const strategies = unique(trades.map((t) => t.strategy))
   const symbols = unique(trades.map((t) => t.symbol))
+  const active = hasActiveFilters(value)
+
+  // 此刻没用的不出现：只有单一选项且未选中时隐藏下拉框
+  const showStrategy = strategies.length > 1 || Boolean(value.strategy)
+  const showSymbol = symbols.length > 1 || Boolean(value.symbol)
+
   return (
     <div className="filters">
-      <div className="segmented" role="group" aria-label="时间范围">
-        {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
+      <Segmented
+        label="时间范围"
+        value={value.period}
+        options={PERIOD_OPTIONS}
+        onChange={(period) => onChange({ ...value, period })}
+      />
+      <div className="filter-right">
+        {value.mistake && (
           <button
-            key={p}
             type="button"
-            aria-pressed={value.period === p}
-            className={value.period === p ? 'on' : ''}
-            onClick={() => onChange({ ...value, period: p })}
+            className="filter-chip is-warn"
+            onClick={() => onChange({ ...value, mistake: '' })}
+            title="点击移除该错误筛选"
           >
-            {PERIOD_LABELS[p]}
+            <span>错误：{value.mistake}</span>
+            <span className="filter-chip-x" aria-hidden="true">×</span>
           </button>
-        ))}
-      </div>
-      <div className="filter-selects">
-        <Select
-          label="策略"
-          value={value.strategy}
-          onChange={(strategy) => onChange({ ...value, strategy })}
-          options={[{ value: '', label: '全部策略' }, ...strategies.map((s) => ({ value: s, label: s }))]}
-        />
-        <Select
-          label="品种"
-          value={value.symbol}
-          onChange={(symbol) => onChange({ ...value, symbol })}
-          options={[{ value: '', label: '全部品种' }, ...symbols.map((s) => ({ value: s, label: s }))]}
-        />
+        )}
+        {(showStrategy || showSymbol) && (
+          <div className="filter-selects">
+            {showStrategy && (
+              <Select
+                label="策略"
+                value={value.strategy}
+                onChange={(strategy) => onChange({ ...value, strategy })}
+                options={[{ value: '', label: '全部策略' }, ...strategies.map((s) => ({ value: s, label: s }))]}
+              />
+            )}
+            {showSymbol && (
+              <Select
+                label="品种"
+                value={value.symbol}
+                onChange={(symbol) => onChange({ ...value, symbol })}
+                options={[{ value: '', label: '全部品种' }, ...symbols.map((s) => ({ value: s, label: s }))]}
+              />
+            )}
+          </div>
+        )}
+        {active && (
+          <div className="filter-summary">
+            <span className="filter-count">
+              <b>{filteredCount}</b> / {trades.length} 笔
+            </span>
+            <button
+              type="button"
+              className="filter-reset"
+              onClick={() => onChange(defaultFilters)}
+            >
+              重置
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

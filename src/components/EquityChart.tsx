@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { EquityPoint } from '../lib/stats'
 import { fmtR, signClass } from '../lib/format'
 import { href } from '../lib/router'
@@ -8,11 +8,23 @@ const H = 280
 const PAD = { top: 20, right: 64, bottom: 28, left: 52 }
 const TAG_H = 18
 
-/** 权益曲线（累计 R）+ 水下回撤区域，同一 R 轴；右端为现值标签 */
+/** 权益曲线（累计 R）+ 水下回撤区域，同一 R 轴；右端为现值标签，支持鼠标/触控顺滑擦洗与点击跳转 */
 export default function EquityChart({ points }: { points: EquityPoint[] }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
   const gid = `eq${useId().replace(/[^\w-]/g, '')}`
+  const hasMountedRef = useRef(false)
+  const [isUpdate, setIsUpdate] = useState(false)
+
+  const animKey = points.length ? `${points.length}-${points[0].id}-${points[points.length - 1].id}` : 'empty'
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true
+    } else {
+      setIsUpdate(true)
+    }
+  }, [animKey])
 
   if (points.length === 0) return <div className="empty">暂无已平仓交易</div>
 
@@ -32,19 +44,25 @@ export default function EquityChart({ points }: { points: EquityPoint[] }) {
   const hp = hover != null ? points[hover] : null
   const last = points.at(-1)!
   const lastTone = signClass(last.cumR) || 'pos'
-  // 筛选变化时重放描线动画
-  const animKey = `${points.length}-${points[0].id}`
 
-  const onMove = (e: React.PointerEvent<SVGRectElement>) => {
+  const pickAt = (e: React.PointerEvent<SVGRectElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
-    const i = Math.round(((e.clientX - rect.left) / rect.width) * points.length)
+    if (!rect.width) return
+    const ratio = (e.clientX - rect.left) / rect.width
+    const i = Math.round(ratio * points.length)
     setHover(Math.min(points.length, Math.max(1, i)) - 1)
   }
 
-  const labelEvery = Math.ceil(points.length / Math.max(1, Math.floor(innerW / 48)))
+  const labelEvery = Math.ceil(points.length / Math.max(1, Math.floor(innerW / 54)))
+
+  // 自动左右避让的浮窗坐标（不遮挡准星、不溢出容器）
+  const tipW = 166
+  const hx = hp ? x(hp.index) : 0
+  const flipLeft = hp ? hx + 16 + tipW > width - 6 : false
+  const tipX = hp ? Math.max(6, Math.min(width - tipW - 6, flipLeft ? hx - tipW - 14 : hx + 14)) : 0
 
   return (
-    <div className="chart" ref={ref}>
+    <div className={`chart ${isUpdate ? 'chart--fast' : ''}`} ref={ref}>
       {width > 0 && (
         <svg width={width} height={H} role="img" aria-label="权益曲线（累计 R）与回撤">
           <defs>
@@ -82,7 +100,7 @@ export default function EquityChart({ points }: { points: EquityPoint[] }) {
             </g>
           </g>
           {hp && (
-            <g>
+            <g className="chart-crosshair-group">
               <line className="crosshair" x1={x(hp.index)} x2={x(hp.index)} y1={PAD.top} y2={H - PAD.bottom} />
               <line className="crosshair" x1={PAD.left} x2={width - PAD.right} y1={y(hp.cumR)} y2={y(hp.cumR)} />
               <circle className="equity-dot" cx={x(hp.index)} cy={y(hp.cumR)} r={5} />
@@ -100,26 +118,34 @@ export default function EquityChart({ points }: { points: EquityPoint[] }) {
             width={innerW}
             height={innerH}
             fill="transparent"
-            onPointerMove={onMove}
+            style={{ cursor: hp ? 'pointer' : 'crosshair', touchAction: 'pan-y' }}
+            onPointerDown={pickAt}
+            onPointerMove={pickAt}
             onPointerLeave={() => setHover(null)}
             onClick={() => hp && (window.location.hash = href('trades', hp.id))}
-            style={{ cursor: hp ? 'pointer' : undefined }}
           />
         </svg>
       )}
-      {hp && (
-        <div className="tooltip" style={{ left: Math.min(x(hp.index) + 12, width - 180), top: 8 }}>
-          <div className="tt-title">
-            #{hp.index} · {hp.date}
-          </div>
-          <div className="tt-row">本笔 <b className={signClass(hp.r)}>{fmtR(hp.r)}</b></div>
-          <div className="tt-row">累计 <b>{fmtR(hp.cumR)}</b></div>
-          <div className="tt-row">回撤 <b>{fmtR(hp.drawdownR)}</b></div>
-        </div>
-      )}
+      <div
+        className={`tooltip ${hp ? 'is-visible' : ''}`}
+        style={{ transform: `translate3d(${tipX}px, 10px, 0)`, width: `${tipW}px` }}
+        aria-hidden={!hp}
+      >
+        {hp && (
+          <>
+            <div className="tt-title">
+              #{hp.index} · {hp.date}
+            </div>
+            <div className="tt-row">本笔 <b className={signClass(hp.r)}>{fmtR(hp.r)}</b></div>
+            <div className="tt-row">累计 <b>{fmtR(hp.cumR)}</b></div>
+            <div className="tt-row">回撤 <b>{fmtR(hp.drawdownR)}</b></div>
+            <div className="tt-foot">点击查看该笔交易 →</div>
+          </>
+        )}
+      </div>
       <div className="legend">
         <span><i className="swatch equity-sw" />累计 R</span>
-        <span><i className="swatch dd-sw" />回撤</span>
+        <span><i className="swatch dd-sw" />水下回撤</span>
       </div>
     </div>
   )

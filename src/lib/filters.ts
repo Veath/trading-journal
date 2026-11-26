@@ -6,9 +6,10 @@ export interface Filters {
   period: Period
   strategy: string
   symbol: string
+  mistake?: string
 }
 
-export const defaultFilters: Filters = { period: 'all', strategy: '', symbol: '' }
+export const defaultFilters: Filters = { period: 'all', strategy: '', symbol: '', mistake: '' }
 
 export const PERIOD_LABELS: Record<Period, string> = {
   all: '全部',
@@ -16,6 +17,10 @@ export const PERIOD_LABELS: Record<Period, string> = {
   '30d': '近 30 天',
   month: '本月',
   year: '今年',
+}
+
+export function hasActiveFilters(f: Filters): boolean {
+  return f.period !== 'all' || Boolean(f.strategy) || Boolean(f.symbol) || Boolean(f.mistake)
 }
 
 function periodStart(period: Period, now = new Date()): string | null {
@@ -38,6 +43,9 @@ export function applyFilters(trades: Trade[], f: Filters): Trade[] {
   const start = periodStart(f.period)
   return trades.filter(
     (t) =>
-      (!start || t.date >= start) && (!f.strategy || t.strategy === f.strategy) && (!f.symbol || t.symbol === f.symbol),
+      (!start || t.date >= start) &&
+      (!f.strategy || t.strategy === f.strategy) &&
+      (!f.symbol || t.symbol === f.symbol) &&
+      (!f.mistake || Boolean(t.mistakes?.includes(f.mistake))),
   )
 }
