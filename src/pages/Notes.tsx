@@ -175,26 +175,28 @@ export default function Notes({ path }: { path: string }) {
             ×
           </button>
         </div>
-        {filteredByCategory.length === 0 ? (
-          <div className="toc-empty">没有匹配的笔记</div>
-        ) : (
-          filteredByCategory.map((g) => (
-            <div key={g.category}>
-              <div className="nav-cat">{g.label}</div>
-              {g.items.map((n) => (
-                <a
-                  key={n.path}
-                  ref={n === current ? activeLinkRef : undefined}
-                  href={noteHref(n)}
-                  className={n === current ? 'active' : ''}
-                  aria-current={n === current ? 'page' : undefined}
-                >
-                  {n.title}
-                </a>
-              ))}
-            </div>
-          ))
-        )}
+        <div className="toc-list">
+          {filteredByCategory.length === 0 ? (
+            <div className="toc-empty">没有匹配的笔记</div>
+          ) : (
+            filteredByCategory.map((g) => (
+              <div key={g.category}>
+                <div className="nav-cat">{g.label}</div>
+                {g.items.map((n) => (
+                  <a
+                    key={n.path}
+                    ref={n === current ? activeLinkRef : undefined}
+                    href={noteHref(n)}
+                    className={n === current ? 'active' : ''}
+                    aria-current={n === current ? 'page' : undefined}
+                  >
+                    {n.title}
+                  </a>
+                ))}
+              </div>
+            ))
+          )}
+        </div>
       </aside>
       <article key={current.path} className="card note-body note-fade" onClick={(e) => handleRepoLinkClick(e, notePath)}>
         <Markdown source={current.body} resolveImage={resolveImage} embedImage={embedImage} />

@@ -1429,25 +1429,28 @@ div.tv-lightweight-charts td, div.tv-lightweight-charts th { padding: 0; border:
   transition: opacity var(--dur-fast) var(--ease-out);
 }
 .notes { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
-.toc {
+.card.toc {
   position: sticky;
   top: calc(var(--topbar-h) + 20px);
   max-height: calc(100vh - var(--topbar-h) - 40px);
-  overflow-y: auto;
-  padding: 14px 10px;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
 }
 .toc-head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 12px 4px 10px;
-  margin: -14px 0 6px;
-  background: var(--surface);
+  padding: 12px 12px 10px;
   border-bottom: 1px solid var(--grid);
+}
+.toc-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px 14px;
+  overscroll-behavior: contain;
 }
 .toc-search {
   position: relative;
@@ -1500,7 +1503,7 @@ div.tv-lightweight-charts td, div.tv-lightweight-charts th { padding: 0; border:
   color: var(--text-2);
 }
 .nav-cat::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-strong), transparent); }
-.nav-cat:first-child { margin-top: 6px; }
+.toc-list > div:first-child .nav-cat { margin-top: 4px; }
 .note-body { padding: 36px 44px; }
 .note-body .markdown { max-width: 74ch; }
 .toc-toggle { display: none; }
@@ -1952,10 +1955,10 @@ div.tv-lightweight-charts td, div.tv-lightweight-charts th { padding: 0; border:
     transform: translate3d(-104%, 0, 0);
     transition: transform var(--dur-base) var(--ease-spring);
     box-shadow: var(--shadow-pop);
-    padding-top: 14px;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    padding: 0;
     border-radius: 0;
   }
+  .toc-list { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   .toc::before, .toc::after { display: none; }
   .toc.open { transform: translate3d(0, 0, 0); }
   .toc-close {
