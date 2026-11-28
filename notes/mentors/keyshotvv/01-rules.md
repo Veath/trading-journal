@@ -1,6 +1,6 @@
 # Keyshotvv：交易规则
 
-> 从他 2026 年的公开发言（原创推文 + 回复）提炼，全部为转述。**↗** 链接到对应原帖；没有链接的条目来自较短的回复。他自己说过体系还在调整，规则也可能随之变化；3–5 月的内容多来自他做 ICT 日内交易的阶段，9 月以后转向「流动性 + 趋势」的波段交易，两者冲突时以后者为准。
+> 从他 2026 年的公开发言（X 推文与回复、B 站视频评论答疑）提炼，全部为转述。**↗** 链接到对应原帖；没有链接的条目来自较短的回复。他自己说过体系还在调整，规则也可能随之变化；3–5 月的内容多来自他做 ICT 日内交易的阶段，9 月以后转向「流动性 + 趋势」的波段交易，两者冲突时以后者为准。
 
 ## 核心四步
 
@@ -9,11 +9,13 @@
 3. **观察价格反应** 是否符合预期
 4. **有反应就进，没有就不进**
 
+做日内计划时，他先定位流动性，等价格到达，再看反应是否顺势。最值得细看的，是关键时间、关键位置出现的那根信号 K。[日内偏见与顺势](https://www.bilibili.com/video/BV1CGn16WE5j/?comment_on=1&comment_root_id=318172963697&comment_secondary_id=321876185856#reply321876185856) · [哪些 K 线值得判断](https://www.bilibili.com/video/BV14oxj6bECA/?comment_on=1&comment_root_id=318474366769&comment_secondary_id=322213995632#reply322213995632)
+
 关键点位的识别是主观的，取决于你做的级别和你设定的 DOL。[↗](https://x.com/Keyshotvv/status/2110376502948946339)
 
 2026-08 他把模型总结得更简单：**假突破 = 等高 / 等低被突破后的反转**。做多等等低被跌破，做空等等高被突破；之后出现本级别的信号 K 就进，或者等次级别走出 N 字结构再进。[↗](https://x.com/Keyshotvv/status/2092976314240348515)
 
-**等高 / 等低清扫是他常讲的模型**（11-25）。他在 B 站第一期视频就介绍过这套模型，实盘里也会识别和使用 V-Shape、低阻力流动性清扫、IFVG 等进场方式。复盘时先辨认这笔实际用了哪个 setup、依据的关键点位在哪里。[↗](https://x.com/Keyshotvv/status/2125499281851445720)
+**等高 / 等低清扫是他常讲的模型**（11-25）。他在 B 站第一期视频就介绍过这套模型，实盘里也会识别和使用 V-Shape、低阻力流动性清扫、IFVG 等进场方式。复盘时先辨认这笔实际用了哪个 setup、依据的关键点位在哪里。[↗](https://x.com/Keyshotvv/status/2125499281851445720) 9 月他把首期所讲的形态列为自己用得最多的模型，并提到当时偏好等高清扫的 AMD，已放弃只有单个点被扫的那种入场。10 月 17 日被问到是否还做其他模型，他回答当时只用这一种。[首期模型](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=318613320608&comment_secondary_id=318628518912#reply318628518912) · [AMD 的取舍](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=313250279217&comment_secondary_id=316719362800#reply316719362800) · [单点清扫](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=312623982721&comment_secondary_id=316068534912#reply316068534912) · [10 月答疑](https://www.bilibili.com/video/BV1pFan61EqR/?comment_on=1&comment_root_id=317276461585&comment_secondary_id=320943262080#reply320943262080)
 
 他的一句话版本：如果不知道流动性在哪里，你自己就是流动性。[↗](https://x.com/Keyshotvv/status/2038594923436601491)
 
@@ -60,6 +62,7 @@
 - 大级别连续强势突破时不要逆势摸顶。[↗](https://x.com/Keyshotvv/status/2026699601672339639)
 - 偏见本身是主观的，对的时候很准、错的时候也很离谱，最终要看盘中走势的反馈来修正。[↗](https://x.com/Keyshotvv/status/2048062614283198829)
 - 方向也要看目标那一侧有没有流动性：流动性在下面就往下看；周线上看不到多头流动性，做多的理由就不足；某一侧的空间确定性不高，就不做那一侧。[↗](https://x.com/Keyshotvv/status/2115086745197003079) [↗](https://x.com/Keyshotvv/status/2115086848590770537) [↗](https://x.com/Keyshotvv/status/2115105823550812363)
+- 区间上下沿都可能假突破时，9 月答疑里他的处理顺序是先看先出现的一侧。11-26 的纳指案例已有明确背景：他认同上方流动性已被提取，此时下方周线、月线前低更有吸引力，除非区间重新积累。[区间两侧的先后](https://www.bilibili.com/video/BV1T8tq6xEh3/?comment_on=1&comment_root_id=316491455024&comment_secondary_id=316491752112#reply316491752112) · [纳指的上下方目标](https://www.bilibili.com/video/BV1EXy2zbErd/?comment_on=1&comment_root_id=321341933377&comment_secondary_id=325164519840#reply325164519840)
 - 示例模型（做多）：日线先大涨一波 → 4H / 1H 出现积累 → 积累区出现 **假跌破** → 进场。这是 **顺势**；如果积累先上去扫了 EQH 你去做空，那是 **逆势**。[↗](https://x.com/Keyshotvv/status/2110649613506244894)
 
 ## 二、流动性与关键点位
@@ -73,15 +76,19 @@
   - 结论：**key level 就是流动性**
 - 判断哪边的流动性更有吸引力，不是数哪边的点位多：11-03 有粉丝指出上方点位更多，他仍认为下方的流动性更有吸引力，并说吸引力和数量没关系（图片帖）。[↗](https://x.com/Keyshotvv/status/2117428000832778672) [↗](https://x.com/Keyshotvv/status/2117408451420991611)
 - 「差不多等高 / 等低」就可以；反例是 **通道和楔形**。[↗](https://x.com/Keyshotvv/status/2094667300700061778)
+- **结构性等低（EQL）要看低点之间有没有拉开。** 一次下探中，几根相邻 K 线在相近价位拖出下影线，放小周期看可能已有假突破。在交易周期上，他要求低点之间能看出间隔，紧挨着的影线凑不出几个独立的低点。[多根下影线的级别](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316021793408&comment_secondary_id=316028272640#reply316028272640) · [相邻低点的反例](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316021793408&comment_secondary_id=316028092640#reply316028092640)
+- **只有一边齐平的箱体也可以观察。** 一侧形成 EQH 或 EQL、另一侧倾斜时，他仍会看齐平边的假突破；两侧构成完整区间是他更看好的情形。[箱体的另一条边](https://www.bilibili.com/video/BV1pFan61EqR/?comment_on=1&comment_root_id=319407578897&comment_secondary_id=323159318272#reply323159318272)
+- **连续测试低点时，他偏好逐次清扫。** 在三个低点的例子里，他希望第三次也扫过第二个低点。第二次已扫过第一个低点、那里又有大级别 FVG 时，他允许第三次未扫的例外，但建议提问者等更标准的形态。[第三个低点如何判断](https://www.bilibili.com/video/BV1cfeE6LEaH/?comment_on=1&comment_root_id=317859991856&comment_secondary_id=317860408400#reply317860408400)
 - 怎样才算有效清扫（11-14 答疑，粉丝问平头平底多扫一个 tick 算不算）：差一点点的不算，要肉眼可见、很「骚」的才算；另外反应剧烈的也算。[↗](https://x.com/Keyshotvv/status/2121484646181650500) 问他最好用的 PA 形态，他说只用平行结构的等高 / 等低清扫（11-25 他补充了实盘也会用的其他 ICT 进场方式，见「核心四步」）。价格没扫平头平底就走了，错过就不做。[↗](https://x.com/Keyshotvv/status/2121414596150141211) [↗](https://x.com/Keyshotvv/status/2121404501609591002)
 - 等高 / 等低的定义是主观的，要按自己交易的级别来定。他给的大致对应：做 1H 看 5M 级别的等高，做 4H 看 15 分钟，做日线看 1H；具体用哪个看自己的经验和习惯。[↗](https://x.com/Keyshotvv/status/2115435113014346129) [↗](https://x.com/Keyshotvv/status/2116070907705979111)
-- **通道 = 趋势**，用流动性逻辑一定要回避逆着通道做；想参与就等 **右侧** 结构出来。[↗](https://x.com/Keyshotvv/status/2111819239971782931)
+- **通道 = 趋势**，用流动性逻辑一定要回避逆着通道做；想参与就等 **右侧** 结构出来。[↗](https://x.com/Keyshotvv/status/2111819239971782931) 在下降中继的倾斜通道里，他关注整段通道最高或最低处被扫后的反应。被问到通道内的局部等高时，他让提问者先看通道最高点，并举了黄金 1H 的例子。[通道极值](https://www.bilibili.com/video/BV1kHa96zErD/?comment_on=1&comment_root_id=315841671345&comment_secondary_id=319429899664#reply319429899664) · [黄金例子](https://www.bilibili.com/video/BV1kHa96zErD/?comment_on=1&comment_root_id=315841671345&comment_secondary_id=319430006080#reply319430006080)
 - 震荡下跌中留下的每一个摆动点，都是未来上涨的燃料。[↗](https://x.com/Keyshotvv/status/2112883658021552245)
 - **把所有突破都假想成假突破，真突破不做。**[↗](https://x.com/Keyshotvv/status/2114015048511459504) 11-14 他说双顶双底不看：所有顶底都是用来被突破的，所以只交易被突破之后的机会；你会犹豫，是因为没有清晰的标准（有时破有时不破）。[↗](https://x.com/Keyshotvv/status/2121451151946375415)
 - 一个高胜率的进场场景：下跌中继形态的假突破，在 **CHOCH 之后顺势** 进场；止损扛不住就说明判断错了。[↗](https://x.com/Keyshotvv/status/2112924037613764872)
 - 流动性和「假突破」不是一回事：理解不够深，关键点位就找不准。[↗](https://x.com/Keyshotvv/status/2113574721703035229)
 - 不关心牛市熊市，只关心关键点位的价格反应。[↗](https://x.com/Keyshotvv/status/2099277575894041024)
 - 跌破后要看反馈：跌得太远、破低的位置没有任何反应，就不算有效的清扫信号。[↗](https://x.com/Keyshotvv/status/2104411719317721236) 扫掉日线低点后反应不够强，说明还会继续去下一个更有流动性的位置。[↗](https://x.com/Keyshotvv/status/2113641363170529355)
+- **顶底转换后能否迅速离开。** 他以做多为例：清扫后应很快拉起。如果拉不起来又转头向下，他认为这次转换很可能失败。[顶底转换答疑](https://www.bilibili.com/video/BV1ZQWv6oEcb/?comment_on=1&comment_root_id=320086483521&comment_secondary_id=323869487056#reply323869487056)
 - 纳指例子（11-21 答疑）：欧盘拿掉一处重要流动性后没有明显反转，他因此继续看更低的目标。若小级别两边反复诱导，他先回到大级别，再按大级别趋势找机会。[↗](https://x.com/Keyshotvv/status/2124153254590472280)
 - 清扫的几种情况（11-14 答疑）：价格差一点没扫到前高就掉头位移，就去小级别找顺势机会；扫了但还没有位移，可以进场赌位移；他还说 ICT 的所有东西都是 PO3。[↗](https://x.com/Keyshotvv/status/2121427174603513978) 原本看空、价格向上扫掉了空单止损，不代表做空思路失效，等下一次机会；除非出现新逻辑，否则不轻易反手。[↗](https://x.com/Keyshotvv/status/2121488239387439204) 看的是力度和反应，前提是扫，而不是 0.5 / 0.618 这些回撤位。[↗](https://x.com/Keyshotvv/status/2121486667035082859)
 - 同一个前低，PA 和 ICT 读法冲突时（上升趋势里回撤扫掉前一个更高的低点：PA 看是多头结构被破坏，ICT 看是清扫）：既然是多头趋势，就做多。[↗](https://x.com/Keyshotvv/status/2121956599690559870) 两个相关品种（NQ / ES、欧元 / 英镑）一个扫了流动性有反应、另一个没扫也有反应时，只做扫了的那个。[↗](https://x.com/Keyshotvv/status/2121449541354524805)
@@ -96,12 +103,14 @@
 
 ## 三、ICT 工具的取舍
 
-**PA 和 ICT 的分工**（2026-10-28，回答粉丝「PA 和 ICT 思路不同，该怎么结合」）：[↗](https://x.com/Keyshotvv/status/2115468748287254980)
+**PA 和 ICT 的分工**（2026-10-28，回答粉丝「PA 和 ICT 思路不同，该怎么结合」）：[↗](https://x.com/Keyshotvv/status/2115468748287254980) [B 站完整问答](https://www.bilibili.com/video/BV14oxj6bECA/?comment_on=1&comment_root_id=318474366769&comment_secondary_id=322190244656#reply322190244656)
 
 - **PA 只用两样：信号 K + 结构**。信号 K 判断 **力度**，结构判断 **市场背景**。 11-14 他说得更窄：PA 他只用信号 K，其他一律不用，因为用过觉得不好用。[↗](https://x.com/Keyshotvv/status/2121450409026060437)
 - **ICT 只用来判断流动性在哪里**。ICT 的概念被讲得很复杂，他把它们还原成更简单的东西：CISD 就是大级别的信号 K，MSS 就是 HH / HL，FVG 是力度的表现，CHOCH 是波段中的流动性。
-- 两者互补：PA 没有明确的目标，ICT 有（流动性）；但价格有时到不了目标，这时用 PA 观察力度，决定要不要提前平仓。
+- 两者互补：PA 没有明确的目标，ICT 有（流动性）；但价格有时到不了目标，这时用 PA 观察力度，决定要不要提前平仓。 他也认可用 FVG 作提示，结合等高或等低和信号 K 作判断。[简化模型](https://www.bilibili.com/video/BV1btau6ZEQr/?comment_on=1&comment_root_id=315018152065&comment_secondary_id=318559623184#reply318559623184) · [PA 信号 K](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=317251575136&comment_secondary_id=317277048048#reply317277048048)
 - 一句话：**PA 看力度，ICT 看流动性**；力度 + 流动性就能组合出很多交易策略，其他东西都是锦上添花。
+
+**FVG 附近的两种判断。** 饱满阳线打到 FVG 后回落，他先看阳线有没有拿掉关键点。若没有，他暂时仍按阳线方向看延续。另一张 15M 图里，他判断下行已缺动力，因此即使有 FVG 回踩和小清扫，也要等先有积累、再出现操纵才愿意参与。[强阳线与关键点](https://www.bilibili.com/video/BV1W7eC6JEqF/?comment_on=1&comment_root_id=317917080320&comment_secondary_id=317921794064#reply317921794064) · [15M 回踩案例](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=317274231504&comment_secondary_id=317277210896#reply317277210896)
 - 11-06 他说很反感用 **逐 K 分析** 的方式做 PA：信噪比极低，人做得筋疲力尽，盈亏比还低得离谱。[↗](https://x.com/Keyshotvv/status/2118532453271040490) 同日回复里补充：PA 他一直在用，好用的（比如信号 K）留下，不好用的扔掉 [↗](https://x.com/Keyshotvv/status/2118659548240384409)；反感逐 K 只是个人感受，不代表这种做法不行，5 分钟剥头皮做 1R 也可以，只是做起来累。[↗](https://x.com/Keyshotvv/status/2118697393525010684)
 - 学的时候抛开冗余的概念，从「怎么观察市场、怎么进、怎么平」出发，只抓重点。
 
@@ -135,13 +144,15 @@
 
 - **看 5 分钟的前提是已经看过月线、周线、日线、4H、1H**（11-18）：被问到是不是把 5 分钟当决策周期，他这样回答。小级别只用来找进场点，不是用来定方向的；和他「先看日线找目标价，再考虑进场」「做日内也常看日线、周线」是一致的。[↗](https://x.com/Keyshotvv/status/2123013860659732921)
 - 纳指日内看 **1m / 5m**；波段看 **1H + 5M**。[↗](https://x.com/Keyshotvv/status/2031177611704152365)
+- 纳指开盘的答疑中，他用月、周、日线判断顺逆，认为这次顺势清扫可用 1M 找进场，小级别出现力度即可考虑。多周期看得互相矛盾时，他建议先移开 5M，只看 1H、4H、日线。[纳指开盘](https://www.bilibili.com/video/BV1MayWzyEYp/?comment_on=1&comment_root_id=324575646192&comment_secondary_id=324608229856#reply324608229856) · [日内观察范围](https://www.bilibili.com/video/BV1DuJ16aE9D/?comment_on=1&comment_root_id=317131811233&comment_secondary_id=320784764128#reply320784764128) · [多周期冲突](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=320649014928&comment_secondary_id=320649664896#reply320649664896)
+- 问到日内怎样观察均线密集时，他列的是 15M、1H 和日线；黄金复盘也有用周线均线空头排列定背景的例子。他把两个或三个周期如何搭配留给各自的交易模式。[均线密集](https://www.bilibili.com/video/BV1ZQWv6oEcb/?comment_on=1&comment_root_id=320120333457&comment_secondary_id=323916675024#reply323916675024) · [黄金周线背景](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=317012078161&comment_secondary_id=320655336448#reply320655336448) · [周期跨度](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318836788273&comment_secondary_id=322559062096#reply322559062096) · [周期数量](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318836788273&comment_secondary_id=322623276608#reply322623276608)
 - 现在做国内商品时的参考周期：日线 → 1H → 15 分钟。[↗](https://x.com/Keyshotvv/status/2113301835675320800)
 - 1H 给信号，1 分钟只是为了找个好位置进场。[↗](https://x.com/Keyshotvv/status/2104745356147998848)
 - **不要在盘中做决定，一切等 K 线收盘**（例如等 5M、1H 收盘）。[↗](https://x.com/Keyshotvv/status/2110041074052034645) 复盘时可以快进 K 线，实盘价格实时跳动会严重干扰判断，所以要有等待和持仓的耐心。[↗](https://x.com/Keyshotvv/status/2112097571468611974) 判断关键低点是否被击穿也看 **日线收盘价**，他说这一点在黄金随机 K 线复盘系列里分量很重。[↗](https://x.com/Keyshotvv/status/2115087821715513497) 10-30 他再次强调：**交易级别的 K 线收盘后再做决定，盘中杜绝开仓**，收没收盘是完全不同的两种状态；波段交易者盯区间高低点，趋势交易者盯日线收盘价。[↗](https://x.com/Keyshotvv/status/2116147418991673740) 同日回复粉丝时也确认过「1H 收阴线就直接空」这类以收盘为准的做法。[↗](https://x.com/Keyshotvv/status/2115994291659288929)
 - 顺着日线趋势的好机会，值得多次尝试（10-30 回复粉丝，理由是当时日线是下跌趋势）。[↗](https://x.com/Keyshotvv/status/2116024328609558735) 11-04 回复粉丝时说：**一个逻辑给自己两次尝试的机会**（简短回复，没有更多上下文）。[↗](https://x.com/Keyshotvv/status/2117805753973227888) 11-06 他开纳指多单时又重复了一次「老规律，同一个逻辑只尝试两次」，并提醒别人别乱跟、他的仓位管理很严格。[↗](https://x.com/Keyshotvv/status/2118496494252945856)
 - 好的交易：进场后下一根 K 线就该出利润，并且一路走到目标。[↗](https://x.com/Keyshotvv/status/2103297656315650074)
 - 在等低 + 关键点位附近，以前 1H 收出信号 K 就进，**现在改为等右侧结构**，否则价格不断下推会很难受。（2026-10 起）[↗](https://x.com/Keyshotvv/status/2113666361570517079) 价格已经离开的话，就当右侧来处理。[↗](https://x.com/Keyshotvv/status/2109574896229793866) 10-29 他自己的一笔多单：下方出现信号 K 后在等 1H 收盘，结果忘了看，回来时价格已经拉出 FVG 突破，就直接进场了，之后在上方平仓。[↗](https://x.com/Keyshotvv/status/2115698217530827185) [↗](https://x.com/Keyshotvv/status/2115685937607016776)
-- 进场方式的演变：2026-02 学 PA 时常在信号 K 外挂 stop 单，甚至三角形两侧同时挂 buy stop / sell stop [↗](https://x.com/Keyshotvv/status/2027546829995577573)；ICT 日内阶段也常用挂单进 FVG；**2026-10 起改为看到反应再进，不提前挂单**（见上）。
+- 进场方式的演变：2026-02 学 PA 时常在信号 K 外挂 stop 单，甚至三角形两侧同时挂 buy stop / sell stop [↗](https://x.com/Keyshotvv/status/2027546829995577573)。ICT 日内阶段也用过 FVG 挂单。**至少在 2026-09-22，他已明确改为等价格到流动性位置、出现反应后再进场。** 当天先确认提问者指的是预挂 FVG，随后才说明自己的做法。[澄清挂单场景](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318230807984&comment_secondary_id=318231877296#reply318231877296) · [导师的完整回答](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318230807984&comment_secondary_id=318233618192#reply318233618192)
 - 高级别信号 K 的分量：月线在多个关键点位收出信号 K 有效性很高，之后用月线收盘价来检验力度。[↗](https://x.com/Keyshotvv/status/2115286077598843029) 日线收得不舒服，他就不再看多。[↗](https://x.com/Keyshotvv/status/2112350253047509014)[↗](https://x.com/Keyshotvv/status/2113666361570517079)
 - **看反应再进，不在关键点位提前挂单**。[↗](https://x.com/Keyshotvv/status/2115004115344577015)
 - **没有明确的信号 = 没有清晰的止损 = 不能进场**（11-14，粉丝问清扫后形成的新极值又被扫一次，是不是进太急）。[↗](https://x.com/Keyshotvv/status/2121460037721927747) 5 分钟跌破 CHOCH 后不回踩、不给机会，没有好的信号就放弃。[↗](https://x.com/Keyshotvv/status/2121568395137331639) 他概括视频里的进场条件：sweep、信号 K、清晰的止损价和目标价。[↗](https://x.com/Keyshotvv/status/2120543697662341128) 11-12 有人发了一个位置，他说位置很好，但止损不清晰，所以放弃。[↗](https://x.com/Keyshotvv/status/2120890728754909617) 进场级别 15 分钟也要看到信号 K，止盈放在计划里的摆动点。[↗](https://x.com/Keyshotvv/status/2121568099715445144) 他自己 11-13 的一笔是 15M 信号 K + 1H 信号 K。[↗](https://x.com/Keyshotvv/status/2121236863134650691)
@@ -149,6 +160,7 @@
 - 扫完点位又走出新极值、在新极值收出信号 K 但收盘仍在原点位外侧时，他不直接进，而是等跌破趋势线、或 MSS、或跌破均线；大级别位置附近最近的流动性池盈亏比不到 2 的，一般不做。[↗](https://x.com/Keyshotvv/status/2121480256712515876)
 - **哪个级别逻辑够硬就做哪个级别**，都是赚盈亏比，级别没有好坏。[↗](https://x.com/Keyshotvv/status/2121479362726044034) 11 月中旬的实盘：德国 40 用 15 分钟入场、拿 4H DOL；11-16 一笔 15M 进场，11-17 一笔 5M、一笔 1M。[↗](https://x.com/Keyshotvv/status/2122354545472995551) [↗](https://x.com/Keyshotvv/status/2122619073699946690)（和 11-03 说的「外盘 1H 起」不一致，见「七、品种与时段」）
 - **加仓**：持有日线信号的底仓时出现 1H 级别的机会，加仓手数和底仓一样（每笔都是 1%–2% 风险，不因为信心增强就加重）；加仓部分的止损被打到就平掉，不拿底仓浮盈当垫子硬扛，什么逻辑进就什么逻辑出。[↗](https://x.com/Keyshotvv/status/2121479670780792846) [↗](https://x.com/Keyshotvv/status/2121983087819346239) 被插针打掉止损后价格又回到区间，有好的逻辑可以再进，没有就不开；这套方法是右侧交易。[↗](https://x.com/Keyshotvv/status/2121414596150141211) 进场后价格长时间在成本附近徘徊，他承认也会削弱持仓信心。[↗](https://x.com/Keyshotvv/status/2121479670780792846) 例：11-13 纽元空单中间加仓三次（两次保本、一次止盈），底仓 11R、加仓合计 16.7R（图片帖）。[↗](https://x.com/Keyshotvv/status/2121237480657850556)
+  - 11-04 被问及首笔走顺后是否随回调继续加码时，他回答自己很少这样加。日线底仓上另有 1H setup 的案例中，加仓有独立的入场信号。[回调加仓答疑](https://www.bilibili.com/video/BV1xcxQ69EJe/?comment_on=1&comment_root_id=319169658225&comment_secondary_id=322940230560#reply322940230560)
 - **数据发布前不开仓**，已有仓位就拉保本。[↗](https://x.com/Keyshotvv/status/2121463875421999213) 同一笔纽元，21:30 PPI 前他提前离场，最后 0.5R 不赚了。[↗](https://x.com/Keyshotvv/status/2121237480657850556) 11-13 USDCHF：前两笔没有坚定持仓，PPI 出来后出现了更好的进场点，连进两笔，全部止盈合计 16R（图片帖）。[↗](https://x.com/Keyshotvv/status/2121302848466243726)
 - **数据行情的进场案例**（11-25）。有人用 4H 前高清扫、顶部 CISD 和 1H EMA 压制来拆解他的进场。他给出的三个实际依据是数据行情中的操纵、大幅位移和信号 K。[↗](https://x.com/Keyshotvv/status/2125427582145556542)
 - 机会往往成批出现；对品种和体系足够熟悉，扫一眼就能判断，但即使这样他也经常漏。[↗](https://x.com/Keyshotvv/status/2121485512271618154) 11-18 他就说有一笔没看到「漏球了」，另一笔很清晰但仓位给了澳元（图片帖）。[↗](https://x.com/Keyshotvv/status/2122899853508489330) [↗](https://x.com/Keyshotvv/status/2122891528930840753)
@@ -170,10 +182,12 @@
 ## 五、止损
 
 - **固定百分比止损**，单笔风险 **0.5%–2%**。[↗](https://x.com/Keyshotvv/status/2034456151035871306) 11-14 他说每笔 1%–2% 风险。[↗](https://x.com/Keyshotvv/status/2121399035903037824) 11-13 他统计这一波美元行情：每笔 1%–2%，只有一笔澳元空单用了 5%，那一笔贡献了很大利润；没有复利但有加仓，**每笔都只按初始本金计算仓位**，防止连续止损时回撤快速扩大。[↗](https://x.com/Keyshotvv/status/2121251437607039034) [↗](https://x.com/Keyshotvv/status/2121266561340293489)
+- 9 月的仓位答疑中，他把常态的 1%–2% 解释为单笔可能损失占总资金的比例。超过 2% 已属较大风险，5% 称为重仓。他指出视频里的那次仓位偏大。10 月答疑给出的做法是按本金 2% 的风险上限和止损距离反推手数，11 月被问到小资金做大趋势时仍说 1%–2%。[风险比例的分母](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313685529409&comment_secondary_id=317167182384#reply317167182384) · [个案仓位](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313685529409&comment_secondary_id=317166383072#reply317166383072) · [以损定仓](https://www.bilibili.com/video/BV1Mznn6fEBF/?comment_on=1&comment_root_id=321451079312&comment_secondary_id=321476249456#reply321476249456) · [杠杆与仓位](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313630726273&comment_secondary_id=317166398784#reply317166398784) · [小资金做趋势](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=316981172849&comment_secondary_id=324871596176#reply324871596176)
 - **年度交易资金**（11-28）。他自述每年从手头现金中划出 10%–20% 用于交易，每笔另行控制仓位。如果当年的交易资金亏完，他就停手，并说自己尚未触及这条线。[↗](https://x.com/Keyshotvv/status/2126532702920999165)
 - **严格止损，精确到小数点**（11-09 长帖）：止损可能让你错过行情，但一定会保护账户。只要持仓过夜，他就会在心里预设一个黑天鹅场景（例如内盘开盘涨停 / 跌停、BTC 瞬间 ±30%），因为黑天鹅只要发生一次就足以毁掉账户。[↗](https://x.com/Keyshotvv/status/2119694205471584755)
 - **以损定仓**：先定止损位置和风险金额，再反推仓位大小。[↗](https://x.com/Keyshotvv/status/2114734912100254008) 10-30、11-01 粉丝再问仓位时他仍只回这四个字，并让对方自己去问 AI [↗](https://x.com/Keyshotvv/status/2116198158216864156) [↗](https://x.com/Keyshotvv/status/2116891912385011975)；看到粉丝杠杆过高也会提醒注意风险 [↗](https://x.com/Keyshotvv/status/2116193905901555823)。
 - **位移后的回踩按入场级别设止损**（11-21）。针对大级别出现明显位移、再下切进场的情况，他把止损交给小级别结构。单笔风险额度也不会仅因进场周期缩小而自动调低。[↗](https://x.com/Keyshotvv/status/2124151826023067978) [↗](https://x.com/Keyshotvv/status/2123669677587234859)
+- **宽窄止损按结构尺度和目标一起评估。** 黄金复盘中，他认为较大的结构配宽止损、较小的结构配窄止损都可行，比较时看各自到目标的盈亏比。窄止损更容易被扫。内盘跨时段频繁止损时，他会先复查关键点和入场级别，看有没有给正常波动留空间。[黄金止损尺度](https://www.bilibili.com/video/BV1FcHr6gEqB/?comment_on=1&comment_root_id=316054532897&comment_secondary_id=319649308256#reply319649308256) · [内盘跨时段波动](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=320671702320&comment_secondary_id=320674235600#reply320674235600)
 - 日内交易他后来认同用 **固定止损金额** 而不是百分比复利，有利润就提现，因为人的心态无法一直稳定，亏起来会很快。（2026-10 起，针对日内）[↗](https://x.com/Keyshotvv/status/2110219442080612564)
 - 不要被高杠杆梭哈误导：可以少赚，但一定不能大亏，大亏是毁灭性的。[↗](https://x.com/Keyshotvv/status/2114726757408665713)
 - 开仓即挂好止损和止盈，也会视情况提前走。[↗](https://x.com/Keyshotvv/status/2036201006544068834) 他统计过：挂单的计划盈亏比在 5 以上，实际手动干预后只有 1.33，挂好的 TP 大多其实能到，所以手动下车代价很大。[↗](https://x.com/Keyshotvv/status/2034874150763024812)
@@ -185,6 +199,7 @@
   - **获取流动性之后出现的新极值，就是有效止损**（11-17）[↗](https://x.com/Keyshotvv/status/2122609806137864665)
   - 11-16 德国 40 那笔：止损放在 15 分钟 FVG 的上沿 [↗](https://x.com/Keyshotvv/status/2122357228347031647) [↗](https://x.com/Keyshotvv/status/2122354545472995551)
 - 跳空风险：11-13 他说这周内盘遭遇两次跳空（豆一、不锈钢），额外多承担了 8% 风险；同日说最近两周回撤 10%。[↗](https://x.com/Keyshotvv/status/2121234862204243979) [↗](https://x.com/Keyshotvv/status/2121124506802819444) 11-16 他说有利润就提现，当天连错好几笔，最大回撤只有 5%。[↗](https://x.com/Keyshotvv/status/2122295786851672397)
+- **内盘隔夜按已有浮盈处理的案例。** 9 月 10 日谈股指跳空时，他说自己倾向选较少受外盘影响的品种。当日浮盈很少就平仓；已有约 2R–3R 时，他举的做法是先平一半，余仓仍承担跳空风险。11-26 单独问到减仓隔夜博趋势时，他说尝试过，但个人不喜欢。[收盘前怎样处理浮盈](https://www.bilibili.com/video/BV1c1b36VENC/?comment_on=1&comment_root_id=313471048753&comment_secondary_id=316956379360#reply316956379360) · [减仓隔夜的取舍](https://www.bilibili.com/video/BV17EyUzhEE1/?comment_on=1&comment_root_id=321387129889&comment_secondary_id=325211643264#reply325211643264)
 
 ## 六、止盈与管理
 
@@ -205,7 +220,9 @@
 - 跌破后没有延续性就主动离场，不硬拿；TP1 到了、TP2 没到而小级别 FVG 已被反向突破（变成 IFVG），剩余仓位主动止盈。[↗](https://x.com/Keyshotvv/status/2039987681984450724)[↗](https://x.com/Keyshotvv/status/2095148108560916499)
 - 他统计过自己的日内单：大多在 3 小时内完成，超过 3 小时的一般会止损或需要手动干预。[↗](https://x.com/Keyshotvv/status/2033746880413503912)
 - 到了 TP1 却没设保本是败笔，正在改进移动止损和保本的习惯。[↗](https://x.com/Keyshotvv/status/2033455557848469834) [↗](https://x.com/Keyshotvv/status/2040988801879924768) 10 月下旬他提到一个下午的两单都是保本（BE）出场，说明保本已经在执行。[↗](https://x.com/Keyshotvv/status/2115086640322691240) 10-30 的 AUDJPY 也是一笔保本、一笔止盈，合计 5.8R（图片帖）。[↗](https://x.com/Keyshotvv/status/2116146392955809798) 但保本推得太早也有代价：11-04 原油同一个 EQH 清扫思路做了三笔（一笔保本、一笔止损、一笔止盈，合计 5.5R），他回复说第一笔如果不急着拉保本，本可以一直拿到 TP，自评「手贱」。[↗](https://x.com/Keyshotvv/status/2117978307727966573) [↗](https://x.com/Keyshotvv/status/2117985293202850170) 10-28 的一笔：TP1 到了以后，剩余仓位留着去博日线波段低点，同时担心被打保本 [↗](https://x.com/Keyshotvv/status/2115308210349556215) [↗](https://x.com/Keyshotvv/status/2115292057363452337)；事后在同一串回复里说，幸好没有为了「梦想」死拿，不然浮盈会变成亏损。[↗](https://x.com/Keyshotvv/status/2115463428936712529) 11-14 被问到推保本，他说这是很正确也很保守的做法，取决于价格走到了哪里和自己的性格，他一般不推。[↗](https://x.com/Keyshotvv/status/2121487800478658671) 但 11-17 的几笔他都推了保本：美日空单到了 TP1 不走，先推保本拿到 158.7；NQ 三笔空单也先推保本，想拿到日线新低（他自嘲「有一个梦想」）；当天下午加仓的那笔打了保本；次日他说「不格局了」，3.2R + 2.7R 离场（均为图片帖）。[↗](https://x.com/Keyshotvv/status/2122615650506158468) [↗](https://x.com/Keyshotvv/status/2122617349446709534) [↗](https://x.com/Keyshotvv/status/2122654600331403629) [↗](https://x.com/Keyshotvv/status/2122888227359195204)
+- **是否到 1R 就推保本，重在一致。** 9 月他提过假突破有浮盈后可以推 BE。10-14 他给出的两种处理是到 1R 推 BE，或保留初始止损，当时个人倾向后者。11-01 被问到价格在目标前回头怎么办时，他再次认可这两种选择。[假突破有浮盈后](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316038880368&comment_secondary_id=316039130208#reply316039130208) · [10 月的个人习惯](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=317030563377&comment_secondary_id=320674256336#reply320674256336) · [目标前回落](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318897055153&comment_secondary_id=322628692976#reply322628692976)
 - **目标到了就回到中性**：10-30 他说看空到 3885，到了之后就不再看空，但也不转为看多（图片帖）。[↗](https://x.com/Keyshotvv/status/2116155332724740127) 11-04 日经到达 DOL 后他就离场，有人说「还能再拿」，他回复到了目标就不贪。[↗](https://x.com/Keyshotvv/status/2117821197065109566) [↗](https://x.com/Keyshotvv/status/2117828918589939895) 11-05 纳指到了 27000：他说这是这一波的最终目标，不管空的是哪个指数都要平仓、不再拿；前一天他已把空单从 NQ 移到日经，觉得日经更舒服（图片帖）。[↗](https://x.com/Keyshotvv/status/2118364820655538459) [↗](https://x.com/Keyshotvv/status/2118365837136736326) [↗](https://x.com/Keyshotvv/status/2118359686613516290)
+- **止盈后重新进场，要等同一个 setup 再出现。** 白银一笔交易在 5R 止盈后继续上涨。被问到如何接回，他给的条件是原先的入场形态再次出现。[白银 5R 之后](https://www.bilibili.com/video/BV1T8tq6xEh3/?comment_on=1&comment_root_id=318121581649&comment_secondary_id=321822492512#reply321822492512)
 - 出现大级别信号 K（如 4H 巨大信号 K）时，部分止盈是合理的。[↗](https://x.com/Keyshotvv/status/2112545991069221001)
 - **经典 setup 的进场点就是派发点**：所以空间大、盈亏比高、走得快。11-05 他晒的一笔：做多止盈后试空一笔打保本，之后出现一个完美的加仓点，合计 19R（图片帖）。[↗](https://x.com/Keyshotvv/status/2118373224400789864)
 - 离 DOL 还差一点也可以走：11-05 澳元周线 CRT 的单，还差 1R 到 DOL，他判断随时会有急速反弹，就先落袋为安（图片帖）。[↗](https://x.com/Keyshotvv/status/2118374680499560806) 11-10 日元多单（DOL 是 PWH，两笔剥头皮 + 两笔 1H 波段）：最后一笔本想拿到 4H 区间最高点，他觉得没必要，回撤 1R 时平仓，合计 10R 左右（图片帖）。[↗](https://x.com/Keyshotvv/status/2120173556571283639) [↗](https://x.com/Keyshotvv/status/2120298561607029071) 11-12 美日多单：160 附近日元突然暴涨（他后来认为是干预），他决定尊重走势、多单拿到 160.4，把平仓线上移到最近低点，止损的话利润回撤一半；11-13 全平，加上前一天两笔小加仓和一次 1R 的止损，合计 10R（图片帖）。[↗](https://x.com/Keyshotvv/status/2120925304613167379) [↗](https://x.com/Keyshotvv/status/2121119843340767686) 临近周末时，做一个小的 IRL → ERL 盈亏比也不错。[↗](https://x.com/Keyshotvv/status/2121251748186829159)
@@ -227,11 +244,12 @@
   - 同日他说纳指的反馈比黄金还舒服，BTC 更不用比；纳指一旦开始涨就会一路涨到目标。[↗](https://x.com/Keyshotvv/status/2119807512631501127)
 - **只做固定的几个品种**（**2026-11 起改为**：专精一个 setup，而不是专精一个品种，见下文「多市场分散持仓」）。[↗](https://x.com/Keyshotvv/status/2110040924705489104) 外汇方面先删了欧元、后来连澳元也不看，只看纽元。[↗](https://x.com/Keyshotvv/status/2096406224833327185) [↗](https://x.com/Keyshotvv/status/2096536622473019589)
 - 按品种选时段（北京时间，2026-09 的说法）：[↗](https://x.com/Keyshotvv/status/2100990536215879920)
-  - 日经：上午 8–10 点找机会，没有就不做
+  - 日经：上午 8–10 点找机会，没有就不做。9 月 8 日他提到自己当时只在早上 8–9 点交易。日经的时段与他的作息合拍。[个人交易窗口](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316765872464&comment_secondary_id=316776224288#reply316776224288) · [日经与作息](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=312663916577&comment_secondary_id=316109522448#reply316109522448)
   - 纳指：亚盘不做，做伦敦时段
   - 黄金（2026-03 时说的是北京时间晚上 23–24 点流动性最足，BTC 亚盘不做 [↗](https://x.com/Keyshotvv/status/2029773871411515518)）：亚盘、伦敦盘做，美盘不做（**2026-10 起改为**：做大波段就放弃亚盘和伦敦盘，只在美股盘中或日线 / 周线收盘价开仓。依据是他复盘黄金随机 K 线 1–8 期，没有一次机会出现在亚盘或伦敦盘）[↗](https://x.com/Keyshotvv/status/2113102230425583941)
 - 走势干净程度：日经 > 黄金 > 纳指 > 比特币。[↗](https://x.com/Keyshotvv/status/2100877583852478707) 他喜欢大宗商品，觉得假动作少。[↗](https://x.com/Keyshotvv/status/2112909918558887999) 10-30 开了「国内大宗商品复盘系列」，认为国内大宗商品比外盘好做 [↗](https://x.com/Keyshotvv/status/2116029684005871997) [↗](https://x.com/Keyshotvv/status/2115999243458826497)；回复粉丝时也承认内盘有过操纵（举前几年的动力煤），只是相对好一些 [↗](https://x.com/Keyshotvv/status/2116524731008733655)。11-03 他又说实际做下来内盘的机会远多于外盘、质量也很好，还说内盘「每一根 K 线都是 Killzone」。[↗](https://x.com/Keyshotvv/status/2117630607740264909)
 - BTC 已基本放弃：自 ETF 上市后走势不顺，各级别他的胜率都最低，常被插针打掉浮盈。[↗](https://x.com/Keyshotvv/status/2112393125092376991) 10-30 他又说不爱做 BTC 的原因是在关键点位「一点反馈都没有」。[↗](https://x.com/Keyshotvv/status/2116218512301834562) 但 11-01 他发了币圈另一个标的的大级别图，说清晰程度远超 BTC（图片帖；前一条提到 UNI 走得很标准）。[↗](https://x.com/Keyshotvv/status/2116894489742836164) [↗](https://x.com/Keyshotvv/status/2116892416775246017)
+- 10-13 选品种答疑里，他区分了周期和当时的行情：那时 BTC 小级别不合适，日线还可以看；原油从 1H、4H 到日线都走得有规律。10-31 他仍主张先聚焦熟悉的品种，11 月开始强调跨市场找同一个 setup（见下文）。[品种与周期](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=320581681344&comment_secondary_id=320612805840#reply320612805840) · [10 月底选品习惯](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318715719777&comment_secondary_id=322434036096#reply322434036096)
 - 专精才能专业：从十几个品种精简到 NQ + 黄金是他 5 月最大的收获。[↗](https://x.com/Keyshotvv/status/2057604505722864031)（**2026-11 起改为**下一条）
 - **多市场分散持仓**（2026-11-03）：[↗](https://x.com/Keyshotvv/status/2117516070001025484)
   - 他说这套体系适合在 **不同市场的不同品种** 上同时持仓。区分方式：ES + NQ 是同一市场的不同品种；欧元 + BTC、国内的农产品 + 化工 + 金属则属于不同市场
@@ -241,7 +259,7 @@
   - 结果是他同时持有很多单，但每笔风险小、盈亏比合适，人也不累
 - 他做随机 K 线复盘时不考虑数据日、美元、美股等 K 线以外的因素，认为 K 线本身已包含需要的信息。[↗](https://x.com/Keyshotvv/status/2110765226119577886)
 - 周一早上开盘后的流动性非常好。[↗](https://x.com/Keyshotvv/status/2056207403801354715)
-- 黄金看 Comex 的走势更明显，哪个交易所交易都没关系，点位全部以 Comex 为准。[↗](https://x.com/Keyshotvv/status/2120480542974267406)
+- 黄金看 Comex 的走势更明显，哪个交易所交易都没关系，点位全部以 Comex 为准。[↗](https://x.com/Keyshotvv/status/2120480542974267406) 回放较早年份的黄金时，他有时改用现货图，因为 CME 主力合约无法显示那一段历史行情。[历史回放的数据选择](https://www.bilibili.com/video/BV1hBHQ69Eya/?comment_on=1&comment_root_id=320087300432&comment_secondary_id=320091914192#reply320091914192)
 - 期货画点位用的是 **连续合约**；他自己反思过：换月前新合约成交量还不充分时，那段时间的点位该以哪个合约为准，可能是一个被忽视的因素。[↗](https://x.com/Keyshotvv/status/2115108080698687531) 他也遇到过连续合约上有跳空、具体月份合约上却没有的情况。[↗](https://x.com/Keyshotvv/status/2099857939205124340)
 - 11-12 他说原油可以放弃了：没有 HTF 逻辑，跑不出盈亏比。[↗](https://x.com/Keyshotvv/status/2120756229656244602) 11-16 新关注德国 40 指数。[↗](https://x.com/Keyshotvv/status/2122354545472995551)
 - 时段：被问到做黄金、美股指数、外汇主要在什么时段，他说欧盘为主、偶尔美盘，几乎没有亚盘，不同时段没有区别。[↗](https://x.com/Keyshotvv/status/2121428432924086478) 晚上总错过机会怎么办：错过就错过。[↗](https://x.com/Keyshotvv/status/2122132097980854327)
@@ -253,6 +271,7 @@
 - 币圈边缘市场流动性不足，不建议做。[↗](https://x.com/Keyshotvv/status/2100058168093274525) 11-02 回复粉丝仍是：边缘品种别碰。[↗](https://x.com/Keyshotvv/status/2117065246884159543)
 - 流动性好的市场（他举 NQ、欧元）给了信号就能走出来，做反了也会很快止损，不折磨人；BTC 则常常拿几天还打止损。[↗](https://x.com/Keyshotvv/status/2050213398764495238) [↗](https://x.com/Keyshotvv/status/2050202573408469132)
 - 国内股指他做不好：习惯参考日经、纳指的方向，在 A 股指数上很容易被打脸，内盘的大额亏损多来自股指。[↗](https://x.com/Keyshotvv/status/2095755397508559198) 但 11-03 他做空了上证 50：理由是前一天 A 股看涨情绪过于离谱，用反向思维加上标准 setup（图片帖）。[↗](https://x.com/Keyshotvv/status/2117429765653373290)
+- **A 股的选样与执行周期。** 针对一张小市值股票日线图，他等日线收盘确认等低清扫，更愿意在月均成交额靠前的股票上观察这类信号，举的是前 100 名。谈到 T+1 的执行限制，他主要看日线、周线，已有底仓可做 T 时才考虑日内。[成交额筛选与日线收盘](https://www.bilibili.com/video/BV1hBHQ69Eya/?comment_on=1&comment_root_id=316606900097&comment_secondary_id=320226485264#reply320226485264) · [底仓与日内交易](https://www.bilibili.com/video/BV1hBHQ69Eya/?comment_on=1&comment_root_id=316719047489&comment_secondary_id=320344065792#reply320344065792)
 
 ## 八、流动性 + 趋势（2026-10 的方向）
 
@@ -271,12 +290,12 @@
 | 检查项 | 对应日志字段 |
 |---|---|
 | 日线 / 4H 方向清楚吗？顺势还是逆势？ | `htfBias` |
-| 用的是哪个 setup？关键点位是什么？做 EQH / EQL 清扫时，有没有先确认等高 / 等低所在的结构？ | `setup` `liquiditySweep` `pdArrays` |
+| 用的是哪个 setup？关键点位是什么？做 EQH / EQL 清扫时，确认了结构吗？若是等低，两次低点之间是否拉开？观察的是箱体的齐平边，还是整段通道的极值？ | `setup` `liquiditySweep` `pdArrays` |
 | 清扫之后有没有出现预期的反应（CHOCH / MSS / CISD）？等 K 线收盘了吗？是看到反应才进，还是提前挂单？ | 正文「交易中」 |
 | 如果大级别位移后下切进场，回踩有没有给信号 K？保护止损对应的是哪个入场结构？ | 正文「交易中」 `stop` |
 | 这是假突破还是在追真突破？ | `setup` `mistakes` |
 | 止损在结构位置上，还是为了盈亏比硬拉近的？ | `stop` |
 | 信号 K 是否出现在关键点位？进场前能否定出结构止损？ | 正文「交易中」 `stop` |
-| 目标是流动性吗？到了 TP1 有没有分批、保本？ | `target` `r` |
+| 目标是流动性吗？到了 TP1 有没有按计划分批、保本？止盈后再次入场，原 setup 重新出现了吗？ | `target` `r` |
 | 品种和时段在自己的固定清单里吗？ | `symbol` `session` |
 | 单笔风险在 0.5%–2% 之内吗？仓位是按止损反推的吗？ | `size` |

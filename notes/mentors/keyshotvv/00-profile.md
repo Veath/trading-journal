@@ -1,10 +1,10 @@
 # Keyshotvv：交易风格画像
 
-> 依据 [@Keyshotvv](https://x.com/Keyshotvv) 在 X 上公开发布的推文与回复整理。2026-02-02 至 2026-11-28 已采集 1698 条，按去重后的采集来源计，「帖子」页 564 条、「回复」页 1134 条。文中观点均为转述，会随他的交易实践调整。出处见 [原帖索引](./sources.md)。
+> 依据 [@Keyshotvv](https://x.com/Keyshotvv) 的 X 推文、回复及 B 站视频评论答疑整理。2026-02-02 至 2026-11-28，X 共采集 1698 条，按去重后的采集来源计，「帖子」页 564 条、「回复」页 1134 条。11-28 另从 33 个 B 站视频中整理出 171 条能与原留言配对的导师回复。文中观点均为转述，会随他的交易实践调整。出处见 [原帖索引](./sources.md)。
 
 ## 他是谁
 
-- 自述 2021 年起全职交易，交易经历约 6 年（荐股群 → 缠论 → 均线 → PA → ICT）[↗](https://x.com/Keyshotvv/status/2037954307950301521)；2020 年用日线趋势做 BTC 拿过一整段大行情 [↗](https://x.com/Keyshotvv/status/2110219442080612564)。
+- 自述 2021 年起全职交易，交易经历约 6 年（荐股群 → 缠论 → 均线 → PA → ICT）[↗](https://x.com/Keyshotvv/status/2037954307950301521)；2020 年用日线趋势做 BTC 拿过一整段大行情 [↗](https://x.com/Keyshotvv/status/2110219442080612564)。 10-16 他在 B 站回忆，2019 年开始系统学习，截至答疑时全职已五年多。[系统学习起点](https://www.bilibili.com/video/BV1R5JQ6pEG9/?comment_on=1&comment_root_id=320903560848&comment_secondary_id=320909062544#reply320909062544) · [全职时长](https://www.bilibili.com/video/BV1R5JQ6pEG9/?comment_on=1&comment_root_id=320903560848&comment_secondary_id=320906681840#reply320906681840)
 - 在 YouTube / B 站发布复盘视频；当前主线系列是「ICT + PA 流动性策略」的随机 K 线复盘（黄金、大宗商品等）。
 - 做的市场很杂：外汇、股指（NQ、日经）、贵金属、国内商品期货、少量 A 股；加密货币基本放弃 [↗](https://x.com/Keyshotvv/status/2112393125092376991)（BTC 随机 K 线复盘系列也因胜率太低没做下去，改为每周做国内大宗商品复盘 [↗](https://x.com/Keyshotvv/status/2115004063410684292)；但 10-28 又说不服气，重新开了 BTC 随机 K 线复盘第 1 期 [↗](https://x.com/Keyshotvv/status/2115323806952956146)）。
 - 公开过几组账户数据：2026-02 开 1 万美元新账户练 PA / ICT，最大回撤 10% 后调整 [↗](https://x.com/Keyshotvv/status/2031049039584924078)；3 月底 192 笔交易胜率 52%、盈亏比 2.1 [↗](https://x.com/Keyshotvv/status/2037954307950301521)；第一个 ICT 账户胜率 47.55%、盈亏比 1.33 [↗](https://x.com/Keyshotvv/status/2040982969574470029)；用 100 万参加国内期货比赛（3–9 月）作为换体系的实盘练手，结果小幅盈利 [↗](https://x.com/Keyshotvv/status/2107097093081051634)。以上均为他自述，未经核实。
@@ -13,13 +13,14 @@
 
 | 时间 | 体系 | 他给出的理由 |
 |---|---|---|
-| 2026 年以前 | 均线趋势系统（20/60/120 MA + EMA，做 4H、日线趋势） | 趋势行情很好用，曾带来很高收益；但 **滞后、回撤大、无法应对震荡**，也会让人预期过大 [↗](https://x.com/Keyshotvv/status/2027562749606433217) [↗](https://x.com/Keyshotvv/status/2028104481146277942) [↗](https://x.com/Keyshotvv/status/2094711630550724887) |
+| 2026 年以前 | 均线趋势系统（20/60/120 MA + EMA，做 4H、日线趋势） | 趋势行情很好用，曾带来很高收益；但 **滞后、回撤大、无法应对震荡**，也会让人预期过大 [↗](https://x.com/Keyshotvv/status/2027562749606433217) [↗](https://x.com/Keyshotvv/status/2028104481146277942) [↗](https://x.com/Keyshotvv/status/2094711630550724887)。他回忆当时用抵扣价观察日线趋势，视频中的均线周期为 20、60、120。[旧体系](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318214626832&comment_secondary_id=318300180112#reply318300180112) · [均线周期](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318214626832&comment_secondary_id=318218814944#reply318218814944) |
 | 2026 年 2 月 | Al Brooks 的 PA（价格行为），丢掉 MACD | 用 PA 形态代替指标；但认为 PA 极难，需要海量实盘经验 [↗](https://x.com/Keyshotvv/status/2024725797500862582) [↗](https://x.com/Keyshotvv/status/2035842855776981370) |
 | 2026 年 3 月起 | 转向 ICT，做日内：Killzone、亚盘高低点清扫、1M MSS + FVG 进场、IRL → ERL | 觉得 ICT 更适合自己，进场位置的盈亏比高 [↗](https://x.com/Keyshotvv/status/2034226421372174535) [↗](https://x.com/Keyshotvv/status/2031760377495924916) |
 | 2026 年 5 月 | ICT 加回 EMA 辅助 | 解决多个 PDA 选哪个、何时出手、目标在哪的问题，胜率提高 [↗](https://x.com/Keyshotvv/status/2055290627253043302) |
 | 2026 年 8 月 | 精简为「等高 / 等低的假突破」 | 等点位被突破后出现信号 K 或次级别 N 字结构就进，他说模型就这么简单 [↗](https://x.com/Keyshotvv/status/2092976314240348515) |
 | 2026 年 9 月 | 仍在调整 | 一年改了好几次，但 **都以流动性为核心** [↗](https://x.com/Keyshotvv/status/2094623360814817382) |
-| 2026 年 10 月 | 放弃日内，转向「流动性 + 趋势」的波段 | 8 个月日内后觉得性格不适合天天盯盘；在商品上验证了这套逻辑 [↗](https://x.com/Keyshotvv/status/2110219442080612564) [↗](https://x.com/Keyshotvv/status/2114722068558438613)；10-29 他说最近把 PA 和均线融合，达到了比较满意的状态 [↗](https://x.com/Keyshotvv/status/2115951001907974569)；10-31 自述现在日内、波段、趋势都能做，持仓从几小时到几十天 [↗](https://x.com/Keyshotvv/status/2116550708568985876) |
+| 至少在 2026-09-22 | 从预挂 FVG 改为等流动性位置出现反应 | 他回顾自己做趋势时曾交易突破，到这次答疑时已转为先找结构、等假突破。谈到 FVG 时，他明确表示会先看反应再进场。此次回复能确认当时的做法，具体切换日未知。[早期突破做法](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318217196224&comment_secondary_id=318218689296#reply318218689296) · [结构与假突破](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=314700962769&comment_secondary_id=318227304784#reply318227304784) · [FVG 进场的变化](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318230807984&comment_secondary_id=318233618192#reply318233618192) |
+| 2026 年 10 月 | 放弃日内，转向「流动性 + 趋势」的波段 | 8 个月日内后觉得性格不适合天天盯盘；在商品上验证了这套逻辑 [↗](https://x.com/Keyshotvv/status/2110219442080612564) [↗](https://x.com/Keyshotvv/status/2114722068558438613)；10-29 他说最近把 PA 和均线融合，达到了比较满意的状态 [↗](https://x.com/Keyshotvv/status/2115951001907974569)；10-31 自述现在日内、波段、趋势都能做，持仓从几小时到几十天 [↗](https://x.com/Keyshotvv/status/2116550708568985876)。同月他也解释，转做波段后，只看均线提供的信息不够。[转向波段](https://www.bilibili.com/video/BV1qexj65ECv/?comment_on=1&comment_root_id=322145053248&comment_secondary_id=322172864768#reply322172864768) |
 | 2026 年 11 月 | 从「专精品种」转为「专精 setup、多市场分散持仓」 | 专精单一品种容易产生执念、怀疑自己；同一市场多品种持仓是同质交易，变相加仓；交易级别外盘 1H 起、内盘 15 分钟起 [↗](https://x.com/Keyshotvv/status/2117516070001025484) |
 | 2026 年 11 月 | 体系「融合」 | 11-05 他说缠论、均线、PA、ICT 不是没用而是以前不会用，最后融合成「缝合怪」；同期仍反感 PA 的逐 K 分析 [↗](https://x.com/Keyshotvv/status/2118393789563994300) [↗](https://x.com/Keyshotvv/status/2118532453271040490) |
 | 2026 年 11 月 | 品种按「流动性是否充沛」排序；主做「日线目标价 + 1H 清扫进场」的较大波段 | 清扫处必须出现剧烈反应、直接反转；首选纳指、日经、外汇，其次内外盘大宗商品，BTC 不做 [↗](https://x.com/Keyshotvv/status/2119939482241896786) |
@@ -71,3 +72,4 @@
 | 2026-11-23 | 新增推文 18 条、回复 70 条（北京时间 11-19 至 11-23） | 补充大级别清扫和位移后的进场、止损级别、CRT 和 IFVG 案例、EMA20 跌破后的判断、目标与移动止损、夏令时限制、内盘隔夜跳空。整理连续看错停手和复盘方式，修正学习路径里把 Jadecap 视频误记为 ICT 原版的转述。4 条回复缺上文，3 条的上文来自已屏蔽账号，1 条上文已删除。 |
 | 2026-11-25 | 北京时间 11-23 至 11-25，「帖子」页 19 条、「回复」页 43 条，两页重复 6 条，新增 56 条 | 补充等高 / 等低以外的进场方式、信号 K 的位置、数据行情进场和 TP1 后的持仓判断。记录同向美元组合的答疑与内盘回撤案例，补充对 PA 盈亏比和学习视频的说法。 |
 | 2026-11-28 | 北京时间 11-25 晚至 11-28，新增推文 14 条、回复 24 条，共 38 条 | 补充按目标价持仓、遇反转信号退出的答疑，以及美元周线 CRT 与 1H 图例。记录他自述的年度交易资金、外汇欧盘偏好、内盘隔夜顾虑，以及同业收益比较对杠杆选择的影响。 |
+| 2026-11-28 | B 站 33 个视频，整理 171 条导师回复，本次引用 66 条 | 补充 EQL 间距、箱体与通道、重复清扫、多周期进场、止盈后再入场、保本与隔夜管理、品种筛选、单模型回测。以 9 月 22 日的答疑校正 FVG 挂单时间线，并在来源索引逐条列出 B 站评论。 |

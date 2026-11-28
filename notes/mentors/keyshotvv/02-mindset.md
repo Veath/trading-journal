@@ -1,6 +1,6 @@
 # Keyshotvv：心态与成长
 
-> 从他 2026 年的公开发言（原创推文 + 回复）提炼，全部为转述。
+> 从他 2026 年的公开发言（X 推文与回复、B 站视频评论答疑）提炼，全部为转述。
 
 ## 对待市场
 
@@ -28,6 +28,7 @@
 - 任何策略都有胜率，不要盲目相信。[↗](https://x.com/Keyshotvv/status/2106014730108227810)
 - 技术分析的意义是比瞎买多出那 1%–2% 的胜率；能做到以交易为生的大约 5%，赚大钱的只有 1%。[↗](https://x.com/Keyshotvv/status/2037954307950301521)
 - **技术分析永远不是第一位**，更重要的是心态、仓位管理、胆量和自我修复能力；他把「自我修复能力」称为交易员最强的能力。[↗](https://x.com/Keyshotvv/status/2110383270399713528)
+- 知行合一需要先验证并信任自己的体系，接受单次交易有输有赢，受挫后还能恢复。工业硅的两段形态相近，一段只走了很短就回到区间，他仍认为两处在当时都值得尝试。复盘可以分别记录入场条件和最终结果。[执行信心](https://www.bilibili.com/video/BV1T8tq6xEh3/?comment_on=1&comment_root_id=316329444224&comment_secondary_id=316331434192#reply316331434192) · [工业硅的两次形态](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=322516189872&comment_secondary_id=322517641520#reply322517641520)
 - 学一个体系要有自己的理解；每个 ICT 进场模型都说会、都去做，离赚钱还很远。[↗](https://x.com/Keyshotvv/status/2110383270399713528)
 - 尊重数据：自己的统计显示整体盈亏比到不了 2R，就该调整止盈方式，而不是靠几笔超高盈亏比的单子安慰自己。[↗](https://x.com/Keyshotvv/status/2040982969574470029)
 - 别人能用来赚钱的工具，你用不赚钱就换，工具没有好坏。[↗](https://x.com/Keyshotvv/status/2038118732124615122)
@@ -78,11 +79,13 @@
 - 同一条里他说 **他的学习路径没有普适性**：照着走会被打得很惨，他交了很多学费、走了很多弯路才形成自己的风格，但这些弯路也是必经的。理论就是 ICT + PA；内容多到看不过来，本身就是在检验你有没有时间、有没有总结归纳的能力，过了这两关你会形成自己的风格，不用再看他的东西。[↗](https://x.com/Keyshotvv/status/2116550708568985876)
 - 理解常常就差一层窗户纸，捅破就开悟了；看不懂到慢慢看懂是进步的表现，这个过程会很有成就感。[↗](https://x.com/Keyshotvv/status/2116562320268886019) [↗](https://x.com/Keyshotvv/status/2116571331810791613)
 - 随机 K 线复盘：先判断背景，再按计划模拟进出场。他自己的复盘中有空翻多拿到 23R 的例子。[↗](https://x.com/Keyshotvv/status/2112090744127455647)
+- **一次回测一个特定模型。** 先在同一框架下测完一种 setup，找出它容易出问题的地方，再测下一种，最后决定保留哪些。验证不足时，常见的两种表现是机会来了犹豫、没有机会又反复试单。[主观模型怎样回测](https://www.bilibili.com/video/BV14oxj6bECA/?comment_on=1&comment_root_id=318629147185&comment_secondary_id=322342365072#reply322342365072) · [犹豫与频繁试单](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313685529409&comment_secondary_id=317167377520#reply317167377520)
 - 复盘练出来的形态要能用到实盘：10-29 他说日经、ES、NQ 都出现了随机 K 线复盘视频里多次出现的同一种形态，这类机会他肯定会上，方向是顺着下跌趋势做（图片帖）。[↗](https://x.com/Keyshotvv/status/2115949706581000469) 他也认同「单次盈利没多大用，理解行情才有用」的说法。[↗](https://x.com/Keyshotvv/status/2115941261354119263)
 - **1 万小时看盘**（11-12）：他从 2019 年系统学交易起，每天看盘不少于 10 小时，累计两万多小时，但看盘能力进步最大的只有今年；以前的也不是白看，错误的经验也是经验，会让你分清什么是垃圾、什么是金子。裸 K 这类体系就是考验盘感，没有捷径，只有花时间、花钱在市场里犯错，直到错误越来越少，就开始赚钱了。[↗](https://x.com/Keyshotvv/status/2120777308957295056)
 - 怎么进步（11-14 答疑）：复盘自己的交易靠良好的体系、逐笔回放、多总结提炼。[↗](https://x.com/Keyshotvv/status/2121485722964349387) 每天盯盘看 K 线跳动却没长进，是因为体系不清晰，先搭体系，否则看盘是浪费时间。[↗](https://x.com/Keyshotvv/status/2121487424903893260) 经常小赚不止盈、最后变亏损，是对自己的体系不够自信，说白了就是没有体系；预设方向就不止损、不预设又多空乱做，也是没有体系。[↗](https://x.com/Keyshotvv/status/2121451345484116261) [↗](https://x.com/Keyshotvv/status/2121451745251570144) 体系完整的标准是 **每一笔交易都有理有据**。[↗](https://x.com/Keyshotvv/status/2121557187038212358) 用 PA 总觉得噪音多、每次开单都害怕，是「中了每根 K 线都能交易的蛊」，要么放弃要么继续死磕；学了 PA 后拿不住单，那就别学 PA。[↗](https://x.com/Keyshotvv/status/2121485999155068963) [↗](https://x.com/Keyshotvv/status/2121416023261982878) 问主升浪是什么，他说涨得最快的就是主升浪，然后补了两句：只做一个 setup，不要「因为 A 所以 B」。[↗](https://x.com/Keyshotvv/status/2121451602733408693)
 - 怎么学（11-14 / 11-15 答疑）：ICT 是一套观察市场的体系，直接看原版；视频找到一个看一个，直到觉得不行再换下一个，「往死里看」；他认同「多看经典教学视频、多随机复盘、多实操」的总结；中文区的 ICT 博主他一个都不推荐。[↗](https://x.com/Keyshotvv/status/2121589567660978254) [↗](https://x.com/Keyshotvv/status/2121486217846173963) [↗](https://x.com/Keyshotvv/status/2121970883942318311) [↗](https://x.com/Keyshotvv/status/2121974158167032285) [↗](https://x.com/Keyshotvv/status/2121426769907749286) 他的日内交易也是按随机 K 线复盘的路径一步步来。[↗](https://x.com/Keyshotvv/status/2121553685058924874) 训练量够不够的标准：实盘做到敢开、敢持仓。[↗](https://x.com/Keyshotvv/status/2121567189279125708) 把学到的东西结合起来没有捷径，只能长时间花钱挨打，然后总结。[↗](https://x.com/Keyshotvv/status/2121484812951359636) 他是人肉看盘，少数情况会用 AI。[↗](https://x.com/Keyshotvv/status/2121400454571872392)
 - 他曾建议结合原版与二创学习，并在 11-21 答疑中建议先学 ICT、从 2022 系列开始。关于自己的学习经历，11-22 的长帖说他看了大量 ICT 二创，没看过 ICT 原版。11 月中旬答疑里，他说全部看过的是 **Jadecap 的视频**。其中一集用 1H NQ 示范清扫后回到区间做反向单，启发了他目前的大波段做法。[↗](https://x.com/Keyshotvv/status/2121410525263524122) [↗](https://x.com/Keyshotvv/status/2124156679503962614) [↗](https://x.com/Keyshotvv/status/2121976674476851470) [↗](https://x.com/Keyshotvv/status/2124202642025153014)
+- 对正在学 ICT 2022 的人，他建议先学完，再到实盘中验证，之后带着具体问题回看复盘视频。ICT 给出观察框架，掌握基本概念后需要在市场里练。谈到 CRT，他认为有经验后能认出对应走势，无需单为这个名称另学一套课程。[学习顺序](https://www.bilibili.com/video/BV1btau6ZEQr/?comment_on=1&comment_root_id=315083541057&comment_secondary_id=318628434944#reply318628434944) · [基本概念与实盘](https://www.bilibili.com/video/BV1CGn16WE5j/?comment_on=1&comment_root_id=317816533297&comment_secondary_id=321500974288#reply321500974288) · [ICT 框架](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=317621474353&comment_secondary_id=321295872032#reply321295872032) · [课程版本](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=317621474353&comment_secondary_id=321298756752#reply321298756752) · [CRT 的学习取舍](https://www.bilibili.com/video/BV1MayWzyEYp/?comment_on=1&comment_root_id=320790462545&comment_secondary_id=324608560080#reply324608560080)
 - **按自己遇到的问题吸收方法**（11-22）。LEI 的均线课帮他定义趋势，方方土的 PA 讲解改变了他对资金投入和收益分布的看法，Jadecap 的 NQ 案例让他看到流动性清扫后的反转。他还长期和朋友交换观点，用讨论修正自己的观察与入场方式。回顾低谷时，他把问题放在方法是否该调整，并说自己现在已不用缠论。[↗](https://x.com/Keyshotvv/status/2124202642025153014) [↗](https://x.com/Keyshotvv/status/2124370411303690683) [↗](https://x.com/Keyshotvv/status/2124498936807543208)
 - 11-13 周末答疑只答技术面（均线、ICT、PA），不答重复问题和基本面，他说基本面自己不擅长 [↗](https://x.com/Keyshotvv/status/2121392600456499347)；不回答「很懒又想赚钱」的问题：纠正体系他会，纠正人他不会。[↗](https://x.com/Keyshotvv/status/2121452035224764725)
 - **每天盯 50 个左右的盘面**（11-18，含国内商品）：粉丝问怎么做到同时盯这么多货币对，他只回了「熟练」。这跟他的「专精 setup 而不是品种」是一套的：setup 固定之后，看的多是同一套结构在不同品种上的重复，熟了就不费劲。[↗](https://x.com/Keyshotvv/status/2122911420048347405) [↗](https://x.com/Keyshotvv/status/2122915543464423556)

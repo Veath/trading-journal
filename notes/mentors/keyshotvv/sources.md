@@ -7,7 +7,7 @@
 - 回复首次采集于 2026-10-27；2026-10-28 补采回复，并首次采集「帖子」页（之前只采了回复页，漏掉了全部原创推文）。被截断的 25 条长帖已打开原帖补全
 - X 时间线可能没有显示全部历史内容
 
-为尊重原作者，这里只保存链接和转述，不存档原文。需要看原话请点击链接。
+为尊重原作者，这里只保存链接和转述，不存档原文。需要看原话请点击链接。B 站答疑另列于文末，按回复日期排列。
 
 | 日期 | 主题 | 转述 |
 |---|---|---|
@@ -349,3 +349,76 @@
 | 11-27 | 学习 | 谈用 AI 学 ICT，以及自己逐项学习的价值 [↗](https://x.com/Keyshotvv/status/2126291555493507424) |
 | 11-27 | 复盘 | 自述当天英镑一笔 +5R，另有两笔止损、两笔保本。另帖回顾一笔浮盈回吐至保本的交易 [↗](https://x.com/Keyshotvv/status/2126305573281075502) [↗](https://x.com/Keyshotvv/status/2126305911765668117) |
 | 11-28 | 风控 | 自述每年用手头现金的 10%–20% 交易，逐笔控制仓位，并为年度交易资金设停手条件 [↗](https://x.com/Keyshotvv/status/2126532702920999165) |
+
+## B 站视频评论答疑
+
+2026-11-28 核对了 33 个视频，从可读取的评论中整理出 171 条能与原留言配对的导师回复。下表列出此次写入导师资料的 66 条，日期为回复日期。链接定位到导师的回复，可在同一楼串核对原问题。
+
+| 回复日期 | 主题 | 转述与原评论 |
+|---|---|---|
+| 09-01 | EQL | 结构低点之间要能拉开，紧邻的下影线难以构成本级别的等低结构。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316021793408&comment_secondary_id=316028092640#reply316028092640) |
+| 09-01 | EQL | 多根相邻下影线可构成更小级别的假突破，须区分观察周期。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316021793408&comment_secondary_id=316028272640#reply316028272640) |
+| 09-01 | 保本 | 假突破走出浮盈后，可以考虑把止损移到成本。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316038880368&comment_secondary_id=316039130208#reply316039130208) |
+| 09-01 | 模型 | 当时已放弃仅扫单个高低点就依信号 K 入场的做法。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=312623982721&comment_secondary_id=316068534912#reply316068534912) |
+| 09-02 | 时段 | 日经的交易时段适合他的作息。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=312663916577&comment_secondary_id=316109522448#reply316109522448) |
+| 09-04 | 执行 | 他将知行合一归于信任体系、接受概率和从困境中恢复的能力。 [B 站回复](https://www.bilibili.com/video/BV1T8tq6xEh3/?comment_on=1&comment_root_id=316329444224&comment_secondary_id=316331434192#reply316331434192) |
+| 09-05 | 方向 | 震荡区间两侧都可能假突破时，按先出现的一侧处理。 [B 站回复](https://www.bilibili.com/video/BV1T8tq6xEh3/?comment_on=1&comment_root_id=316491455024&comment_secondary_id=316491752112#reply316491752112) |
+| 09-07 | 模型 | 解释当时偏好等高清扫的 AMD 形态。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=313250279217&comment_secondary_id=316719362800#reply316719362800) |
+| 09-08 | 时段 | 9 月自述只在早上 8–9 点交易日经。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316765872464&comment_secondary_id=316776224288#reply316776224288) |
+| 09-10 | 隔夜 | 优先看受外盘影响较小的品种；举例浮盈少时平仓，已有 2R–3R 时先平一半。 [B 站回复](https://www.bilibili.com/video/BV1c1b36VENC/?comment_on=1&comment_root_id=313471048753&comment_secondary_id=316956379360#reply316956379360) |
+| 09-12 | 风险 | 视频中的仓位比他平时的 1%–2% 更大，是当时对机会的个别处理。 [B 站回复](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313685529409&comment_secondary_id=317166383072#reply317166383072) |
+| 09-12 | 风险 | 关注实际仓位风险，杠杆倍数本身不能说明单笔可能损失。 [B 站回复](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313630726273&comment_secondary_id=317166398784#reply317166398784) |
+| 09-12 | 风险 | 常规 1%–2% 指总资金的风险额度，超过 2% 偏大，5% 属重仓。 [B 站回复](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313685529409&comment_secondary_id=317167182384#reply317167182384) |
+| 09-12 | 执行 | 充分回测能建立信心，减少该出手时犹豫、缺机会时频繁试单。 [B 站回复](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313685529409&comment_secondary_id=317167377520#reply317167377520) |
+| 09-13 | 框架 | 确认这笔交易体现 PA 的地方是信号 K。 [B 站回复](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=317251575136&comment_secondary_id=317277048048#reply317277048048) |
+| 09-13 | 力度 | 在该 15M 案例中，他判断下行动力不足，选择等积累后出现操纵。 [B 站回复](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=317274231504&comment_secondary_id=317277210896#reply317277210896) |
+| 09-18 | EQL | 三个低点的案例里更愿等逐次清扫，也解释了大级别 FVG 背景下的一种例外。 [B 站回复](https://www.bilibili.com/video/BV1cfeE6LEaH/?comment_on=1&comment_root_id=317859991856&comment_secondary_id=317860408400#reply317860408400) |
+| 09-19 | 力度 | 饱满阳线出现后先看是否拿掉关键位；尚未拿掉时，初步仍按阳线方向判断。 [B 站回复](https://www.bilibili.com/video/BV1W7eC6JEqF/?comment_on=1&comment_root_id=317917080320&comment_secondary_id=317921794064#reply317921794064) |
+| 09-22 | 体系 | 回顾以往趋势系统交易突破，当时的做法已发生变化。 [B 站回复](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318217196224&comment_secondary_id=318218689296#reply318218689296) |
+| 09-22 | 均线 | 视频中三个均线周期为 20、60、120。 [B 站回复](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318214626832&comment_secondary_id=318218814944#reply318218814944) |
+| 09-22 | 体系 | 当时简化为先找结构，再等假突破。 [B 站回复](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=314700962769&comment_secondary_id=318227304784#reply318227304784) |
+| 09-22 | FVG | 先确认观众所问的 ICT 入场方法指预挂 FVG 单。 [B 站回复](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318230807984&comment_secondary_id=318231877296#reply318231877296) |
+| 09-22 | FVG | 明确说明过去挂 FVG，此时已先等流动性位置的价格反应再入场。 [B 站回复](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318230807984&comment_secondary_id=318233618192#reply318233618192) |
+| 09-23 | 体系 | 旧体系用 MA、EMA 的 20、60、120 周期和抵扣价做日线趋势。 [B 站回复](https://www.bilibili.com/video/BV1g5hk6QEoL/?comment_on=1&comment_root_id=318214626832&comment_secondary_id=318300180112#reply318300180112) |
+| 09-25 | 框架 | 认可用 FVG 提示，结合信号 K 和等高、等低的简化思路。 [B 站回复](https://www.bilibili.com/video/BV1btau6ZEQr/?comment_on=1&comment_root_id=315018152065&comment_secondary_id=318559623184#reply318559623184) |
+| 09-26 | 学习 | 建议先学完 ICT 2022，再实践并回看复盘视频。 [B 站回复](https://www.bilibili.com/video/BV1btau6ZEQr/?comment_on=1&comment_root_id=315083541057&comment_secondary_id=318628434944#reply318628434944) |
+| 09-26 | 模型 | 指出首期视频讲的是自己最常用的模型。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=318613320608&comment_secondary_id=318628518912#reply318628518912) |
+| 10-03 | 通道 | 用黄金 1H 为例，观察整个通道最高点被扫后的反应。 [B 站回复](https://www.bilibili.com/video/BV1kHa96zErD/?comment_on=1&comment_root_id=315841671345&comment_secondary_id=319430006080#reply319430006080) |
+| 10-03 | 通道 | 他把通道里值得观察的清扫位置放在整段的最高或最低点。 [B 站回复](https://www.bilibili.com/video/BV1kHa96zErD/?comment_on=1&comment_root_id=315841671345&comment_secondary_id=319429899664#reply319429899664) |
+| 10-05 | 止损 | 宽止损配较大结构，窄止损配较小结构，比较到目标的盈亏比和被扫的代价。 [B 站回复](https://www.bilibili.com/video/BV1FcHr6gEqB/?comment_on=1&comment_root_id=316054532897&comment_secondary_id=319649308256#reply319649308256) |
+| 10-08 | 数据 | 早年的 CME 主力合约行情无法显示时，用现货图做历史回放。 [B 站回复](https://www.bilibili.com/video/BV1hBHQ69Eya/?comment_on=1&comment_root_id=320087300432&comment_secondary_id=320091914192#reply320091914192) |
+| 10-10 | A 股 | 该个股日线等低等日线收盘确认；他更倾向从月均成交额前 100 名中选样。 [B 站回复](https://www.bilibili.com/video/BV1hBHQ69Eya/?comment_on=1&comment_root_id=316606900097&comment_secondary_id=320226485264#reply320226485264) |
+| 10-11 | A 股 | A 股主要看日线、周线，有底仓可以做 T 时才考虑日内。 [B 站回复](https://www.bilibili.com/video/BV1hBHQ69Eya/?comment_on=1&comment_root_id=316719047489&comment_secondary_id=320344065792#reply320344065792) |
+| 10-13 | 品种 | 当时 BTC 小级别反馈差、日线尚可，原油在多个周期都有规律。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=320581681344&comment_secondary_id=320612805840#reply320612805840) |
+| 10-14 | 周期 | 多周期判断互相干扰时，可以先放下 5M，观察 1H、4H 和日线。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=320649014928&comment_secondary_id=320649664896#reply320649664896) |
+| 10-14 | 方向 | 黄金复盘中根据周线均线空头排列判断背景。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=317012078161&comment_secondary_id=320655336448#reply320655336448) |
+| 10-14 | 止损 | 内盘跨时段被扫，先复核关键点与进场级别是否给价格留出波动空间。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=320671702320&comment_secondary_id=320674235600#reply320674235600) |
+| 10-14 | 保本 | 到 1R 推 BE 或保留原止损都应一致执行，他当时倾向后者。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=317030563377&comment_secondary_id=320674256336#reply320674256336) |
+| 10-15 | 周期 | 认可做日内时从 1M 到日线都要观察。 [B 站回复](https://www.bilibili.com/video/BV1DuJ16aE9D/?comment_on=1&comment_root_id=317131811233&comment_secondary_id=320784764128#reply320784764128) |
+| 10-16 | 经历 | 自述全职交易五年多。 [B 站回复](https://www.bilibili.com/video/BV1R5JQ6pEG9/?comment_on=1&comment_root_id=320903560848&comment_secondary_id=320906681840#reply320906681840) |
+| 10-16 | 经历 | 自述 2019 年起系统学习交易。 [B 站回复](https://www.bilibili.com/video/BV1R5JQ6pEG9/?comment_on=1&comment_root_id=320903560848&comment_secondary_id=320909062544#reply320909062544) |
+| 10-17 | 模型 | 当时回答自己集中使用视频讨论的一个模型。 [B 站回复](https://www.bilibili.com/video/BV1pFan61EqR/?comment_on=1&comment_root_id=317276461585&comment_secondary_id=320943262080#reply320943262080) |
+| 10-20 | 学习 | 将 ICT 视为观察市场的框架。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=317621474353&comment_secondary_id=321295872032#reply321295872032) |
+| 10-20 | 学习 | 回答课程版本的提问时提到 2022 系列。 [B 站回复](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=317621474353&comment_secondary_id=321298756752#reply321298756752) |
+| 10-22 | 风险 | 以本金的单笔风险额度和止损反推仓位，他当时给出的上限为 2%。 [B 站回复](https://www.bilibili.com/video/BV1Mznn6fEBF/?comment_on=1&comment_root_id=321451079312&comment_secondary_id=321476249456#reply321476249456) |
+| 10-22 | 学习 | 掌握基本概念后需要实盘经验来检验理解。 [B 站回复](https://www.bilibili.com/video/BV1CGn16WE5j/?comment_on=1&comment_root_id=317816533297&comment_secondary_id=321500974288#reply321500974288) |
+| 10-25 | 再入场 | 白银一笔在 5R 止盈后仍上涨，他等同一个 setup 重新出现。 [B 站回复](https://www.bilibili.com/video/BV1T8tq6xEh3/?comment_on=1&comment_root_id=318121581649&comment_secondary_id=321822492512#reply321822492512) |
+| 10-25 | 方向 | 先看流动性在哪、到位后有什么反应，再检查是否顺势。 [B 站回复](https://www.bilibili.com/video/BV1CGn16WE5j/?comment_on=1&comment_root_id=318172963697&comment_secondary_id=321876185856#reply321876185856) |
+| 10-28 | 体系 | 从趋势转做波段后，他觉得只用均线提供的信息不够。 [B 站回复](https://www.bilibili.com/video/BV1qexj65ECv/?comment_on=1&comment_root_id=322145053248&comment_secondary_id=322172864768#reply322172864768) |
+| 10-28 | 框架 | ICT 定位流动性与目标，PA 用结构看背景、用信号 K 看力度，也帮助判断提前离场。 [B 站回复](https://www.bilibili.com/video/BV14oxj6bECA/?comment_on=1&comment_root_id=318474366769&comment_secondary_id=322190244656#reply322190244656) |
+| 10-29 | 框架 | 主观判断集中在关键位置、关键时段出现的信号 K。 [B 站回复](https://www.bilibili.com/video/BV14oxj6bECA/?comment_on=1&comment_root_id=318474366769&comment_secondary_id=322213995632#reply322213995632) |
+| 10-30 | 回测 | 每次测完一个模型再测下一个，先找问题，再决定保留哪些。 [B 站回复](https://www.bilibili.com/video/BV14oxj6bECA/?comment_on=1&comment_root_id=318629147185&comment_secondary_id=322342365072#reply322342365072) |
+| 10-31 | 品种 | 当时倾向聚焦熟悉的品种。 [B 站回复](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318715719777&comment_secondary_id=322434036096#reply322434036096) |
+| 10-31 | 执行 | 工业硅相似形态有不同结果，他认为两处当时都值得尝试。 [B 站回复](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=322516189872&comment_secondary_id=322517641520#reply322517641520) |
+| 11-01 | 周期 | 黄金回测的周期搭配可自行选择。 [B 站回复](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318836788273&comment_secondary_id=322559062096#reply322559062096) |
+| 11-01 | 周期 | 两级还是三级搭配，要通过实际交易确定自己的模式。 [B 站回复](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318836788273&comment_secondary_id=322623276608#reply322623276608) |
+| 11-01 | 保本 | 浮盈后可在 1R 移到成本，也可接受初始止损，目标能否到达有概率因素。 [B 站回复](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318897055153&comment_secondary_id=322628692976#reply322628692976) |
+| 11-04 | 加仓 | 被问到有利走势中的回调是否继续加码，他说自己很少这样做。 [B 站回复](https://www.bilibili.com/video/BV1xcxQ69EJe/?comment_on=1&comment_root_id=319169658225&comment_secondary_id=322940230560#reply322940230560) |
+| 11-07 | 箱体 | 只有一边齐平也可以观察，他更看好完整箱体。 [B 站回复](https://www.bilibili.com/video/BV1pFan61EqR/?comment_on=1&comment_root_id=319407578897&comment_secondary_id=323159318272#reply323159318272) |
+| 11-14 | 结构 | 顶底转换后，清扫应很快得到回应；做多时拉不起来又向下，这次转换容易失败。 [B 站回复](https://www.bilibili.com/video/BV1ZQWv6oEcb/?comment_on=1&comment_root_id=320086483521&comment_secondary_id=323869487056#reply323869487056) |
+| 11-14 | 周期 | 在均线密集的提问中列举了 15M、1H 和日线。 [B 站回复](https://www.bilibili.com/video/BV1ZQWv6oEcb/?comment_on=1&comment_root_id=320120333457&comment_secondary_id=323916675024#reply323916675024) |
+| 11-20 | 周期 | 纳指顺势案例中，月、周、日线用于分析，1M 清扫后的力度可以作为入场参考。 [B 站回复](https://www.bilibili.com/video/BV1MayWzyEYp/?comment_on=1&comment_root_id=324575646192&comment_secondary_id=324608229856#reply324608229856) |
+| 11-20 | 学习 | CRT 给一段特定走势命名，他认为有经验后可以直接辨认。 [B 站回复](https://www.bilibili.com/video/BV1MayWzyEYp/?comment_on=1&comment_root_id=320790462545&comment_secondary_id=324608560080#reply324608560080) |
+| 11-23 | 风险 | 被问到小资金做大趋势时，他给出的常态风险仍为 1%–2%。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=316981172849&comment_secondary_id=324871596176#reply324871596176) |
+| 11-26 | 方向 | 认可这次纳指上方流动性已被提取、下方周线和月线前低更有吸引力的解读。 [B 站回复](https://www.bilibili.com/video/BV1EXy2zbErd/?comment_on=1&comment_root_id=321341933377&comment_secondary_id=325164519840#reply325164519840) |
+| 11-26 | 隔夜 | 尝试过减仓隔夜等待趋势，个人不喜欢这种处理。 [B 站回复](https://www.bilibili.com/video/BV17EyUzhEE1/?comment_on=1&comment_root_id=321387129889&comment_secondary_id=325211643264#reply325211643264) |
