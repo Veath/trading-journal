@@ -7,7 +7,7 @@
 - 回复首次采集于 2026-10-27；2026-10-28 补采回复，并首次采集「帖子」页（之前只采了回复页，漏掉了全部原创推文）。被截断的 25 条长帖已打开原帖补全
 - X 时间线可能没有显示全部历史内容
 
-为尊重原作者，这里只保存链接和转述，不存档原文。需要看原话请点击链接。B 站答疑另列于文末，按回复日期排列。
+为尊重原作者，这里只保存链接和转述，不存档原文。需要看原话请点击链接。B 站和 YouTube 的视频答疑在文末分列。
 
 | 日期 | 主题 | 转述 |
 |---|---|---|
@@ -422,3 +422,14 @@
 | 11-23 | 风险 | 被问到小资金做大趋势时，他给出的常态风险仍为 1%–2%。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=316981172849&comment_secondary_id=324871596176#reply324871596176) |
 | 11-26 | 方向 | 认可这次纳指上方流动性已被提取、下方周线和月线前低更有吸引力的解读。 [B 站回复](https://www.bilibili.com/video/BV1EXy2zbErd/?comment_on=1&comment_root_id=321341933377&comment_secondary_id=325164519840#reply325164519840) |
 | 11-26 | 隔夜 | 尝试过减仓隔夜等待趋势，个人不喜欢这种处理。 [B 站回复](https://www.bilibili.com/video/BV17EyUzhEE1/?comment_on=1&comment_root_id=321387129889&comment_secondary_id=325211643264#reply325211643264) |
+
+## YouTube 视频评论答疑
+
+2026-11-28 采集的 22 条导师回复中，以下 4 条已收入导师资料。链接直达导师的回复，楼中楼可对照它直接回应的追问。
+
+| 视频 | 主题 | 转述与原评论 |
+|---|---|---|
+| 大宗商品交易复盘（1） | 清扫与跟随 | EQH / EQL 被扫时，先看当根是否出现信号 K，再看后续走势有无跟随。[YouTube · 清扫当根与跟随](https://www.youtube.com/watch?v=nPSW3Q2gNAQ&lc=UgzZ2Z576q47eNey6Th4AaABAg.Ac_ahMmCigmAc_f7mttT9V) |
+| 黄金随机 K 线复盘（8） | CISD | 他只在关键点位参考 CISD，将例中的强阳线突破当作清扫观察，未追多。[YouTube · 黄金突破与 CISD](https://www.youtube.com/watch?v=LjQQDodh7NI&lc=UgwDH86XxBy28vTUj4R4AaABAg.AcAFuKll7CSAcBFoBPFsOz) |
+| 黄金随机 K 线复盘（3） | 趋势仓止盈 | 重要流动性被取走后，即使做的是趋势，他也会先平掉大部分仓位。[YouTube · 趋势仓止盈](https://www.youtube.com/watch?v=7YtdPFJICPs&lc=UgyHYlZFt1nQoeSVIyx4AaABAg.Ach98nfIfnBAdUB2cdZgjw) |
+| 黄金随机 K 线复盘（6） | 选机会的耐心 | 观察多个品种，让他有耐心等待日线机会，跳过质量一般的 setup。[YouTube · 等待日线机会](https://www.youtube.com/watch?v=wIOUMFZDwPA&lc=UgyPMD_K4eWeKkiZqDR4AaABAg.AcQbunlNynjAcSMCTI0PVz) |
