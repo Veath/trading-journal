@@ -26,6 +26,16 @@ pnpm test             # 单元测试
 pnpm build            # 类型检查 + 打包
 ```
 
+### 终端行情监控
+
+运行 `pnpm bias:watch` 可持续查看行情，`pnpm bias:watch --once --no-notify` 可查看一轮。列表先展示 FXCM Demo 的 15 个自选标的，按股指、贵金属、能源、美元直盘、交叉盘排列；随后展示 Binance 的 7 个 USDT 永续，按 ETF、贵金属、能源、加密货币排列。分类、顺序及代码映射都在 `scripts/bias-watch/watchlist.ts`。
+
+FXCM 行情在本地 Node.js 24 下运行。新机器先运行一次 `pnpm fxcm:setup`，脚本用系统的 `unzip` 解开官方示例、核对 SDK 的 SHA-256，并缓存到 `data/fxcm/`。将 Demo 登录名和密码分别填入本机 `.env.local` 的 `FXCM_DEMO_USERNAME` 和 `FXCM_DEMO_PASSWORD`。[SDK 发布方的历史行情示例](https://docs.gehtsoftusa.com/fclite/get_historical_prices_for_an_instrument_instrument.html)
+
+FXCM 行显示最近的 Bid 和报价时间。报价时间带 `*` 表示采用最近已收盘的 1 分钟 Bid K 线，时间为该 K 线的起点。涨跌以当天 00:00 的 15 分钟 Bid 开盘价为基准，使用 Agent偏见的时区，默认北京时间。午夜休市时，开盘价和涨跌显示为 `—`。
+
+在 Agent偏见的 `watch[].symbol` 中可写 `FX:USOIL`、`FX:EURUSD` 等自选代码。终端按已收盘的 FXCM 15 分钟 Bid K 线判断阶段。`--symbol FX:USOIL` 只筛选下方的偏见监控，顶部仍展示整份行情列表。
+
 ## 部署
 
 推送到 `main` 后，GitHub Actions（`.github/workflows/deploy.yml`）会自动跑测试、打包并部署到 GitHub Pages：

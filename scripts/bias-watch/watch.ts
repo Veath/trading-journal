@@ -1,13 +1,14 @@
 // 用法：pnpm bias:watch [日期] [--symbol CLUSDT] [--every 30] [--once] [--no-notify]
 // 顶部是 watchlist.ts 的行情列表（现价、当日 00:00 开盘价和涨跌）；下面读取 journal/agent-bias/<日期>.md（默认今天，没有就只看行情列表），对 status 为 watching / triggered、写了 entryZone 的标的
-// 轮询 Binance 永续公开 15m K 线，按 signal.ts 的模型判断阶段；阶段变化时响铃并发 macOS 通知。
+// 按标的轮询 Binance 或 FXCM 的 15m K 线，按 signal.ts 的模型判断阶段；阶段变化时响铃并发 macOS 通知。
 // 只读，不修改任何日志文件；输出是 Agent 的看法，不是交易指令。
 import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseAgentBias } from '../../src/lib/parse.ts'
-import { INTERVALS, fetchKlines, fetchPrices, offsetMs, parseTime } from '../../src/lib/market.ts'
-import { WATCHLIST } from './watchlist.ts'
+import { INTERVALS, offsetMs, parseTime } from '../../src/lib/market.ts'
+import { WatchMarket } from './market.ts'
+import { resolveSymbol, WATCH_GROUPS, WATCHLIST } from './watchlist.ts'
 import { ACCEPT_BARS, evaluate, type Setup, type SignalState, type Stage } from './signal.ts'
 
 const ROOT = join(import.meta.dirname, '../..')
@@ -39,8 +40,11 @@ const STAGE_LABEL: Record<Stage, string> = {
 }
 
 const fmtTime = (ms: number, tz: string) => new Date(ms + offsetMs(tz)).toISOString().slice(5, 16).replace('T', ' ')
-/** 按终端显示宽度左侧补空格（中文占两格） */
-const padWide = (s: string, n: number) => ' '.repeat(Math.max(0, n - [...s].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 2 : 1), 0))) + s
+const displayWidth = (s: string) => [...s].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 2 : 1), 0)
+function cell(s: string, width: number, align: 'left' | 'right' = 'right') {
+  const pad = ' '.repeat(Math.max(0, width - displayWidth(s)))
+  return align === 'left' ? s + pad : pad + s
+}
 const fmtR = (r: number) => `${r >= 0 ? '+' : ''}${r.toFixed(1)}R`
 
 function describe(w: Setup, s: SignalState, tz: string): string {
@@ -87,7 +91,7 @@ function todayIn(tz: string) {
 
 /** 各合约价格的小数位数（按 tickSize），让 93 显示成 93.00 */
 async function tickDigits(): Promise<Map<string, number>> {
-  const res = await fetch('https://fapi.binance.com/fapi/v1/exchangeInfo')
+  const res = await fetch('https://fapi.binance.com/fapi/v1/exchangeInfo', { signal: AbortSignal.timeout(10000) })
   const info = (await res.json()) as { symbols: { symbol: string; filters: { filterType: string; tickSize?: string }[] }[] }
   return new Map(info.symbols.map((s) => {
     const tick = s.filters.find((f) => f.filterType === 'PRICE_FILTER')?.tickSize ?? '1'
@@ -101,10 +105,10 @@ async function main() {
   const day = existsSync(file) ? parseAgentBias(date, readFileSync(file, 'utf8')) : undefined
   const tz = day?.tz ?? '+08:00'
   const from = parseTime(`${date} ${day?.time ?? '00:00'}`, tz)
-  const only = option('symbol')?.toUpperCase()
+  const only = resolveSymbol(option('symbol') ?? '').symbol
   const every = Math.max(10, Number(option('every') ?? 30)) * 1000
 
-  const watches = (day?.watch ?? []).filter((w) => !only || w.symbol.toUpperCase() === only)
+  const watches = (day?.watch ?? []).filter((w) => !only || resolveSymbol(w.symbol).symbol === only)
   const active = watches.filter(
     (w) => (w.status === 'watching' || w.status === 'triggered') && w.entryZone && w.bias !== 'neutral',
   )
@@ -117,49 +121,58 @@ async function main() {
   const last = new Map<string, Stage>()
   const log: string[] = []
 
-  const monitored = new Set(active.map((w) => w.symbol))
+  const monitored = new Set(active.map((w) => resolveSymbol(w.symbol).symbol))
   const digits = await tickDigits().catch(() => new Map<string, number>())
   const fmtPrice = (symbol: string, p: number) => (digits.has(symbol) ? p.toFixed(digits.get(symbol)) : String(p))
-  // 当日 00:00（按 tz）的开盘价：取从 00:00 开始的第一根 15m 的开盘价，每天只拉一次
-  let openDate = ''
-  let opens = new Map<string, number>()
-  const dayOpens = async () => {
-    const today = todayIn(tz)
-    if (today === openDate && opens.size === WATCHLIST.length) return opens
-    if (today !== openDate) opens = new Map()
-    openDate = today
-    const start = parseTime(`${today} 00:00`, tz)
-    await Promise.all(WATCHLIST.filter((w) => !opens.has(w.symbol)).map(async ({ symbol }) => {
-      const c = (await fetchKlines(symbol, '15m', start, start + M15 - 1).catch(() => []))[0]
-      if (c && c.t === start) opens.set(symbol, c.open)
-    }))
-    return opens
-  }
-  const quoteList = async () => {
-    try {
-      const [prices, open] = await Promise.all([fetchPrices(WATCHLIST.map((w) => w.symbol)), dayOpens()])
-      const width = Math.max(...WATCHLIST.map((w) => w.symbol.length))
-      return [
-        bold('行情列表') + dim(`  涨跌对比当日 00:00（UTC${tz}）开盘价`),
-        dim(`  ${''.padEnd(width)}  ${padWide('00:00 开盘', 12)}  ${padWide('现价', 12)}  ${padWide('涨跌', 12)}  ${padWide('幅度', 8)}`),
-        ...WATCHLIST.map(({ symbol, note }) => {
-          const price = prices.get(symbol)
-          const o = open.get(symbol)
-          let change = dim('—'.padStart(12) + '  ' + '—'.padStart(8))
-          if (price != null && o != null) {
-            const diff = price - o
+  const market = new WatchMarket()
+  const symbolWidth = Math.max(...WATCHLIST.map(w => w.symbol.length))
+  const categoryWidth = Math.max(...Object.values(WATCH_GROUPS).flatMap(group => Object.keys(group).map(displayWidth)))
+  const quoteList = async (now: number) => {
+    const midnight = parseTime(new Date(now + offsetMs(tz)).toISOString().slice(0, 10) + ' 00:00', tz)
+    const { rows, issues } = await market.quotes(midnight, now)
+    const lines = [bold('行情列表') + dim(`  涨跌对比当日 00:00（UTC${tz}）开盘价`)]
+    for (const [source, categories] of Object.entries(WATCH_GROUPS)) {
+      const fxcm = source === 'FXCM Demo'
+      const count = Object.values(categories).reduce((n, list) => n + list.length, 0)
+      if (!count) continue
+      lines.push('', bold(source) + dim(` · ${count} 个标的`))
+      const headings = [
+        cell('类别', categoryWidth, 'left'), cell('标的', symbolWidth, 'left'),
+        cell(fxcm ? '最新 Bid' : '最新价', 10), cell('00:00 开盘', 10), cell('涨跌', 9), cell('涨跌幅', 7),
+      ]
+      if (fxcm) headings.push(cell('报价时间', 12, 'left'))
+      lines.push(dim('  ' + [...headings, '说明'].join('  ')))
+      let hasMinuteClose = false
+      for (const [category, symbols] of Object.entries(categories)) {
+        for (const [i, { symbol, note }] of symbols.entries()) {
+          const { price, open, quote, error } = rows.get(symbol)!
+          if (quote?.digits != null) digits.set(symbol, quote.digits)
+          const fields = [
+            bold(cell(i === 0 ? category : '', categoryWidth, 'left')), symbol.padEnd(symbolWidth),
+            price == null ? red(cell('无报价', 10)) : bold(cell(fmtPrice(symbol, price), 10)),
+            cell(open == null ? '—' : fmtPrice(symbol, open), 10),
+          ]
+          if (price != null && open != null) {
+            const diff = price - open
             const sign = diff > 0 ? '+' : diff < 0 ? '-' : ''
             const paint = diff > 0 ? green : diff < 0 ? red : dim
-            change = paint(`${sign}${fmtPrice(symbol, Math.abs(diff))}`.padStart(12) + '  ' + `${sign}${Math.abs((diff / o) * 100).toFixed(2)}%`.padStart(8))
+            fields.push(paint(cell(sign + fmtPrice(symbol, Math.abs(diff)), 9)), paint(cell(sign + Math.abs(diff / open * 100).toFixed(2) + '%', 7)))
+          } else {
+            fields.push(dim(cell('—', 9)), dim(cell('—', 7)))
           }
-          return `  ${symbol.padEnd(width)}  ${o == null ? dim('—'.padStart(12)) : fmtPrice(symbol, o).padStart(12)}` +
-            `  ${price == null ? red('没有数据'.padStart(12)) : bold(fmtPrice(symbol, price).padStart(12))}  ${change}` +
-            dim(`  ${note ?? ''}${monitored.has(symbol) ? ' · 监控中' : ''}`)
-        }),
-      ]
-    } catch (e) {
-      return [bold('行情列表'), red(`  拉取失败：${(e as Error).message}`)]
+          if (fxcm) {
+            const minuteClose = quote?.basis === '1m Bid'
+            if (minuteClose) hasMinuteClose = true
+            const time = quote ? fmtTime(quote.at, tz) + (minuteClose ? '*' : '') : '—'
+            fields.push(dim(cell(time, 12, 'left')))
+          }
+          fields.push([dim(note), monitored.has(symbol) && bold('监控中'), error && red(error)].filter(Boolean).join(' · '))
+          lines.push('  ' + fields.join('  '))
+        }
+      }
+      if (hasMinuteClose) lines.push(dim('  * 最近已收盘的 1m Bid，时间为该 K 线起点。'))
     }
+    return lines.concat([...issues].map(msg => red('  ' + msg)))
   }
 
   const tick = async () => {
@@ -170,25 +183,28 @@ async function main() {
       ...skipped,
       '',
       `刷新时间 ${bold(new Date(now + offsetMs(tz)).toISOString().slice(0, 19).replace('T', ' '))}` + dim(`（UTC${tz}）`),
-      ...(await quoteList()),
+      ...(await quoteList(now)),
       '',
     ]
     for (const w of active) {
       const setup: Setup = { bias: w.bias as Setup['bias'], zone: w.entryZone!, targets: w.targets }
       try {
-        const candles = await fetchKlines(w.symbol, '15m', from - LOOKBACK * M15, now)
+        const candles = await market.bars(w.symbol, from - LOOKBACK * M15, now)
         const closed = candles.filter((c) => c.t + M15 <= now)
-        const live = candles.at(-1)!
+        const live = candles.at(-1)
+        if (!live) throw new Error('此时段没有 15m K 线')
+        const forming = live.t + M15 > now
         const s = evaluate(setup, closed, from)
         const paint = stageColor(s.stage)
         const dir = w.bias === 'bullish' ? green('偏多') : red('偏空')
-        lines.push(`${bold(w.symbol)} ${dir}  现价 ${bold(String(live.close))}  ${paint(`[${STAGE_LABEL[s.stage]}]`)}`)
+        const fmt = (p: number) => fmtPrice(resolveSymbol(w.symbol).symbol, p)
+        lines.push(`${bold(w.symbol)} ${dir}  最近 15m 价格 ${bold(fmt(live.close))}  ${paint(`[${STAGE_LABEL[s.stage]}]`)}`)
         lines.push(`  ${paint(describe(setup, s, tz))}`)
         const pierced = w.bias === 'bullish' ? live.low < s.sweepLevel : live.high > s.sweepLevel
-        if (s.stage === 'waiting' && pierced) lines.push(yellow(`  当前 15m 已刺破 ${s.sweepLevel}，收盘后才算数`))
+        if (forming && s.stage === 'waiting' && pierced) lines.push(yellow(`  当前 15m 已刺破 ${s.sweepLevel}，收盘后才算数`))
         lines.push(dim(`  计划区 ${w.entryZone!.bottom}–${w.entryZone!.top}` +
           (w.targets?.length ? ` · 目标 ${w.targets.join(' / ')}` : '') +
-          ` · 当前 15m（${fmtTime(live.t, tz)}，未收盘）高 ${live.high} 低 ${live.low}`))
+          ` · 最近 15m（${fmtTime(live.t, tz)}，${forming ? '未收盘' : '已收盘'}）高 ${fmt(live.high)} 低 ${fmt(live.low)}`))
         lines.push('')
 
         const prev = last.get(w.symbol)
@@ -208,9 +224,16 @@ async function main() {
     console.log(lines.join('\n'))
   }
 
-  await tick()
-  if (flag('once')) return
-  setInterval(() => void tick(), every)
+  try {
+    do {
+      const started = Date.now()
+      await tick()
+      if (flag('once')) break
+      await new Promise(resolve => setTimeout(resolve, Math.max(0, started + every - Date.now())))
+    } while (true)
+  } finally {
+    await market.close()
+  }
 }
 
 main().catch((e) => {

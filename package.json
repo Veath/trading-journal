@@ -16,6 +16,7 @@
     "mentor:collect": "node scripts/mentor-sync/collect.ts",
     "mentor:ingest": "node scripts/mentor-sync/ingest.ts",
     "trade:chart": "node scripts/trade-chart/build.ts",
+    "fxcm:setup": "node scripts/fxcm/setup.mjs",
     "bias:watch": "node scripts/bias-watch/watch.ts",
     "x:watch": "node scripts/x-watch/watch.ts",
     "trade:sync": "node scripts/trade-sync/sync.ts"

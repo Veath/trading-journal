@@ -53,6 +53,7 @@ pnpm mentor:ingest   # 合并采集结果到 data/，生成 digest 清单
 ## Agent偏见
 
 - `journal/agent-bias/YYYY-MM-DD.md` 每天一个文件，`watch` 列出当天关注的标的，数据模型见 `src/types.ts` 的 `AgentBiasFrontmatter`。页面 `#/bias`（按天列表）、`#/bias/<日期>`（当天标的和行情图）。
+- 终端行情列表保留 Binance 永续，FXCM 自选的代码映射见 `scripts/bias-watch/watchlist.ts`。FXCM 的 Bid 报价和 15m 历史通过 `scripts/fxcm/` 在本地 Node 读取；`pnpm fxcm:setup` 将官方 SDK 校验后缓存到 `data/fxcm/`。Demo 配置 `FXCM_DEMO_USERNAME`、`FXCM_DEMO_PASSWORD` 只在本机 `.env.local`，不能打印、提交或放入前端。
 - 这里是 AI 的看法和建议，**不是用户的交易计划**：不进入统计，点评交易时也不能拿它当用户自己的规则。示例进场 / 止损只用于估算 R，不是交易指令。
 - 用户要求时才新增；状态变化（`status`）也按用户要求或核对实际 K 线后更新，不要事后改写当时的判断。
 - 计划进场区写在 `entryZone`，所有周期自动画成蓝色区域，不用在旁注里重复。
@@ -80,7 +81,7 @@ pnpm mentor:ingest   # 合并采集结果到 data/，生成 digest 清单
 ## 币安成交同步
 
 - `scripts/trade-sync/`：`binance.ts` 只发签名的 GET 请求（`userTrades`、`income`、`allAlgoOrders`、`apiRestrictions`），启动时检查 Key 只有读取权限，有交易 / 提现 / 划转等权限就拒绝；`position.ts` 是纯函数（找仓位、找保护单、改 frontmatter 单行），有测试。账户是双向持仓，按 `positionSide` 区分多空，反手单不会串。持仓期间第一张止损条件单是初始止损（R 按它算），之后的视为移动止损。
-- 密钥 `BINANCE_API_KEY` / `BINANCE_API_SECRET` 只放在 `.env.local`，由用户自己填写。AI 不要读取、打印、复述或提交密钥，也不要让用户把密钥发到对话里。这是仓库里唯一用到账户密钥的地方，只在本地脚本中使用，不能进入 `src/`（仪表盘是公开部署的）。
+- 密钥 `BINANCE_API_KEY` / `BINANCE_API_SECRET` 只放在 `.env.local`，由用户自己填写。AI 不要读取、打印、复述或提交密钥，也不要让用户把密钥发到对话里。Binance 密钥仅供本地成交同步使用，不能进入 `src/`（仪表盘是公开部署的）。
 - 写回规则：只填空着或注释标了「待补 / 估算」的 `size` / `pnl` / `fees` / `stop` / `target`，`entry` / `exit` 只在空着时填。改交易文件属于修改用户的交易记录，先不带 `--write` 预览，用户同意后再写。
 
 ## 边界
