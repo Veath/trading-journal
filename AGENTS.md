@@ -84,6 +84,11 @@ pnpm mentor:ingest   # 合并采集结果到 data/，生成 digest 清单
 - 密钥 `BINANCE_API_KEY` / `BINANCE_API_SECRET` 只放在 `.env.local`，由用户自己填写。AI 不要读取、打印、复述或提交密钥，也不要让用户把密钥发到对话里。Binance 密钥仅供本地成交同步使用，不能进入 `src/`（仪表盘是公开部署的）。
 - 写回规则：只填空着或注释标了「待补 / 估算」的 `size` / `pnl` / `fees` / `stop` / `target`，`entry` / `exit` 只在空着时填。改交易文件属于修改用户的交易记录，先不带 `--write` 预览，用户同意后再写。
 
+## FXCM Demo 交割单
+
+- 本地 `pnpm trade:sync --fxcm [交易日志ID] [--from 日期] [--to 日期] [--ticket 票号]` 读取官方 UTC 账户报表。用 `--save` 导出的原始 XML 和明细 CSV 只放在 gitignore 的 `data/fxcm/statements/`。报表链接带登录令牌，不能打印或保存。
+- 只用 `closed_trades` 的逐票记录匹配已平仓日志，按品种、方向、开仓时间筛选。多张候选票时由用户选定。先预览并取得用户同意再使用 `--write`，补仓位、净盈亏、手续费和空缺的开平仓价。以账户币种的 `net_pl` 为准，初始止损和止盈由日志记录。
+
 ## 边界
 
 - `journal/` 下全部是用户的真实交易记录（示例数据已移除）。除非用户明确要求，**不要修改、删除或批量改写**交易和日志文件。

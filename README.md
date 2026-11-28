@@ -17,6 +17,7 @@ pnpm new:day          # 新建今天的日志 → journal/days/YYYY-MM-DD.md
 pnpm new:bias         # 新建今天的 Agent偏见 → journal/agent-bias/YYYY-MM-DD.md
 pnpm trade:chart <id> # 用真实 K 线生成交易复盘图（日线 / 4H / 1H，目前支持 Binance 永续）
 pnpm trade:sync <id>  # 用币安只读 API 同步实际成交：仓位、均价、扣费后盈亏、初始止损（Key 在 .env.local）
+pnpm trade:sync --fxcm  # 查看 FXCM Demo 最近 30 个日历日的已平仓交割单
 pnpm bias:watch       # 终端行情列表（现价、对比当日 00:00 开盘的涨跌）+ 监控今天 Agent偏见里的标的，出现清扫 / 收回 / 信号时提醒
 pnpm x:watch          # 默认约每 600 秒监控指定 X 账号的发帖和回复，可用 --every <秒> 调整，推送到 Telegram（配置见 .env.local）
 pnpm diagrams         # 重新生成笔记中的 K 线示意图（notes/<主题>/img/*.svg）
@@ -144,6 +145,21 @@ pnpm trade:sync --pending --write              # 所有 size / pnl / fees 还空
 - 币安只能查最近约 6 个月的成交、约 3 个月的资金费，平仓后尽早同步
 
 每日日志模板见 [`journal/templates/day.md`](journal/templates/day.md)：`mood` `sleep` `dailyBias` `news` `maxTrades` `maxLossR` `rulesFollowed`。
+
+### 从 FXCM Demo 获取交割单和回填日志
+
+复用终端行情监控的本地 SDK 和 Demo 登录配置。命令按日期请求官方账户报表，列出已平仓票的数量、开平仓时间与价格、佣金、隔夜利息和净盈亏。时间统一显示为 UTC，终端同时列出 FXCM 实际返回的起止时间。新账号的报表最早从开户时间开始。[FXCM 交割单说明](https://www.fxcm.com/public-docs/fclite/trading/reporting/)
+
+```bash
+pnpm trade:sync --fxcm --from 2026-11-01 --to 2026-11-28 --save
+pnpm trade:sync --fxcm <交易日志ID>                         # 预览
+pnpm trade:sync --fxcm <交易日志ID> --ticket <票号>         # 核对指定票号的预览
+pnpm trade:sync --fxcm <交易日志ID> --ticket <票号> --write # 确认预览后写回
+```
+
+- `--save` 将官方原始报表 `statement.xml` 和已平仓明细 `closed-trades.csv` 存入私有的 `data/fxcm/statements/` 子目录。每次导出使用独立目录。一个登录名管理多个交易账号时，用 `--account <交易账号>` 选择。
+- 按日志 ID 查询时，默认从日志日期前一天查到今天，可用 `--from`、`--to` 调整。匹配使用品种（如 `FX:USOIL` 或 `EUR/USD`）、方向和开仓时间，日志时区按旁注 `tz`，默认纽约时间。允许记录时间前后各 10 分钟，没有时间则按日志当地日期匹配。多张候选票会逐张列出。单张票对应一篇日志，用 `--ticket` 消除歧义。
+- `--write` 只补已平仓日志。空着或标为待补、估算的 `size`、`pnl`、`fees` 可回填，`entry`、`exit` 只补空值。数量沿用报表单位（外汇为基础货币数量，CFD 为合约数），净盈亏取 `net_pl`，手续费将 `comm` 换算为支出正数，金额均为账户币种。来源票号保存在回填字段的注释里。初始止损和止盈仍以原日志为准。[FXCM 已平仓字段定义](https://forex-connect-api-docs.fxcorporate.com/Python/CAS.tables.closed_trades)
 
 ## 统计指标
 

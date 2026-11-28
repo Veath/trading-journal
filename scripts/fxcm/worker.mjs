@@ -1,7 +1,7 @@
 // 每个 worker 持有一个 Demo 会话，退出时一并释放 SDK 的定时器、连接和 Cookie。
 import { readFile } from 'node:fs/promises'
 import { parseEnv } from 'node:util'
-import { parentPort } from 'node:worker_threads'
+import { parentPort, workerData } from 'node:worker_threads'
 import { loadSdk } from './transport.mjs'
 
 class FeedError extends Error {}
@@ -32,6 +32,39 @@ function refresh(manager) {
   })
 }
 
+async function fetchStatement(session, sdk, from, to, accountName) {
+  const accounts = session.getAccountsManager().getAccountsInfo()
+  const account = accountName ? accounts.find(a => a.getName() === accountName) : accounts.length === 1 && accounts[0]
+  if (!account) {
+    if (accounts.length > 1 && !accountName) throw new FeedError('Demo 下有多个账号，请用 --account 指定交易账号')
+    throw new FeedError('没有找到可查询交割单的 Demo 交易账号')
+  }
+  // SDK 取本地年月日拼接报表日期。签名链接只在当前会话内使用。
+  const link = await new Promise((resolve, reject) => {
+    session.getSystemSettingsProvider().getReportUrl(account, new Date(from + 'T12:00:00'), new Date(to + 'T12:00:00'),
+      sdk.ReportType.CUSTOMER_ACCOUNT_STATEMENT, sdk.ReportFormat.XML, 'enu', {
+        onSuccess: resolve, onError: () => reject(new FeedError('FXCM 未签发交割单链接')),
+      })
+  })
+  let url = new URL(link)
+  url.searchParams.set('timeformat', 'UTC')
+  const signal = AbortSignal.timeout(60000)
+  for (let i = 0; i <= 4; i++) {
+    if (url.protocol !== 'https:' || !/(^|\.)(fxcorporate\.com|fxcm\.com)$/.test(url.hostname) || url.username || url.password) {
+      throw new FeedError('FXCM 交割单服务地址无效')
+    }
+    const res = await fetch(url, { redirect: 'manual', signal, referrerPolicy: 'no-referrer' })
+    if (res.status >= 300 && res.status < 400 && res.headers.has('location')) {
+      await res.body?.cancel()
+      url = new URL(res.headers.get('location'), url)
+      continue
+    }
+    if (!res.ok) throw new FeedError(`FXCM 交割单服务返回 HTTP ${res.status}`)
+    return { xml: new Uint8Array(await res.arrayBuffer()), account: account.getName() }
+  }
+  throw new FeedError('FXCM 交割单服务重定向过多')
+}
+
 async function start() {
   const [user, password] = await credentials()
   const sdk = await loadSdk().catch(e => {
@@ -53,8 +86,10 @@ async function start() {
   })
   const instruments = session.getInstrumentsManager()
   const offers = session.getOffersManager()
-  await refresh(instruments)
-  await refresh(offers)
+  if (workerData !== 'statement') {
+    await refresh(instruments)
+    await refresh(offers)
+  }
 
   async function bars(symbol, minutes, from, to, count = -1) {
     if (!instruments.getInstrumentDescriptorBySymbol(symbol)) throw new FeedError(`FXCM Demo 没有品种 ${symbol}`)
@@ -95,16 +130,17 @@ async function start() {
     return { price, at, basis, digits }
   }
 
-  parentPort.on('message', async ({ id, action, symbol, from, to }) => {
+  parentPort.on('message', async ({ id, action, symbol, from, to, account }) => {
     try {
       let value
       if (action === 'bars') value = await bars(symbol, 15, from, to)
       else if (action === 'quote') value = await quote(symbol)
+      else if (action === 'statement') value = await fetchStatement(session, sdk, from, to, account)
       else if (action === 'logout') session.logout()
       else if (action !== 'ready') throw new FeedError('未知行情请求')
       parentPort.postMessage({ id, value })
     } catch (e) {
-      parentPort.postMessage({ id, error: e instanceof FeedError ? e.message : 'FXCM 行情请求失败' })
+      parentPort.postMessage({ id, error: e instanceof FeedError ? e.message : action === 'statement' ? 'FXCM 交割单获取失败' : 'FXCM 行情请求失败' })
     }
   })
 }

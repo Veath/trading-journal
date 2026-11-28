@@ -9,12 +9,18 @@ export interface FxcmQuote {
 }
 
 type Request = { action: 'ready' | 'logout' } | { action: 'quote'; symbol: string } |
-  { action: 'bars'; symbol: string; from: number; to: number }
+  { action: 'bars'; symbol: string; from: number; to: number } |
+  { action: 'statement'; from: string; to: string; account?: string }
 
 export class FxcmClient {
   private worker?: Worker
   private seq = 0
   private pending = new Map<number, (error?: Error, value?: unknown) => void>()
+  private purpose: 'market' | 'statement'
+
+  constructor(purpose: 'market' | 'statement' = 'market') {
+    this.purpose = purpose
+  }
 
   private stop(worker: Worker, message: string) {
     if (this.worker !== worker) return
@@ -26,7 +32,7 @@ export class FxcmClient {
   private request<T>(request: Request): Promise<T> {
     if (!this.worker) {
       if (request.action !== 'ready') return Promise.reject(new Error('FXCM Demo 已断开'))
-      const worker = new Worker(new URL('./worker.mjs', import.meta.url), { execArgv: [] })
+      const worker = new Worker(new URL('./worker.mjs', import.meta.url), { execArgv: [], workerData: this.purpose })
       this.worker = worker
       worker.on('message', ({ id, value, error, fatal }) => {
         if (fatal) this.stop(worker, fatal)
@@ -38,7 +44,8 @@ export class FxcmClient {
     const worker = this.worker
     const id = ++this.seq
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => this.stop(worker, 'FXCM 行情请求超时'), request.action === 'ready' ? 60000 : 30000)
+      const timeout = request.action === 'statement' ? 90000 : request.action === 'ready' ? 60000 : 30000
+      const timer = setTimeout(() => this.stop(worker, 'FXCM 请求超时'), timeout)
       this.pending.set(id, (error, value) => {
         clearTimeout(timer)
         this.pending.delete(id)
@@ -52,6 +59,9 @@ export class FxcmClient {
   ready() { return this.request<void>({ action: 'ready' }) }
   quote(symbol: string) { return this.request<FxcmQuote>({ action: 'quote', symbol }) }
   bars(symbol: string, from: number, to: number) { return this.request<Candle[]>({ action: 'bars', symbol, from, to }) }
+  statement(from: string, to: string, account?: string) {
+    return this.request<{ xml: Uint8Array; account: string }>({ action: 'statement', from, to, account })
+  }
 
   async close() {
     const worker = this.worker

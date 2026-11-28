@@ -45,11 +45,16 @@ function fieldLine(raw: string, field: string): { value: string; comment: string
 }
 
 function isPending(raw: string): boolean {
-  if (splitFrontmatter(raw).data.status !== 'closed') return false
+  const { data } = splitFrontmatter(raw)
+  if (data.status !== 'closed' || isFxcmLog(String(data.symbol), raw)) return false
   return SYNC_FIELDS.some((f) => {
     const line = fieldLine(raw, f)
     return line !== null && isPlaceholder(line.value, line.comment)
   })
+}
+
+function isFxcmLog(symbol: string, raw: string) {
+  return /^(FX|FXCM):/i.test(symbol) || /# FXCM Demo 交割单 #\d+/.test(raw.slice(0, raw.indexOf('\n---', 3)))
 }
 
 const fmt = (ms: number | null, tz: string) => {
@@ -64,6 +69,7 @@ async function syncOne(client: Client, file: string, write: boolean, prices: boo
   const id = idOf(file)
   let raw = readFileSync(file, 'utf8')
   const trade = parseTrade(id, raw)
+  if (isFxcmLog(trade.symbol, raw)) throw new Error('FXCM 日志请用 trade:sync --fxcm 查询')
   const sidecarFile = join(ROOT, 'journal/charts', `${id}.json`)
   const sidecar: Sidecar = existsSync(sidecarFile) ? JSON.parse(readFileSync(sidecarFile, 'utf8')) : {}
   const symbol = binanceSymbol(trade, sidecar)
@@ -146,6 +152,10 @@ async function syncOne(client: Client, file: string, write: boolean, prices: boo
 
 async function main() {
   const args = process.argv.slice(2)
+  if (args.includes('--fxcm')) {
+    const { syncFxcm } = await import('./fxcm.ts')
+    return syncFxcm(args.filter(a => a !== '--fxcm'), ROOT, tradeFiles())
+  }
   const write = args.includes('--write')
   const prices = args.includes('--prices')
   const ids = args.filter((a) => !a.startsWith('--'))
