@@ -1,6 +1,6 @@
 // 行情数据：Binance USDT 永续公开 K 线（无需账户或密钥），以及复盘图旁注 journal/charts/<id>.json 的类型与时间换算。
 // 仪表盘的交互图（TradeChart）和 scripts/trade-chart 生成的静态 SVG 共用这里的逻辑。
-import type { Trade } from '../types'
+import type { Trade } from '../types.ts'
 
 export type Interval = '1d' | '4h' | '1h' | '15m'
 
@@ -79,11 +79,19 @@ export const binanceSymbol = (trade: Pick<Trade, 'symbol'>, sidecar: Sidecar) =>
   sidecar.symbol ?? (trade.symbol.toUpperCase().endsWith('USDT') ? trade.symbol.toUpperCase() : `${trade.symbol.toUpperCase()}USDT`)
 
 export async function fetchKlines(symbol: string, interval: Interval, start: number, end: number): Promise<Candle[]> {
-  const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${interval}&startTime=${Math.floor(start)}&endTime=${Math.floor(end)}&limit=1000`
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`Binance 请求失败 ${res.status}：${await res.text()}`)
-  const rows = (await res.json()) as [number, string, string, string, string][]
-  return rows.map((r) => ({ t: r[0], open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) }))
+  const candles: Candle[] = []
+  for (let cursor = Math.floor(start); cursor <= end;) {
+    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&startTime=${cursor}&endTime=${Math.floor(end)}&limit=1000`
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`Binance 请求失败 ${res.status}：${await res.text()}`)
+    const rows = (await res.json()) as [number, string, string, string, string][]
+    candles.push(...rows.map(r => ({ t: r[0], open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) })))
+    if (rows.length < 1000) break
+    const next = rows[rows.length - 1][0] + INTERVALS[interval].ms
+    if (next <= cursor) throw new Error('Binance K 线分页时间无效')
+    cursor = next
+  }
+  return candles
 }
 
 interface CacheEntry {
@@ -132,5 +140,7 @@ export async function fetchPrices(symbols: string[]): Promise<Map<string, number
 export function indexAt(candles: Candle[], ms: number, intervalMs: number): number {
   const i = candles.findIndex((c) => ms >= c.t && ms < c.t + intervalMs)
   if (i >= 0) return i
-  return ms < candles[0].t ? 0 : candles.length - 1
+  // FXCM 收市期间存在空档，标注落在空档时靠到此前最后一根。
+  const next = candles.findIndex(c => c.t > ms)
+  return next < 0 ? candles.length - 1 : Math.max(0, next - 1)
 }

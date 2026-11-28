@@ -15,7 +15,7 @@ pnpm dev              # 启动仪表盘 http://localhost:5173
 pnpm new:trade NQ     # 新建交易 → journal/trades/YYYY/YYYY-MM-DD-nq-01.md
 pnpm new:day          # 新建今天的日志 → journal/days/YYYY-MM-DD.md
 pnpm new:bias         # 新建今天的 Agent偏见 → journal/agent-bias/YYYY-MM-DD.md
-pnpm trade:chart <id> # 用真实 K 线生成交易复盘图（日线 / 4H / 1H，目前支持 Binance 永续）
+pnpm trade:chart <id> # 用 Binance 永续或 FXCM Bid K 线生成交易复盘图（日线 / 4H / 1H / 15m）
 pnpm trade:sync <id>  # 用币安只读 API 同步实际成交：仓位、均价、扣费后盈亏、初始止损（Key 在 .env.local）
 pnpm trade:sync --fxcm  # 查看 FXCM Demo 最近 30 个日历日的已平仓交割单
 pnpm bias:watch       # 终端行情列表（现价、对比当日 00:00 开盘的涨跌）+ 监控今天 Agent偏见里的标的，出现清扫 / 收回 / 信号时提醒
@@ -107,12 +107,14 @@ src/
 
 ### 行情图
 
-交易详情页有交互式行情图（TradingView `lightweight-charts`），打开页面时在浏览器里直接拉取 Binance USDT 永续的公开 K 线，不需要账户或密钥：
+交易详情页和 Agent 偏见页使用 TradingView `lightweight-charts`。Binance 永续图读取公开 K 线。FXCM 图读取 Demo 的原生 Bid K 线，使用同一份自选代码映射。
 
 - 默认可切换日线 / 4H / 1H / 15m，旁注的 `timeframes` 可指定周期。优先打开交易记录的 `timeframe`，没有匹配时打开列表最后一个周期
 - 入场、止损、目标、出场画成价格线，入场 / 出场 K 线加箭头；`journal/charts/<id>.json` 里的 zones / lines / marks 同样会画上去
-- 持仓中（`status: open`）的交易每 30 秒刷新最新 K 线
-- 目前只支持 Binance USDT 永续上有的品种；交易所代码和 `symbol` 推断不一致时，在旁注里写 `"symbol": "BTCUSDT"`
+- 在日志或 Agent 偏见中填 `symbol: FX:USOIL`、`FX:EURUSD` 等；也可在旁注的 `symbol` 中覆盖行情代码。Binance 的 `CLUSDT` 和 FXCM 的 `FX:USOIL` 分别取对应来源的价格。
+- 用 `pnpm dev` 打开本地仪表盘，FXCM 登录和历史行情查询在本机 Node 进程完成。持仓中的交易和观察中的 Agent 偏见每 30 秒刷新。SDK 和 Demo 登录配置见上面的「终端行情监控」。
+- 已平仓的交易图最多保留平仓后 7 个自然日的 K 线。平仓时间取 `journal/charts/<交易ID>.json` 的 `exitTime`（按 `tz`）；旧日志缺少平仓时间时，从日志入场时间算 7 天。
+- GitHub Pages 使用静态行情。新增或更新 FXCM 日志、偏见后，在本机运行 `pnpm fxcm:charts`，将生成的 `public/fxcm-charts/*.json` 随日志一起提交。命令只导出相应图表用到的 Bid OHLC 和时间，网页会标出快照时间。
 - 行情图正常时不再显示 `trade:chart` 生成的静态复盘图；浏览器拉不到行情（网络或地区限制）时，自动改为显示这些静态图兜底
 
 ### 复盘图（静态 SVG）
@@ -123,10 +125,10 @@ src/
 pnpm trade:chart 2026-10-28-btc-01
 ```
 
-- 从 Binance USDT 永续拉取公开 K 线，默认生成 `journal/screenshots/<id>-1d.svg`、`-4h.svg`、`-1h.svg`、`-15m.svg`，并自动写入交易的 `screenshots`
+- 按标的读取 Binance 或 FXCM 行情，默认生成 `journal/screenshots/<id>-1d.svg`、`-4h.svg`、`-1h.svg`、`-15m.svg`，并自动写入交易的 `screenshots`
 - 入场、止损、目标、出场自动标注；EQH、信号 K、震荡区间等写在 `journal/charts/<id>.json`（时间按其中的 `tz` 解释，默认纽约时间）
 - 用旁注的 `timeframes` 指定要生成的周期
-- 平仓后在旁注里填 `exitTime` 再运行一次，图会延伸到出场位置
+- 平仓后在旁注里填 `exitTime` 再运行一次，图会延伸到出场位置。FXCM 交易还会同时生成该笔交易的网页 K 线快照。
 
 ### 从币安同步实际成交
 

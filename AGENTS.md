@@ -18,7 +18,7 @@ pnpm build           # 类型检查 + vite build
 pnpm new:trade NQ    # 按模板新建交易
 pnpm new:day         # 按模板新建当日日志
 pnpm new:bias        # 按模板新建当日 Agent偏见
-pnpm trade:chart <id># 用 Binance 公开 K 线生成交易复盘图到 journal/screenshots/
+pnpm trade:chart <id># 用 Binance 永续或 FXCM Bid K 线生成复盘图到 journal/screenshots/
 pnpm trade:sync <id> # 用 Binance 只读 API 查实际成交和条件单，填 size / pnl / fees / stop / target（预览；--write 写回；--pending 处理所有待补的已平仓交易）
 pnpm bias:watch      # 终端行情列表 + 轮询当天 Agent偏见的标的，阶段变化时响铃 + macOS 通知
 pnpm x:watch         # 监控 scripts/x-watch/watchlist.ts 里 X 账号的发帖和回复，推送到 Telegram（TG_BOT_TOKEN / TG_CHAT_ID 在 .env.local；data/x-watch/browser 是保存 X 登录的独立 Chrome 目录）
@@ -35,7 +35,7 @@ pnpm mentor:ingest   # 合并采集结果到 data/，生成 digest 清单
 - 数据流：Markdown → `parse.ts`（解析 frontmatter，计算 `rMultiple`、`plannedRR`、`outcome`）→ `stats.ts`（纯函数统计）→ `pages/` 渲染。
 - 路由是 `src/lib/router.ts` 里的极简 hash 路由（`#/trades/:id`、`#/notes/...`），不要引入 react-router。
 - 统计图表用手写 SVG（`EquityChart`、`RHistogram`），不要引入图表库。K 线类图表例外，统一用 TradingView 的 `lightweight-charts`：交易详情的行情图 `TradeChart`，以及笔记里的交互示意图 `DiagramChart`。两者共用 `src/lib/chartTheme.ts`（配色）和 `src/lib/chartOverlay.ts`（区域、线段、括号、竖线、成交量分布、右侧标签等标注，横坐标用 K 线下标）。lightweight-charts 内部用 `<table>` 排版，`styles.css` 里有对应的样式隔离，改表格样式时注意不要影响它。
-- 行情数据：`src/lib/market.ts` 在浏览器里直接请求 Binance USDT 永续公开 K 线（`fapi.binance.com`，无需密钥）；`scripts/trade-chart` 也复用它。持仓中的交易每 30 秒刷新最新 K 线。目前只支持 Binance 上有的品种。
+- 行情图由 `src/lib/chartMarket.ts` 统一解析旁注、标的和时间范围。Binance 永续使用公开接口，FXCM 在本地 Vite 开发服务和复盘图脚本中复用 Node 行情客户端。GitHub Pages 使用本地 `pnpm fxcm:charts` 导出的 `public/fxcm-charts/` 快照。已平仓交易最多显示平仓后 7 天，缺 `exitTime` 按入场时间截取。
 - 样式集中在 `src/styles.css`，颜色用 CSS 变量。站点**只有深色主题**（暖黑底 + 香槟金强调，标题用 Didot / 宋体衬线、标签用等宽小号大写字、细线分隔），不要再加浅色模式。盈利 = 绿色（`--pos`），亏损 = 红色（`--neg`），与 K 线图的看涨 / 看跌同色；数字始终带 +/- 号。
 - K 线类图表（`TradeChart`、`DiagramChart`、`scripts/diagrams` 生成的 SVG、交易复盘图）另用 `--chart-*` 变量：站点内的 K 线图沿用暖黑底、K 线为米白（阳线空心、实体透明，阴线实心）；`scripts/diagrams` 生成的 SVG 会在 GitHub 上看，仍保留浅色（米色纸面 `#e8e0d3` + 黑白 K 线）和深色两套。颜色语义：看涨 / 看跌 = 绿 / 红（`--chart-bull` / `--chart-bear`，与盈亏色一致）；入场 = 蓝（`--chart-accent`）；关键区 / HTF 区 = 赭黄（`--chart-key`）；FRVP POC = 紫（`--chart-poc`）；红色不要用于方向和亏损以外的含义。区域标注只填充、不画边框（中性区保留虚线边）。改配色时 `styles.css` 和 `render.ts` 的 `STYLE` / `INDICATOR_STYLE` 要同步。
 - 部署：push 到 `main` 触发 `.github/workflows/deploy.yml`，测试 + 构建后发布到 GitHub Pages；`vite.config.ts` 的 `base` 由 CI 的 `BASE_PATH` 设为 `/trading-journal/`。
@@ -47,7 +47,7 @@ pnpm mentor:ingest   # 合并采集结果到 data/，生成 digest 清单
 - 胜率**不含保本单**；只有 `status: closed` 进入统计；`missed` 单独统计；`open` 忽略。
 - 交易文件名：`journal/trades/YYYY/YYYY-MM-DD-<symbol小写>-NN.md`，文件名（不含扩展名）即交易 id。
 - 新增或修改指标时，同步更新 `docs/STATS.md` 的公式和解读，并在 `stats.test.ts` 补测试。
-- 交易复盘图：`scripts/trade-chart/build.ts` 复用 `scripts/diagrams/render.ts`（`step`、`xLabels`、`yAxis` 选项）。需要判断的标注写在 `journal/charts/<id>.json`，标注必须基于实际拉取的 K 线数据，不要凭印象画；生成的 SVG 不要手改。行情数据只用公开接口，不涉及任何账户或密钥。
+- 交易复盘图：`scripts/trade-chart/build.ts` 复用 `scripts/diagrams/render.ts`（`step`、`xLabels`、`yAxis` 选项）。需要判断的标注写在 `journal/charts/<id>.json`，标注必须基于实际拉取的 K 线数据，不要凭印象画；生成的 SVG 不要手改。FXCM 网页快照只写标的、周期、时间和 Bid OHLC，Demo 登录配置与账户报表只留在本机。
 - `mistakes` 标签和 `emotions` 情绪词以 `notes/psychology/05-mistakes.md`、`02-emotions.md` 为准，分析或补录日志时使用这些统一名称。
 
 ## Agent偏见

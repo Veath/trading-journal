@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads'
-import type { Candle } from '../../src/lib/market.ts'
+import type { Candle, Interval } from '../../src/lib/market.ts'
 
 export interface FxcmQuote {
   price: number
@@ -9,16 +9,16 @@ export interface FxcmQuote {
 }
 
 type Request = { action: 'ready' | 'logout' } | { action: 'quote'; symbol: string } |
-  { action: 'bars'; symbol: string; from: number; to: number } |
+  { action: 'bars'; symbol: string; from: number; to: number; interval: Interval } |
   { action: 'statement'; from: string; to: string; account?: string }
 
 export class FxcmClient {
   private worker?: Worker
   private seq = 0
   private pending = new Map<number, (error?: Error, value?: unknown) => void>()
-  private purpose: 'market' | 'statement'
+  private purpose: 'market' | 'history' | 'statement'
 
-  constructor(purpose: 'market' | 'statement' = 'market') {
+  constructor(purpose: 'market' | 'history' | 'statement' = 'market') {
     this.purpose = purpose
   }
 
@@ -58,7 +58,9 @@ export class FxcmClient {
 
   ready() { return this.request<void>({ action: 'ready' }) }
   quote(symbol: string) { return this.request<FxcmQuote>({ action: 'quote', symbol }) }
-  bars(symbol: string, from: number, to: number) { return this.request<Candle[]>({ action: 'bars', symbol, from, to }) }
+  bars(symbol: string, from: number, to: number, interval: Interval = '15m') {
+    return this.request<Candle[]>({ action: 'bars', symbol, from, to, interval })
+  }
   statement(from: string, to: string, account?: string) {
     return this.request<{ xml: Uint8Array; account: string }>({ action: 'statement', from, to, account })
   }

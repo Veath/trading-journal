@@ -117,7 +117,7 @@ function niceTicks(min: number, max: number, count = 5): number[] {
   const mag = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((v) => v >= raw)!
   const ticks: number[] = []
-  for (let v = Math.ceil(min / step) * step; v <= max; v += step) ticks.push(v)
+  for (let v = Math.ceil(min / step) * step; v <= max; v += step) ticks.push(Number(v.toPrecision(12)))
   return ticks
 }
 

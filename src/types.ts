@@ -117,7 +117,7 @@ export interface BiasLevel {
 }
 
 export interface BiasWatch {
-  symbol: string // Binance 代码，如 CLUSDT
+  symbol: string // 行情代码，如 CLUSDT 或 FX:USOIL
   bias: BiasDirection
   status?: WatchStatus // 默认 watching
   setup?: string

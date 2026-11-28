@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { DEFAULT_TIMEFRAMES, binanceSymbol, indexAt, newYorkOffset, offsetMs, parseTime, tradeTz, type Candle } from './market'
+import { describe, expect, it, vi } from 'vitest'
+import { DEFAULT_TIMEFRAMES, INTERVALS, binanceSymbol, fetchKlines, indexAt, newYorkOffset, offsetMs, parseTime, tradeTz, type Candle } from './market'
 
 describe('market', () => {
   it('默认行情周期包含 15m', () => {
@@ -35,5 +35,19 @@ describe('market', () => {
     expect(indexAt(candles, 150, 100)).toBe(1)
     expect(indexAt(candles, -50, 100)).toBe(0)
     expect(indexAt(candles, 999, 100)).toBe(2)
+  })
+
+  it('长持仓跨过币安单页上限时仍能取到出场后一周的末根 K 线', async () => {
+    const ms = INTERVALS['15m'].ms
+    const row = (i: number) => [i * ms, '20', '21', '19', '20']
+    const api = vi.fn().mockResolvedValueOnce(Response.json(Array.from({ length: 1000 }, (_, i) => row(i))))
+      .mockResolvedValueOnce(Response.json([row(1000), row(1001)]))
+    vi.stubGlobal('fetch', api)
+    try {
+      const candles = await fetchKlines('BTCUSDT', '15m', 0, 1001 * ms)
+      expect(candles).toHaveLength(1002)
+      expect(candles.at(-1)?.t).toBe(1001 * ms)
+      expect(new URL(api.mock.calls[1][0]).searchParams.get('startTime')).toBe(String(1000 * ms))
+    } finally { vi.unstubAllGlobals() }
   })
 })

@@ -1,5 +1,5 @@
 import { parse as parseYaml } from 'yaml'
-import type { AgentBiasDay, AgentBiasFrontmatter, DayEntry, DayEntryFrontmatter, Outcome, Trade, TradeFrontmatter } from '../types'
+import type { AgentBiasDay, AgentBiasFrontmatter, DayEntry, DayEntryFrontmatter, Outcome, Trade, TradeFrontmatter } from '../types.ts'
 
 /** |R| 小于该值视为保本（breakeven），不计入胜负 */
 export const BREAKEVEN_THRESHOLD = 0.1

@@ -88,14 +88,20 @@ async function start() {
   const offers = session.getOffersManager()
   if (workerData !== 'statement') {
     await refresh(instruments)
-    await refresh(offers)
+    if (workerData !== 'history') await refresh(offers)
   }
 
-  async function bars(symbol, minutes, from, to, count = -1) {
+  const timeframes = {
+    '1m': [sdk.TimeframeUnit.Minute, 1], '15m': [sdk.TimeframeUnit.Minute, 15],
+    '1h': [sdk.TimeframeUnit.Hour, 1], '4h': [sdk.TimeframeUnit.Hour, 4], '1d': [sdk.TimeframeUnit.Day, 1],
+  }
+  async function bars(symbol, interval, from, to, count = -1) {
     if (!instruments.getInstrumentDescriptorBySymbol(symbol)) throw new FeedError(`FXCM Demo 没有品种 ${symbol}`)
-    const timeframe = sdk.Timeframe.create(sdk.TimeframeUnit.Minute, minutes)
+    const timeframe = sdk.Timeframe.create(...timeframes[interval])
+    // SDK 以秒为精度且不含终点，调用方传入的是允许的最后一个开盘时间（含）。
+    const until = Math.min(Date.now(), (Math.floor(to / 1000) + 1) * 1000)
     const data = await new Promise((resolve, reject) => {
-      session.getPriceHistoryManager().getPrices(symbol, timeframe, new Date(from), new Date(to), count, {
+      session.getPriceHistoryManager().getPrices(symbol, timeframe, new Date(from), new Date(until), count, {
         onSuccess: resolve,
         onError() { reject(new FeedError(`${symbol} 的 FXCM 历史行情请求失败`)) },
         onCancel() { reject(new FeedError('FXCM 历史行情请求已取消')) },
@@ -120,7 +126,7 @@ async function start() {
     let basis = 'Bid'
     if (!Number.isFinite(price) || price === 0 || !Number.isFinite(at)) {
       const end = Math.floor(Date.now() / 60000) * 60000 - 1
-      const last = (await bars(symbol, 1, end - 7 * 864e5, end, 1)).at(-1)
+      const last = (await bars(symbol, '1m', end - 7 * 864e5, end, 1)).at(-1)
       if (!last) throw new FeedError(`${symbol} 近七天没有 FXCM 报价`)
       price = last.close
       at = last.t
@@ -130,10 +136,10 @@ async function start() {
     return { price, at, basis, digits }
   }
 
-  parentPort.on('message', async ({ id, action, symbol, from, to, account }) => {
+  parentPort.on('message', async ({ id, action, symbol, from, to, account, interval }) => {
     try {
       let value
-      if (action === 'bars') value = await bars(symbol, 15, from, to)
+      if (action === 'bars') value = await bars(symbol, interval, from, to)
       else if (action === 'quote') value = await quote(symbol)
       else if (action === 'statement') value = await fetchStatement(session, sdk, from, to, account)
       else if (action === 'logout') session.logout()

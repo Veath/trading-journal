@@ -17,13 +17,11 @@ import { BREAKEVEN_THRESHOLD, exitLabel } from '../lib/parse'
 import { fmtR } from '../lib/format'
 import { baseChartOptions, candleColors, themeColors } from '../lib/chartTheme'
 import { Overlay, sidecarOverlayItems } from '../lib/chartOverlay'
+import { tradeTarget, chartSource, type ChartTarget } from '../lib/chartMarket'
+import { liveChart, loadChart, pollChart } from '../lib/webChartMarket'
 import Segmented from './Segmented'
 import {
-  DEFAULT_TIMEFRAMES,
   INTERVALS,
-  binanceSymbol,
-  fetchKlines,
-  fetchKlinesCached,
   indexAt,
   offsetMs,
   parseTime,
@@ -33,13 +31,6 @@ import {
   type Sidecar,
 } from '../lib/market'
 
-/** 拉取的 K 线数量：入场前 / 出场后 */
-const FETCH: Record<Interval, { before: number; after: number }> = {
-  '1d': { before: 180, after: 20 },
-  '4h': { before: 240, after: 60 },
-  '1h': { before: 300, after: 72 },
-  '15m': { before: 300, after: 160 },
-}
 /** 初始可见范围（与静态复盘图一致） */
 const VIEW: Record<Interval, { before: number; after: number }> = {
   '1d': { before: 30, after: 3 },
@@ -47,9 +38,8 @@ const VIEW: Record<Interval, { before: number; after: number }> = {
   '1h': { before: 72, after: 12 },
   '15m': { before: 32, after: 32 },
 }
-const LIVE_REFRESH_MS = 30_000
 
-const decimals = (n: number) => String(n).split('.')[1]?.length ?? 0
+const decimals = (n: number) => String(Number(n.toFixed(8))).split('.')[1]?.length ?? 0
 
 interface Props {
   trade: Trade
@@ -61,7 +51,9 @@ interface Props {
 
 export default function TradeChart({ trade, onError, hasFallback }: Props) {
   const sidecar = chartSidecar(trade.id)
-  const timeframes = sidecar.timeframes ?? DEFAULT_TIMEFRAMES
+  const target = useMemo(() => tradeTarget(trade, sidecar), [trade, sidecar])
+  const [snapshotAt, setSnapshotAt] = useState<number>()
+  const timeframes = target.intervals
   const initial = (trade.timeframe && timeframes.find((t) => t === trade.timeframe)) || timeframes[timeframes.length - 1]
   const [tab, setTab] = useState<Interval>(initial)
   const [resetTick, setResetTick] = useState(0)
@@ -78,8 +70,10 @@ export default function TradeChart({ trade, onError, hasFallback }: Props) {
         <div>
           <h2>行情图</h2>
           <p className="sub chart-meta-line">
-            <span>Binance 永续 {binanceSymbol(trade, sidecar)} · 时间 UTC{tz}</span>
-            {trade.status === 'open' && <span className="status open chart-live-tag">每 30 秒刷新</span>}
+            <span>{chartSource(target)} {target.symbol} · 时间 UTC{tz}</span>
+            {trade.status === 'closed' && !sidecar.exitTime && <span>未记平仓时间，按入场后 7 天截取</span>}
+            {snapshotAt != null && <span>快照 {new Date(snapshotAt + offsetMs(tz)).toISOString().slice(0, 16).replace('T', ' ')}</span>}
+            {liveChart(target) && <span className="status open chart-live-tag">每 30 秒刷新</span>}
           </p>
         </div>
         <div className="chart-controls">
@@ -95,6 +89,8 @@ export default function TradeChart({ trade, onError, hasFallback }: Props) {
         </div>
       </div>
       <CandleChart
+        target={target}
+        onSnapshot={setSnapshotAt}
         trade={trade}
         sidecar={sidecar}
         interval={tab}
@@ -107,6 +103,8 @@ export default function TradeChart({ trade, onError, hasFallback }: Props) {
 }
 
 function CandleChart({
+  target,
+  onSnapshot,
   trade,
   sidecar,
   interval,
@@ -114,6 +112,8 @@ function CandleChart({
   onError,
   hasFallback,
 }: {
+  target: ChartTarget
+  onSnapshot: (at: number | undefined) => void
   trade: Trade
   sidecar: Sidecar
   interval: Interval
@@ -142,12 +142,12 @@ function CandleChart({
     const el = ref.current
     if (!el) return
     let cancelled = false
-    let timer: ReturnType<typeof setInterval> | undefined
+    let stopPolling: (() => void) | undefined
+    onSnapshot(undefined)
     setError(undefined)
     setLoading(true)
 
     const c = themeColors()
-    const symbol = binanceSymbol(trade, sidecar)
     const tz = tradeTz(trade, sidecar)
     const shift = offsetMs(tz)
     const { ms } = INTERVALS[interval]
@@ -187,12 +187,8 @@ function CandleChart({
     }
     const entryMs = parseTime(`${trade.date} ${trade.time}`, tz)
     const exitMs = sidecar.exitTime ? parseTime(sidecar.exitTime, tz) : undefined
-    const now = Date.now()
-    const start = entryMs - FETCH[interval].before * ms
-    const end = Math.min(now, (exitMs ?? now) + FETCH[interval].after * ms)
-
     const draw = (candles: Candle[]) => {
-      const precision = Math.min(4, Math.max(...candles.slice(-50).map((k) => decimals(k.close))))
+      const precision = Math.min(target.fxcm ? 8 : 4, Math.max(...candles.slice(-50).map((k) => decimals(k.close))))
       series.applyOptions({ priceFormat: { type: 'price', precision, minMove: 10 ** -precision } })
       series.setData(candles.map((k) => ({ time: toTime(k.t), open: k.open, high: k.high, low: k.low, close: k.close })))
 
@@ -238,31 +234,23 @@ function CandleChart({
       const lastIdx = exitMs != null ? indexAt(candles, exitMs, ms) : candles.length - 1
       const range: IRange<number> = {
         from: Math.max(0, entryIdx - view.before),
-        to: Math.max(lastIdx + view.after, candles.length - 1 + 4),
+        to: trade.status === 'open' ? Math.max(lastIdx + view.after, candles.length - 1 + 4) : Math.min(lastIdx + view.after, candles.length - 1),
       }
       initialRangeRef.current = range
       chart.timeScale().setVisibleLogicalRange(range)
     }
 
-    const ttl = trade.status === 'open' ? 20_000 : 0
-    fetchKlinesCached(symbol, interval, start, end, ttl)
-      .then((candles) => {
+    loadChart(target, interval)
+      .then(({ candles, snapshotAt }) => {
         if (cancelled) return
-        if (!candles.length) throw new Error(`Binance 没有 ${symbol} ${interval} 的数据`)
+        if (!candles.length) throw new Error(`${chartSource(target)} 在此时段没有 ${target.symbol} ${interval} 的 K 线`)
         draw(candles)
+        onSnapshot(snapshotAt)
         setLoading(false)
-        // 持仓中的交易定时更新最新 K 线
-        if (trade.status === 'open') {
-          timer = setInterval(async () => {
-            try {
-              const t = Date.now()
-              for (const k of await fetchKlines(symbol, interval, t - 2 * ms, t)) {
-                if (!cancelled) series.update({ time: toTime(k.t), open: k.open, high: k.high, low: k.low, close: k.close })
-              }
-            } catch {
-              // 网络抖动时跳过本次刷新
-            }
-          }, LIVE_REFRESH_MS)
+        if (liveChart(target)) {
+          stopPolling = pollChart(target, interval, candles[candles.length - 1].t, k => {
+            series.update({ time: toTime(k.t), open: k.open, high: k.high, low: k.low, close: k.close })
+          })
         }
       })
       .catch((e: Error) => {
@@ -274,11 +262,11 @@ function CandleChart({
 
     return () => {
       cancelled = true
-      clearInterval(timer)
+      stopPolling?.()
       chartRef.current = null
       chart.remove()
     }
-  }, [trade, sidecar, interval])
+  }, [trade, sidecar, interval, target, onSnapshot])
 
   return (
     <div className={error ? 'trade-chart failed' : 'trade-chart'}>
@@ -293,7 +281,7 @@ function CandleChart({
           <p>
             {hasFallback
               ? '下方显示之前生成的静态复盘图。'
-              : <>目前只支持 Binance USDT 永续上有的品种；交易所代码不同时，在 journal/charts/{trade.id}.json 里设置 <code>symbol</code></>}
+              : <>可在 journal/charts/{trade.id}.json 里核对行情代码 <code>symbol</code></>}
           </p>
         </div>
       )}
