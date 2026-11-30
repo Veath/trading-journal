@@ -3,8 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { parseEnv } from 'node:util'
 import { parentPort, workerData } from 'node:worker_threads'
 import { loadSdk } from './transport.mjs'
-
-class FeedError extends Error {}
+import { FeedError, readBidBars } from './feed.mjs'
 
 async function credentials() {
   const file = new URL('../../.env.local', import.meta.url)
@@ -98,24 +97,7 @@ async function start() {
   async function bars(symbol, interval, from, to, count = -1) {
     if (!instruments.getInstrumentDescriptorBySymbol(symbol)) throw new FeedError(`FXCM Demo 没有品种 ${symbol}`)
     const timeframe = sdk.Timeframe.create(...timeframes[interval])
-    // SDK 以秒为精度且不含终点，调用方传入的是允许的最后一个开盘时间（含）。
-    const until = Math.min(Date.now(), (Math.floor(to / 1000) + 1) * 1000)
-    const data = await new Promise((resolve, reject) => {
-      session.getPriceHistoryManager().getPrices(symbol, timeframe, new Date(from), new Date(until), count, {
-        onSuccess: resolve,
-        onError() { reject(new FeedError(`${symbol} 的 FXCM 历史行情请求失败`)) },
-        onCancel() { reject(new FeedError('FXCM 历史行情请求已取消')) },
-      })
-    })
-    const rows = new Map()
-    for (let i = 0; i < data.getCount(); i++) {
-      const t = data.getDate(i).getTime()
-      if (t < from || t > to) continue
-      const row = { t, open: data.getBidOpen(i), high: data.getBidHigh(i), low: data.getBidLow(i), close: data.getBidClose(i) }
-      if (!Object.values(row).every(Number.isFinite)) throw new FeedError(`${symbol} 的 FXCM K 线数值无效`)
-      rows.set(t, row)
-    }
-    return [...rows.values()].sort((a, b) => a.t - b.t)
+    return readBidBars(session.getPriceHistoryManager(), symbol, timeframe, from, to, count)
   }
 
   async function quote(symbol) {

@@ -42,10 +42,14 @@ it('Agent偏见的原油和币安永续读各自的 15m K 线', async () => {
   expect(vi.mocked(fetchKlines).mock.calls).toEqual([['CLUSDT', '15m', start, start + m15]])
 })
 
-it('午夜休市时保留报价和时间，午夜开盘价留空；跨日重新读取', async () => {
+it.each([
+  { result: '空区间', candles: [] },
+  { result: '仅有午夜前的 K 线', candles: [candle(start - m15)] },
+])('$result：保留报价和时间，午夜开盘价留空，跨日重新读取', async ({ candles }) => {
   const market = new WatchMarket()
-  fx.bars.mockResolvedValue([candle(start - m15)])
+  fx.bars.mockResolvedValue(candles)
   const first = await market.quotes(start, start + m15)
+  expect(first.issues.size).toBe(0)
   expect(first.rows.get('FX:USOIL')).toMatchObject({ price: 83, open: undefined, quote: { at: start } })
   expect(fx.ready).toHaveBeenCalledTimes(1)
   await market.quotes(start, start + 2 * m15)
@@ -55,6 +59,22 @@ it('午夜休市时保留报价和时间，午夜开盘价留空；跨日重新�
   const second = await market.quotes(next, next + m15)
   expect(second.rows.get('FX:USOIL')?.open).toBe(82)
   expect(fx.bars).toHaveBeenCalledTimes(30)
+})
+
+it('午夜历史行情请求失败时保留报价，下一轮重试', async () => {
+  const market = new WatchMarket()
+  fx.bars.mockImplementation(async symbol => {
+    if (symbol === 'USOil') throw new Error('历史行情请求失败')
+    return [candle(start)]
+  })
+  const first = await market.quotes(start, start + m15)
+  expect([...first.issues]).toEqual(['FX:USOIL 午夜开盘价请求失败'])
+  expect(first.rows.get('FX:USOIL')?.price).toBe(83)
+  fx.bars.mockClear().mockResolvedValue([candle(start)])
+  const next = await market.quotes(start, start + 2 * m15)
+  expect(fx.bars).toHaveBeenCalledTimes(1)
+  expect(next.issues.size).toBe(0)
+  expect(next.rows.get('FX:USOIL')?.open).toBe(82)
 })
 
 it('Demo 登录失败时币安正常显示，下一轮可恢复 FXCM', async () => {
