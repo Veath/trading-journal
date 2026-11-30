@@ -45,6 +45,7 @@ export const WATCH_GROUPS: Record<'FXCM Demo' | 'Binance USDT 永续' | 'Trading
   },
   TradingView: {
     货币指数: [{ symbol: 'TVC:DXY', note: '美元指数', digits: 3 }],
+    波动率: [{ symbol: 'CBOE:VIX', note: '恐慌指数·延迟15分', digits: 2 }],
   },
 }
 
@@ -54,7 +55,8 @@ export const WATCHLIST = Object.values(WATCH_GROUPS).flatMap(categories => Objec
 export function resolveSymbol(input: string): WatchSymbol {
   const symbol = input.trim().toUpperCase()
   const bare = symbol.replace(/^(?:FX|FXCM):/, '').replace('/', '')
-  const found = WATCHLIST.find(w => w.symbol === symbol || (w.fxcm && w.symbol === 'FX:' + bare))
+  const found = WATCHLIST.find(w =>
+    w.symbol === symbol || w.symbol.endsWith(':' + symbol) || (w.fxcm && w.symbol === 'FX:' + bare))
   if (found) return found
   return { symbol, note: '' }
 }

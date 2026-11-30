@@ -15,9 +15,31 @@ const day = 864e5
 const m15 = 900000
 const candle = (t: number, close = 82) => ({ t, open: 81, high: Math.max(83, close), low: 80, close })
 
+const dxyQuote = vi.fn<() => Promise<Response>>()
+const vixQuote = vi.fn<() => Promise<Response>>()
+const vixHistory = vi.fn<() => Promise<Response>>()
+const fridayVix = { close: 23.81, 'close[1]': 28.29, time: 1795767300, 'time[1]': 1795594500 }
+const vixCsv = [
+  'DATE,OPEN,HIGH,LOW,CLOSE',
+  '11/25/2026,28.16,34.95,27.49,28.29',
+  '11/26/2026,27.18,27.54,26.57,26.80',
+  '11/27/2026,24.89,27.52,23.81,23.81',
+]
+
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ close: 104.214, 'close[1]': 104.035 })))
+  dxyQuote.mockImplementation(async () => Response.json({ close: 104.214, 'close[1]': 104.035 }))
+  vixQuote.mockImplementation(async () => Response.json(fridayVix))
+  vixHistory.mockImplementation(async () => new Response(vixCsv.join('\r\n')))
+  vi.stubGlobal('fetch', vi.fn(async (input: URL | string) => {
+    const url = new URL(input)
+    if (url.href === 'https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv') return vixHistory()
+    switch (url.searchParams.get('symbol')) {
+      case 'TVC:DXY': return dxyQuote()
+      case 'CBOE:VIX': return vixQuote()
+      default: throw new Error('未知测试标的')
+    }
+  }))
   fx.ready.mockResolvedValue(undefined)
   fx.bars.mockResolvedValue([candle(start - day), candle(start)])
   fx.quote.mockResolvedValue({ price: 83, at: start, basis: 'Bid', digits: 3 })
@@ -28,27 +50,59 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 it('美元指数用同一份 TradingView 日线报价取当前点位和昨收', async () => {
+  const symbol = 'TVC:DXY'
   const market = new WatchMarket()
   const { rows } = await market.quotes(start)
-  expect(resolveSymbol('TVC:DXY').note).toBe('美元指数')
-  expect(rows.get('TVC:DXY')).toMatchObject({ price: 104.214, previousClose: 104.035 })
-  expect(fetch).toHaveBeenCalledTimes(1)
-  const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]))
+  expect(resolveSymbol(symbol.split(':')[1].toLowerCase()).symbol).toBe(symbol)
+  expect(rows.get(symbol)).toEqual({ price: 104.214, previousClose: 104.035 })
+  const urls = vi.mocked(fetch).mock.calls.map(([input]) => new URL(String(input)))
+  const matches = urls.filter(url => url.searchParams.get('symbol') === symbol)
+  expect(matches).toHaveLength(1)
+  const [url] = matches
   expect(url.hostname).toBe('scanner.tradingview.com')
-  expect(url.searchParams.get('symbol')).toBe('TVC:DXY')
   expect(url.searchParams.get('fields')?.split(',')).toEqual(['close', 'close[1]'])
-  expect(vi.mocked(fetchPrices).mock.calls[0][0]).not.toContain('TVC:DXY')
-  expect(vi.mocked(fetchKlinePage).mock.calls.some(([symbol]) => symbol === 'TVC:DXY')).toBe(false)
-  await expect(market.bars('TVC:DXY', start, start + m15)).rejects.toThrow('历史 K 线')
+  expect(vi.mocked(fetchPrices).mock.calls[0][0]).not.toContain(symbol)
+  expect(vi.mocked(fetchKlinePage).mock.calls.some(([s]) => s === symbol)).toBe(false)
+  await expect(market.bars(symbol, start, start + m15)).rejects.toThrow('历史 K 线')
   expect(fetchKlines).not.toHaveBeenCalled()
+})
+
+it('VIX 在周一开市前按周五报价取周四官方收盘，换日后用周五收盘', async () => {
+  const market = new WatchMarket()
+  const beforeOpen = Date.parse('2026-11-30T07:18:00Z')
+  const quote = async (at: number) => (await market.quotes(at)).rows.get('CBOE:VIX')
+  expect(await quote(beforeOpen)).toEqual({ price: 23.81, previousClose: 26.80 })
+  expect(await quote(beforeOpen + 30000)).toEqual({ price: 23.81, previousClose: 26.80 })
+  expect(vixHistory).toHaveBeenCalledTimes(1)
+
+  const monday = Date.parse('2026-11-30T08:15:00Z')
+  vixQuote.mockResolvedValueOnce(Response.json({ close: 24, time: monday / 1000, 'time[1]': fridayVix.time }))
+  expect(await quote(monday + m15)).toEqual({ price: 24, previousClose: 23.81 })
+  expect(resolveSymbol('vix').symbol).toBe('CBOE:VIX')
+  await expect(market.bars('vix', start, start + m15)).rejects.toThrow('历史 K 线')
+})
+
+it('VIX 官方昨收无法确认时只显示点位，恢复后重新计算', async () => {
+  const market = new WatchMarket()
+  vixHistory.mockRejectedValueOnce(new Error('离线'))
+    .mockResolvedValueOnce(new Response(vixCsv[0] + '\n11/24/2026,26.52,32.38,25.98,26.36'))
+    .mockResolvedValueOnce(new Response(vixCsv.slice(0, 2).join('\n'))) // 两个源都暂缺周四
+  for (const now of [start, start + m15, start + 2 * m15]) {
+    const row = (await market.quotes(now)).rows.get('CBOE:VIX')
+    expect(row?.price).toBe(23.81)
+    expect(row?.previousClose).toBeUndefined()
+    expect(row?.error).toMatch(/Cboe/)
+  }
+  expect((await market.quotes(start + 3 * m15)).rows.get('CBOE:VIX')?.previousClose).toBe(26.80)
 })
 
 it('TradingView 故障只影响美元指数，缺昨收时仍显示点位，下一轮可恢复', async () => {
   const market = new WatchMarket()
-  vi.mocked(fetch).mockRejectedValueOnce(new Error('离线'))
+  dxyQuote.mockRejectedValueOnce(new Error('离线'))
     .mockResolvedValueOnce(Response.json({ close: 104.214, 'close[1]': null }))
   const failed = await market.quotes(start)
   expect(failed.rows.get('TVC:DXY')?.error).toMatch(/TradingView/)
+  expect(failed.rows.get('CBOE:VIX')?.previousClose).toBe(26.80)
   expect(failed.rows.get('FX:USOIL')?.price).toBe(83)
   expect(failed.rows.get('CLUSDT')?.price).toBe(80)
   const partial = (await market.quotes(start)).rows.get('TVC:DXY')

@@ -29,13 +29,13 @@ pnpm build            # 类型检查 + 打包
 
 ### 终端行情监控
 
-运行 `pnpm bias:watch` 可在终端内原地刷新行情。窗口放不下整张表时，按 ↑ / ↓ 滚动，按 Page Up / Page Down 翻页，Ctrl+C 返回命令行。`pnpm bias:watch --once --no-notify` 输出一轮快照。列表先展示 FXCM Demo 的 15 个自选标的，按股指、贵金属、能源、美元直盘、交叉盘排列；随后展示 Binance 的 7 个 USDT 永续，按 ETF、贵金属、能源、加密货币排列。TradingView 分组展示 `TVC:DXY`（美元指数）。分类、顺序及代码映射都在 `scripts/bias-watch/watchlist.ts`。
+运行 `pnpm bias:watch` 可在终端内原地刷新行情。窗口放不下整张表时，按 ↑ / ↓ 滚动，按 Page Up / Page Down 翻页，Ctrl+C 返回命令行。`pnpm bias:watch --once --no-notify` 输出一轮快照。列表先展示 FXCM Demo 的 15 个自选标的，按股指、贵金属、能源、美元直盘、交叉盘排列；随后展示 Binance 的 7 个 USDT 永续，按 ETF、贵金属、能源、加密货币排列。TradingView 分组展示 `TVC:DXY`（美元指数）和 `CBOE:VIX`（标普 500 波动率指数）。分类、顺序及代码映射都在 `scripts/bias-watch/watchlist.ts`。
 
 FXCM 行情在本地 Node.js 24 下运行。新机器先运行一次 `pnpm fxcm:setup`，脚本用系统的 `unzip` 解开官方示例、核对 SDK 的 SHA-256，并缓存到 `data/fxcm/`。将 Demo 登录名和密码分别填入本机 `.env.local` 的 `FXCM_DEMO_USERNAME` 和 `FXCM_DEMO_PASSWORD`。[SDK 发布方的历史行情示例](https://docs.gehtsoftusa.com/fclite/get_historical_prices_for_an_instrument_instrument.html)
 
-FXCM 行显示最近的 Bid 和报价时间。报价时间带 `*` 表示采用最近已收盘的 1 分钟 Bid K 线，时间为该 K 线的起点。FXCM 的「昨收」取 Demo 的上一根日 K 的 Bid 收盘价，Binance 取 USDT 永续合约上一根日 K 的成交收盘价。DXY 的最新点位和昨收取自同一份 TradingView 日线报价（`close` 和 `close[1]`）。涨跌额 = 最新价 − 昨收，涨跌幅 = 涨跌额 ÷ 昨收 × 100%。各标的随所属行情源的新日 K 换日。休市期间继续显示最后一个交易日的涨跌，日线不足两根时涨跌额和涨跌幅显示为 `—`。
+FXCM 行显示最近的 Bid 和报价时间。报价时间带 `*` 表示采用最近已收盘的 1 分钟 Bid K 线，时间为该 K 线的起点。FXCM 的「昨收」取 Demo 的上一根日 K 的 Bid 收盘价，Binance 取 USDT 永续合约上一根日 K 的成交收盘价。DXY 使用 TradingView 日线的 `close` 和 `close[1]`。VIX 的点位取自 TradingView，昨收按该报价的纽约交易日，从 [Cboe 官方日收盘记录](https://www.cboe.com/tradable_products/vix/vix_historical_data) 中取前一条。官方记录未更新到足以确认昨收时，VIX 只显示点位。涨跌额 = 最新价 − 昨收，涨跌幅 = 涨跌额 ÷ 昨收 × 100%。各标的随所属行情源的新日 K 换日。休市期间继续显示最后一个交易日的涨跌，日线不足两根时涨跌额和涨跌幅显示为 `—`。
 
-`bias:watch` 每轮刷新都会通过 TradingView 的网页内部接口读取 DXY。按 TradingView 条款，自动查询该接口需要事先取得其书面许可。[TradingView 使用条款第 12 节](https://www.tradingview.com/policies/)
+`bias:watch` 每轮刷新都会通过 TradingView 的网页内部接口读取 DXY 和 VIX。TradingView 的 Cboe 免费指数行情延迟 15 分钟。按 TradingView 条款，自动查询该接口需要事先取得其书面许可。[TradingView 数据覆盖](https://www.tradingview.com/data-coverage/) · [TradingView 使用条款第 12 节](https://www.tradingview.com/policies/)
 
 在 Agent偏见的 `watch[].symbol` 中可写 `FX:USOIL`、`FX:EURUSD` 等自选代码。终端按已收盘的 FXCM 15 分钟 Bid K 线判断阶段。`--symbol FX:USOIL` 只筛选下方的偏见监控，顶部仍展示整份行情列表。
 
