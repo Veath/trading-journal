@@ -1,5 +1,5 @@
 // 用法：pnpm bias:watch [日期] [--symbol CLUSDT] [--every 30] [--once] [--no-notify]
-// 顶部是 watchlist.ts 的行情列表（现价、当日 00:00 开盘价和涨跌）；下面读取 journal/agent-bias/<日期>.md（默认今天，没有就只看行情列表），对 status 为 watching / triggered、写了 entryZone 的标的
+// 顶部是 watchlist.ts 的行情列表（现价、相对昨收的涨跌）；下面读取 journal/agent-bias/<日期>.md（默认今天，没有就只看行情列表），对 status 为 watching / triggered、写了 entryZone 的标的
 // 按标的轮询 Binance 或 FXCM 的 15m K 线，按 signal.ts 的模型判断阶段；阶段变化时响铃并发 macOS 通知。
 // 只读，不修改任何日志文件；输出是 Agent 的看法，不是交易指令。
 import { execFile } from 'node:child_process'
@@ -46,6 +46,12 @@ function cell(s: string, width: number, align: 'left' | 'right' = 'right') {
   return align === 'left' ? s + pad : pad + s
 }
 const fmtR = (r: number) => `${r >= 0 ? '+' : ''}${r.toFixed(1)}R`
+
+function changeCell(value: number, magnitude: string, width: number) {
+  const sign = value > 0 ? '+' : value < 0 ? '-' : ''
+  const paint = value > 0 ? green : value < 0 ? red : dim
+  return paint(cell(sign + magnitude, width))
+}
 
 function describe(w: Setup, s: SignalState, tz: string): string {
   const up = w.bias === 'bullish'
@@ -128,9 +134,8 @@ async function main() {
   const symbolWidth = Math.max(...WATCHLIST.map(w => w.symbol.length))
   const categoryWidth = Math.max(...Object.values(WATCH_GROUPS).flatMap(group => Object.keys(group).map(displayWidth)))
   const quoteList = async (now: number) => {
-    const midnight = parseTime(new Date(now + offsetMs(tz)).toISOString().slice(0, 10) + ' 00:00', tz)
-    const { rows, issues } = await market.quotes(midnight, now)
-    const lines = [bold('行情列表') + dim(`  涨跌对比当日 00:00（UTC${tz}）开盘价`)]
+    const { rows, issues } = await market.quotes(now)
+    const lines = [bold('行情列表') + dim('  涨跌对比各标的上一根日 K 线的收盘价')]
     for (const [source, categories] of Object.entries(WATCH_GROUPS)) {
       const fxcm = source === 'FXCM Demo'
       const count = Object.values(categories).reduce((n, list) => n + list.length, 0)
@@ -138,25 +143,24 @@ async function main() {
       lines.push('', bold(source) + dim(` · ${count} 个标的`))
       const headings = [
         cell('类别', categoryWidth, 'left'), cell('标的', symbolWidth, 'left'),
-        cell(fxcm ? '最新 Bid' : '最新价', 10), cell('00:00 开盘', 10), cell('涨跌', 9), cell('涨跌幅', 7),
+        cell(fxcm ? '最新 Bid' : '最新价', 10), cell('涨跌', 9), cell('涨跌幅', 7),
       ]
       if (fxcm) headings.push(cell('报价时间', 12, 'left'))
       lines.push(dim('  ' + [...headings, '说明'].join('  ')))
       let hasMinuteClose = false
       for (const [category, symbols] of Object.entries(categories)) {
         for (const [i, { symbol, note }] of symbols.entries()) {
-          const { price, open, quote, error } = rows.get(symbol)!
+          const { price, previousClose, quote, error } = rows.get(symbol)!
           if (quote?.digits != null) digits.set(symbol, quote.digits)
           const fields = [
             bold(cell(i === 0 ? category : '', categoryWidth, 'left')), symbol.padEnd(symbolWidth),
             price == null ? red(cell('无报价', 10)) : bold(cell(fmtPrice(symbol, price), 10)),
-            cell(open == null ? '—' : fmtPrice(symbol, open), 10),
           ]
-          if (price != null && open != null) {
-            const diff = price - open
-            const sign = diff > 0 ? '+' : diff < 0 ? '-' : ''
-            const paint = diff > 0 ? green : diff < 0 ? red : dim
-            fields.push(paint(cell(sign + fmtPrice(symbol, Math.abs(diff)), 9)), paint(cell(sign + Math.abs(diff / open * 100).toFixed(2) + '%', 7)))
+          if (price != null && previousClose != null) {
+            const diff = price - previousClose
+            fields.push(changeCell(diff, fmtPrice(symbol, Math.abs(diff)), 9))
+            const percent = diff / previousClose * 100
+            fields.push(Number.isFinite(percent) ? changeCell(percent, Math.abs(percent).toFixed(2) + '%', 7) : dim(cell('—', 7)))
           } else {
             fields.push(dim(cell('—', 9)), dim(cell('—', 7)))
           }

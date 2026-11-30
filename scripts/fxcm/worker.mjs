@@ -118,10 +118,10 @@ async function start() {
     return { price, at, basis, digits }
   }
 
-  parentPort.on('message', async ({ id, action, symbol, from, to, account, interval }) => {
+  parentPort.on('message', async ({ id, action, symbol, from, to, account, interval, count }) => {
     try {
       let value
-      if (action === 'bars') value = await bars(symbol, interval, from, to)
+      if (action === 'bars') value = await bars(symbol, interval, from, to, count)
       else if (action === 'quote') value = await quote(symbol)
       else if (action === 'statement') value = await fetchStatement(session, sdk, from, to, account)
       else if (action === 'logout') session.logout()

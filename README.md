@@ -18,7 +18,7 @@ pnpm new:bias         # 新建今天的 Agent偏见 → journal/agent-bias/YYYY-
 pnpm trade:chart <id> # 用 Binance 永续或 FXCM Bid K 线生成交易复盘图（日线 / 4H / 1H / 15m）
 pnpm trade:sync <id>  # 用币安只读 API 同步实际成交：仓位、均价、扣费后盈亏、初始止损（Key 在 .env.local）
 pnpm trade:sync --fxcm  # 查看 FXCM Demo 最近 30 个日历日的已平仓交割单
-pnpm bias:watch       # 终端行情列表（现价、对比当日 00:00 开盘的涨跌）+ 监控今天 Agent偏见里的标的，出现清扫 / 收回 / 信号时提醒
+pnpm bias:watch       # 终端行情列表（现价、相对昨收的涨跌）+ 监控今天 Agent偏见里的标的，出现清扫 / 收回 / 信号时提醒
 pnpm x:watch          # 默认约每 600 秒监控指定 X 账号的发帖和回复，可用 --every <秒> 调整，推送到 Telegram（配置见 .env.local）
 pnpm diagrams         # 重新生成笔记中的 K 线示意图（notes/<主题>/img/*.svg）
 pnpm mentor:collect   # 生成导师内容采集脚本（复制到剪贴板，在 X 页面控制台运行）
@@ -33,7 +33,7 @@ pnpm build            # 类型检查 + 打包
 
 FXCM 行情在本地 Node.js 24 下运行。新机器先运行一次 `pnpm fxcm:setup`，脚本用系统的 `unzip` 解开官方示例、核对 SDK 的 SHA-256，并缓存到 `data/fxcm/`。将 Demo 登录名和密码分别填入本机 `.env.local` 的 `FXCM_DEMO_USERNAME` 和 `FXCM_DEMO_PASSWORD`。[SDK 发布方的历史行情示例](https://docs.gehtsoftusa.com/fclite/get_historical_prices_for_an_instrument_instrument.html)
 
-FXCM 行显示最近的 Bid 和报价时间。报价时间带 `*` 表示采用最近已收盘的 1 分钟 Bid K 线，时间为该 K 线的起点。涨跌以当天 00:00 的 15 分钟 Bid 开盘价为基准，使用 Agent偏见的时区，默认北京时间。午夜休市时，开盘价和涨跌显示为 `—`。
+FXCM 行显示最近的 Bid 和报价时间。报价时间带 `*` 表示采用最近已收盘的 1 分钟 Bid K 线，时间为该 K 线的起点。FXCM 的「昨收」取 Demo 的上一根日 K 的 Bid 收盘价，Binance 取 USDT 永续合约上一根日 K 的成交收盘价。涨跌额 = 最新价 − 昨收，涨跌幅 = 涨跌额 ÷ 昨收 × 100%。两者均随各自的新日 K 换日。休市期间继续显示最后一个交易日的涨跌，日线不足两根时涨跌额和涨跌幅显示为 `—`。
 
 在 Agent偏见的 `watch[].symbol` 中可写 `FX:USOIL`、`FX:EURUSD` 等自选代码。终端按已收盘的 FXCM 15 分钟 Bid K 线判断阶段。`--symbol FX:USOIL` 只筛选下方的偏见监控，顶部仍展示整份行情列表。
 

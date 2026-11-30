@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { fetchKlines, fetchPrices } from '../../src/lib/market.ts'
+import { fetchKlinePage, fetchKlines, fetchPrices } from '../../src/lib/market.ts'
 import { WatchMarket } from './market.ts'
 import { resolveSymbol, WATCHLIST } from './watchlist.ts'
 
@@ -7,20 +7,21 @@ const fx = vi.hoisted(() => ({ ready: vi.fn(), bars: vi.fn(), quote: vi.fn(), cl
 vi.mock('../fxcm/client.ts', () => ({ FxcmClient: class { constructor() { return fx } } }))
 vi.mock('../../src/lib/market.ts', async (load) => ({
   ...await load<typeof import('../../src/lib/market.ts')>(),
-  fetchKlines: vi.fn(), fetchPrices: vi.fn(),
+  fetchKlinePage: vi.fn(), fetchKlines: vi.fn(), fetchPrices: vi.fn(),
 }))
 
 const start = Date.parse('2026-11-28T00:00:00+08:00')
+const day = 864e5
 const m15 = 900000
-const candle = (t: number) => ({ t, open: 82, high: 83, low: 81, close: 82 })
+const candle = (t: number, close = 82) => ({ t, open: 81, high: Math.max(83, close), low: 80, close })
 
 beforeEach(() => {
   vi.resetAllMocks()
   fx.ready.mockResolvedValue(undefined)
-  fx.bars.mockResolvedValue([candle(start)])
+  fx.bars.mockResolvedValue([candle(start - day), candle(start)])
   fx.quote.mockResolvedValue({ price: 83, at: start, basis: 'Bid', digits: 3 })
   vi.mocked(fetchPrices).mockResolvedValue(new Map([['CLUSDT', 80]]))
-  vi.mocked(fetchKlines).mockResolvedValue([candle(start)])
+  vi.mocked(fetchKlinePage).mockResolvedValue([candle(start - day), candle(start)])
 })
 
 it('15 个自选的 TradingView、Demo 和简写代码都指向同一行情源', () => {
@@ -42,51 +43,69 @@ it('Agent偏见的原油和币安永续读各自的 15m K 线', async () => {
   expect(vi.mocked(fetchKlines).mock.calls).toEqual([['CLUSDT', '15m', start, start + m15]])
 })
 
-it.each([
-  { result: '空区间', candles: [] },
-  { result: '仅有午夜前的 K 线', candles: [candle(start - m15)] },
-])('$result：保留报价和时间，午夜开盘价留空，跨日重新读取', async ({ candles }) => {
+it('两家使用原生日 K 的上一根收盘价，周末沿用最后一个交易日的涨跌', async () => {
   const market = new WatchMarket()
-  fx.bars.mockResolvedValue(candles)
-  const first = await market.quotes(start, start + m15)
-  expect(first.issues.size).toBe(0)
-  expect(first.rows.get('FX:USOIL')).toMatchObject({ price: 83, open: undefined, quote: { at: start } })
-  expect(fx.ready).toHaveBeenCalledTimes(1)
-  await market.quotes(start, start + 2 * m15)
-  expect(fx.bars).toHaveBeenCalledTimes(15)
-  const next = start + 864e5
-  fx.bars.mockResolvedValue([candle(next)])
-  const second = await market.quotes(next, next + m15)
-  expect(second.rows.get('FX:USOIL')?.open).toBe(82)
-  expect(fx.bars).toHaveBeenCalledTimes(30)
+  const friday = Date.parse('2026-11-26T22:00Z') // FXCM 周五交易日的日线起点
+  const sunday = Date.parse('2026-11-29T00:00Z')
+  fx.bars.mockResolvedValue([candle(friday - day, 82), candle(friday, 84)])
+  vi.mocked(fetchKlinePage).mockResolvedValue([candle(sunday - day, 85), candle(sunday, 86)])
+  const weekend = await market.quotes(sunday)
+  expect(weekend.rows.get('FX:USOIL')).toMatchObject({ price: 83, previousClose: 82 })
+  expect(weekend.rows.get('CLUSDT')).toMatchObject({ price: 80, previousClose: 85 })
+  expect(fx.bars).toHaveBeenCalledWith('USOil', 0, sunday, '1d', 2)
+  expect(fetchKlinePage).toHaveBeenCalledWith('CLUSDT', '1d', sunday, 2)
+
+  const mondayFX = friday + 3 * day
+  fx.bars.mockResolvedValue([candle(friday, 84), candle(mondayFX, 87)])
+  const reopened = await market.quotes(mondayFX)
+  expect(reopened.rows.get('FX:USOIL')?.previousClose).toBe(84)
+  expect(reopened.rows.get('CLUSDT')?.previousClose).toBe(85)
+
+  const mondayUTC = sunday + day
+  vi.mocked(fetchKlinePage).mockResolvedValue([candle(sunday, 86), candle(mondayUTC, 88)])
+  const next = await market.quotes(mondayUTC)
+  expect(next.rows.get('CLUSDT')?.previousClose).toBe(86)
+  expect(next.rows.get('FX:USOIL')?.previousClose).toBe(84)
 })
 
-it('午夜历史行情请求失败时保留报价，下一轮重试', async () => {
+it('日线不足两根时保留最新价，取得上一根日线后补上昨收', async () => {
+  const market = new WatchMarket()
+  fx.bars.mockResolvedValue([candle(start)])
+  vi.mocked(fetchKlinePage).mockResolvedValue([])
+  const first = await market.quotes(start + m15)
+  expect(first.issues.size).toBe(0)
+  expect(first.rows.get('FX:USOIL')).toMatchObject({ price: 83, previousClose: undefined, quote: { at: start } })
+  expect(first.rows.get('CLUSDT')).toMatchObject({ price: 80, previousClose: undefined })
+  fx.bars.mockResolvedValue([candle(start - day, 81), candle(start)])
+  const second = await market.quotes(start + 2 * m15)
+  expect(second.rows.get('FX:USOIL')?.previousClose).toBe(81)
+})
+
+it('昨收请求失败时保留报价，下一轮重试', async () => {
   const market = new WatchMarket()
   fx.bars.mockImplementation(async symbol => {
     if (symbol === 'USOil') throw new Error('历史行情请求失败')
-    return [candle(start)]
+    return [candle(start - day), candle(start)]
   })
-  const first = await market.quotes(start, start + m15)
-  expect([...first.issues]).toEqual(['FX:USOIL 午夜开盘价请求失败'])
+  const first = await market.quotes(start + m15)
+  expect([...first.issues]).toEqual(['FX:USOIL 昨收请求失败'])
   expect(first.rows.get('FX:USOIL')?.price).toBe(83)
-  fx.bars.mockClear().mockResolvedValue([candle(start)])
-  const next = await market.quotes(start, start + 2 * m15)
-  expect(fx.bars).toHaveBeenCalledTimes(1)
+  fx.bars.mockResolvedValue([candle(start - day), candle(start)])
+  const next = await market.quotes(start + 2 * m15)
   expect(next.issues.size).toBe(0)
-  expect(next.rows.get('FX:USOIL')?.open).toBe(82)
+  expect(next.rows.get('FX:USOIL')?.previousClose).toBe(82)
 })
 
 it('Demo 登录失败时币安正常显示，下一轮可恢复 FXCM', async () => {
   const market = new WatchMarket()
   fx.ready.mockRejectedValueOnce(new Error('Demo 登录失败'))
-  const first = await market.quotes(start, start + m15)
+  const first = await market.quotes(start + m15)
   expect(first.issues.has('Demo 登录失败')).toBe(true)
-  expect(first.rows.get('CLUSDT')).toMatchObject({ price: 80, open: 82 })
+  expect(first.rows.get('CLUSDT')).toMatchObject({ price: 80, previousClose: 82 })
   expect(first.rows.get('FX:USOIL')?.price).toBeUndefined()
   expect(fx.quote).not.toHaveBeenCalled()
   vi.mocked(fetchPrices).mockRejectedValueOnce(new Error('离线'))
-  const second = await market.quotes(start, start + 2 * m15)
-  expect(second.rows.get('FX:USOIL')).toMatchObject({ price: 83, open: 82 })
+  const second = await market.quotes(start + 2 * m15)
+  expect(second.rows.get('FX:USOIL')).toMatchObject({ price: 83, previousClose: 82 })
   expect(second.issues.has('Binance 最新价请求失败')).toBe(true)
 })

@@ -9,7 +9,7 @@ export interface FxcmQuote {
 }
 
 type Request = { action: 'ready' | 'logout' } | { action: 'quote'; symbol: string } |
-  { action: 'bars'; symbol: string; from: number; to: number; interval: Interval } |
+  { action: 'bars'; symbol: string; from: number; to: number; interval: Interval; count?: number } |
   { action: 'statement'; from: string; to: string; account?: string }
 
 export class FxcmClient {
@@ -58,8 +58,8 @@ export class FxcmClient {
 
   ready() { return this.request<void>({ action: 'ready' }) }
   quote(symbol: string) { return this.request<FxcmQuote>({ action: 'quote', symbol }) }
-  bars(symbol: string, from: number, to: number, interval: Interval = '15m') {
-    return this.request<Candle[]>({ action: 'bars', symbol, from, to, interval })
+  bars(symbol: string, from: number, to: number, interval: Interval = '15m', count?: number) {
+    return this.request<Candle[]>({ action: 'bars', symbol, from, to, interval, count })
   }
   statement(from: string, to: string, account?: string) {
     return this.request<{ xml: Uint8Array; account: string }>({ action: 'statement', from, to, account })

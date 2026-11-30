@@ -78,16 +78,23 @@ export const tradeTz = (trade: Pick<Trade, 'date'>, sidecar: Sidecar) => sidecar
 export const binanceSymbol = (trade: Pick<Trade, 'symbol'>, sidecar: Sidecar) =>
   sidecar.symbol ?? (trade.symbol.toUpperCase().endsWith('USDT') ? trade.symbol.toUpperCase() : `${trade.symbol.toUpperCase()}USDT`)
 
+/** 未指定 start 时，Binance 返回截至 end 的最近 limit 根 K 线。 */
+export async function fetchKlinePage(symbol: string, interval: Interval, end: number, limit: number, start?: number): Promise<Candle[]> {
+  const params = new URLSearchParams({ symbol, interval, endTime: String(Math.floor(end)), limit: String(limit) })
+  if (start !== undefined) params.set('startTime', String(Math.floor(start)))
+  const res = await fetch(`https://fapi.binance.com/fapi/v1/klines?${params}`)
+  if (!res.ok) throw new Error(`Binance 请求失败 ${res.status}：${await res.text()}`)
+  const rows = (await res.json()) as [number, string, string, string, string][]
+  return rows.map(r => ({ t: r[0], open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) }))
+}
+
 export async function fetchKlines(symbol: string, interval: Interval, start: number, end: number): Promise<Candle[]> {
   const candles: Candle[] = []
   for (let cursor = Math.floor(start); cursor <= end;) {
-    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&startTime=${cursor}&endTime=${Math.floor(end)}&limit=1000`
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`Binance 请求失败 ${res.status}：${await res.text()}`)
-    const rows = (await res.json()) as [number, string, string, string, string][]
-    candles.push(...rows.map(r => ({ t: r[0], open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) })))
+    const rows = await fetchKlinePage(symbol, interval, end, 1000, cursor)
+    candles.push(...rows)
     if (rows.length < 1000) break
-    const next = rows[rows.length - 1][0] + INTERVALS[interval].ms
+    const next = rows[rows.length - 1].t + INTERVALS[interval].ms
     if (next <= cursor) throw new Error('Binance K 线分页时间无效')
     cursor = next
   }
