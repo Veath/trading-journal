@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { parseAgentBias } from '../../src/lib/parse.ts'
 import { INTERVALS, offsetMs, parseTime } from '../../src/lib/market.ts'
 import { WatchMarket } from './market.ts'
+import { displayWidth, openWatchScreen } from './screen.ts'
 import { resolveSymbol, WATCH_GROUPS, WATCHLIST } from './watchlist.ts'
 import { ACCEPT_BARS, evaluate, type Setup, type SignalState, type Stage } from './signal.ts'
 
@@ -40,7 +41,6 @@ const STAGE_LABEL: Record<Stage, string> = {
 }
 
 const fmtTime = (ms: number, tz: string) => new Date(ms + offsetMs(tz)).toISOString().slice(5, 16).replace('T', ' ')
-const displayWidth = (s: string) => [...s].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 2 : 1), 0)
 function cell(s: string, width: number, align: 'left' | 'right' = 'right') {
   const pad = ' '.repeat(Math.max(0, width - displayWidth(s)))
   return align === 'left' ? s + pad : pad + s
@@ -113,6 +113,7 @@ async function main() {
   const from = parseTime(`${date} ${day?.time ?? '00:00'}`, tz)
   const only = resolveSymbol(option('symbol') ?? '').symbol
   const every = Math.max(10, Number(option('every') ?? 30)) * 1000
+  const once = flag('once')
 
   const watches = (day?.watch ?? []).filter((w) => !only || resolveSymbol(w.symbol).symbol === only)
   const active = watches.filter(
@@ -121,21 +122,21 @@ async function main() {
   const skipped = watches
     .filter((w) => !active.includes(w))
     .map((w) => dim(`跳过 ${w.symbol}：${w.bias === 'neutral' ? '中性' : !w.entryZone ? '没有 entryZone' : `状态 ${w.status}`}`))
-  if (!day) skipped.push(dim(`没有 ${date} 的 Agent偏见，只显示行情列表（新建：pnpm new:bias）`))
-  else if (!active.length) skipped.push(dim('Agent偏见里没有可监控的标的，只显示行情列表'))
+  const biasStatus = !day ? '无 Agent偏见' : active.length ? `Agent偏见 · ${active.length} 个监控中` : '无可监控标的'
 
   const last = new Map<string, Stage>()
   const log: string[] = []
 
   const monitored = new Set(active.map((w) => resolveSymbol(w.symbol).symbol))
   const digits = await tickDigits().catch(() => new Map<string, number>())
+  for (const w of WATCHLIST) if (w.digits != null) digits.set(w.symbol, w.digits)
   const fmtPrice = (symbol: string, p: number) => (digits.has(symbol) ? p.toFixed(digits.get(symbol)) : String(p))
   const market = new WatchMarket()
   const symbolWidth = Math.max(...WATCHLIST.map(w => w.symbol.length))
   const categoryWidth = Math.max(...Object.values(WATCH_GROUPS).flatMap(group => Object.keys(group).map(displayWidth)))
   const quoteList = async (now: number) => {
     const { rows, issues } = await market.quotes(now)
-    const lines = [bold('行情列表') + dim('  涨跌对比各标的上一根日 K 线的收盘价')]
+    const lines: string[] = []
     for (const [source, categories] of Object.entries(WATCH_GROUPS)) {
       const fxcm = source === 'FXCM Demo'
       const count = Object.values(categories).reduce((n, list) => n + list.length, 0)
@@ -179,17 +180,21 @@ async function main() {
     return lines.concat([...issues].map(msg => red('  ' + msg)))
   }
 
+  const screen = once ? undefined : openWatchScreen()
+  let first = true
   const tick = async () => {
     const now = Date.now()
-    const lines = [
-      bold(`Agent偏见 ${date} 监控`) + dim(`  每 ${every / 1000} 秒刷新 · Ctrl+C 退出`),
-      dim('只看已收盘的 15m；这是 Agent 的看法，不是交易指令。时段、日线收盘等条件见 Agent偏见原文。'),
-      ...skipped,
-      '',
-      `刷新时间 ${bold(new Date(now + offsetMs(tz)).toISOString().slice(0, 19).replace('T', ' '))}` + dim(`（UTC${tz}）`),
-      ...(await quoteList(now)),
-      '',
-    ]
+    const time = new Date(now + offsetMs(tz)).toISOString().slice(0, 19).replace('T', ' ')
+    const lines: string[] = []
+    const showHeader = Boolean(screen) || first
+    if (showHeader) {
+      lines.push(bold('行情') + dim(' · 涨跌对比昨收' + (once ? '' : ` · 每 ${every / 1000} 秒刷新 · Ctrl+C 退出`)))
+      if (active.length) lines.push(dim('信号按已收盘的 15m 判断，其他条件见 Agent偏见原文。'))
+      lines.push(...skipped)
+    }
+    const biasDate = date === time.slice(0, 10) ? '' : date + ' '
+    lines.push(bold(time) + dim(`（UTC${tz}）` + (showHeader ? ` · ${biasDate}${biasStatus}` : '')), ...(await quoteList(now)))
+    if (active.length) lines.push('')
     for (const w of active) {
       const setup: Setup = { bias: w.bias as Setup['bias'], zone: w.entryZone!, targets: w.targets }
       try {
@@ -224,18 +229,20 @@ async function main() {
       }
     }
     if (log.length) lines.push(bold('阶段变化'), ...log.slice(-10).map((l) => `  ${l}`))
-    if (process.stdout.isTTY && !flag('once')) console.clear()
-    console.log(lines.join('\n'))
+    if (screen) screen.render(lines)
+    else console.log(lines.join('\n'))
+    first = false
   }
 
   try {
     do {
       const started = Date.now()
       await tick()
-      if (flag('once')) break
+      if (once) break
       await new Promise(resolve => setTimeout(resolve, Math.max(0, started + every - Date.now())))
     } while (true)
   } finally {
+    screen?.close()
     await market.close()
   }
 }

@@ -1,11 +1,12 @@
 export interface WatchSymbol {
   symbol: string
   note: string
-  fxcm?: string // FXCM Demo API 的原始代码；省略时使用 Binance USDT 永续
+  fxcm?: string // FXCM Demo API 的原始代码
+  digits?: number // 行情表显示的小数位数
 }
 
 // 行情源、分类和标的均按这里的顺序展示。
-export const WATCH_GROUPS: Record<'FXCM Demo' | 'Binance USDT 永续', Record<string, WatchSymbol[]>> = {
+export const WATCH_GROUPS: Record<'FXCM Demo' | 'Binance USDT 永续' | 'TradingView', Record<string, WatchSymbol[]>> = {
   'FXCM Demo': {
     股指: [
       { symbol: 'FX:NAS100', fxcm: 'NAS100', note: '纳指' },
@@ -41,6 +42,9 @@ export const WATCH_GROUPS: Record<'FXCM Demo' | 'Binance USDT 永续', Record<st
     ],
     能源: [{ symbol: 'CLUSDT', note: '原油' }],
     加密货币: [{ symbol: 'BTCUSDT', note: '比特币' }],
+  },
+  TradingView: {
+    货币指数: [{ symbol: 'TVC:DXY', note: '美元指数', digits: 3 }],
   },
 }
 

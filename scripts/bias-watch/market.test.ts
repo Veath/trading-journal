@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fetchKlinePage, fetchKlines, fetchPrices } from '../../src/lib/market.ts'
 import { WatchMarket } from './market.ts'
 import { resolveSymbol, WATCHLIST } from './watchlist.ts'
@@ -17,11 +17,46 @@ const candle = (t: number, close = 82) => ({ t, open: 81, high: Math.max(83, clo
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ close: 104.214, 'close[1]': 104.035 })))
   fx.ready.mockResolvedValue(undefined)
   fx.bars.mockResolvedValue([candle(start - day), candle(start)])
   fx.quote.mockResolvedValue({ price: 83, at: start, basis: 'Bid', digits: 3 })
   vi.mocked(fetchPrices).mockResolvedValue(new Map([['CLUSDT', 80]]))
   vi.mocked(fetchKlinePage).mockResolvedValue([candle(start - day), candle(start)])
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+it('美元指数用同一份 TradingView 日线报价取当前点位和昨收', async () => {
+  const market = new WatchMarket()
+  const { rows } = await market.quotes(start)
+  expect(resolveSymbol('TVC:DXY').note).toBe('美元指数')
+  expect(rows.get('TVC:DXY')).toMatchObject({ price: 104.214, previousClose: 104.035 })
+  expect(fetch).toHaveBeenCalledTimes(1)
+  const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]))
+  expect(url.hostname).toBe('scanner.tradingview.com')
+  expect(url.searchParams.get('symbol')).toBe('TVC:DXY')
+  expect(url.searchParams.get('fields')?.split(',')).toEqual(['close', 'close[1]'])
+  expect(vi.mocked(fetchPrices).mock.calls[0][0]).not.toContain('TVC:DXY')
+  expect(vi.mocked(fetchKlinePage).mock.calls.some(([symbol]) => symbol === 'TVC:DXY')).toBe(false)
+  await expect(market.bars('TVC:DXY', start, start + m15)).rejects.toThrow('历史 K 线')
+  expect(fetchKlines).not.toHaveBeenCalled()
+})
+
+it('TradingView 故障只影响美元指数，缺昨收时仍显示点位，下一轮可恢复', async () => {
+  const market = new WatchMarket()
+  vi.mocked(fetch).mockRejectedValueOnce(new Error('离线'))
+    .mockResolvedValueOnce(Response.json({ close: 104.214, 'close[1]': null }))
+  const failed = await market.quotes(start)
+  expect(failed.rows.get('TVC:DXY')?.error).toMatch(/TradingView/)
+  expect(failed.rows.get('FX:USOIL')?.price).toBe(83)
+  expect(failed.rows.get('CLUSDT')?.price).toBe(80)
+  const partial = (await market.quotes(start)).rows.get('TVC:DXY')
+  expect(partial?.price).toBe(104.214)
+  expect(partial?.previousClose).toBeUndefined()
+  const recovered = (await market.quotes(start)).rows.get('TVC:DXY')
+  expect(recovered?.previousClose).toBe(104.035)
+  expect(recovered?.error).toBeUndefined()
 })
 
 it('15 个自选的 TradingView、Demo 和简写代码都指向同一行情源', () => {
