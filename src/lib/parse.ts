@@ -60,6 +60,7 @@ export function parseTrade(id: string, raw: string): Trade {
   const rMultiple = status === 'open' ? null : computeRMultiple(fm)
   return {
     ...fm,
+    accountType: fm.accountType ?? (/# FXCM Demo 交割单 #\d+\b/.test(FRONTMATTER_RE.exec(raw)?.[1] ?? '') ? 'demo' : 'live'),
     id,
     status,
     body,

@@ -1,4 +1,12 @@
+import type { Trade } from '../types'
+
 const dash = '—'
+
+export function planLabel(t: Pick<Trade, 'followedPlan' | 'status'>): string | null {
+  if (t.followedPlan === true) return '按计划'
+  if (t.followedPlan === false) return '违反计划'
+  return t.status === 'closed' ? '待核' : null
+}
 
 export function fmtR(r: number | null | undefined, digits = 2): string {
   if (r == null || Number.isNaN(r)) return dash

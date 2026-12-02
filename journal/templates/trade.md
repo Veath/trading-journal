@@ -2,6 +2,7 @@
 date: {{date}}
 time: "09:50"            # 纽约时间
 symbol: NQ
+accountType:             # live 实盘 / demo 模拟盘，按实际账户填写
 direction: long          # long / short
 status: closed           # closed / open / missed（符合计划但没做）
 
@@ -27,7 +28,7 @@ pnl:                     # 账户盈亏（扣费后），可选
 
 # —— 心理 & 执行 ——
 grade: A                 # A+ / A / B / C
-followedPlan: true
+followedPlan:            # true 按计划，false 有据可核的偏离，留空待核
 confidence: 4            # 1-5
 emotions:                # 词汇表见 notes/psychology/02-emotions.md
   before: calm           # calm / confident / anxious / fearful / FOMO / greedy / frustrated / revenge / euphoric / bored / tired

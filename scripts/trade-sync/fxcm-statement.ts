@@ -2,6 +2,7 @@ import { SaxesParser } from 'saxes'
 import type { Trade } from '../../src/types.ts'
 import { parseTime } from '../../src/lib/market.ts'
 import { setField } from './position.ts'
+import { splitFrontmatter } from '../../src/lib/parse.ts'
 
 export interface ClosedTicket {
   id: string
@@ -140,9 +141,12 @@ export function matchTickets(tickets: ClosedTicket[], trade: Trade, tz: string, 
 }
 
 export function ticketUpdates(raw: string, trade: Trade, ticket: ClosedTicket, currency: string) {
+  const declared = splitFrontmatter(raw).data.accountType
+  if (declared != null && declared !== 'demo') throw new Error('FXCM Demo 交割单只可回填模拟盘，请核对日志的实盘或模拟盘标记')
   const note = `FXCM Demo 交割单 #${ticket.id}`
   // 老日志可能缺整行，用已有字段作插入点。
-  const fields: [string, number, string, string][] = [
+  const fields: [string, number | string, string, string][] = [
+    ['accountType', 'demo', '模拟盘', 'symbol'],
     ['size', ticket.size, '成交数量（外汇为基础货币单位，CFD 为合约数）', 'symbol'],
     ['pnl', ticket.net, `净盈亏 ${currency}`, 'size'],
   ]

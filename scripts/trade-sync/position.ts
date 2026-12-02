@@ -103,7 +103,7 @@ export interface FieldUpdate {
 
 const COMMENT_COL = 25 // 与模板对齐：注释从第 26 列开始
 
-const formatLine = (field: string, value: number, note: string) => {
+const formatLine = (field: string, value: number | string, note: string) => {
   const text = `${field}: ${value}`
   return `${text.padEnd(COMMENT_COL)}${text.length >= COMMENT_COL ? ' ' : ''}# ${note}`
 }
@@ -113,7 +113,7 @@ const formatLine = (field: string, value: number, note: string) => {
  * 字段不存在时，如果给了 after，就在 `after:` 那一行后面插入新行。
  * force 为 true 时覆盖已有值（值相同则不改），原值写进注释。
  */
-export function setField(raw: string, field: string, value: number, note: string, after?: string, force = false): FieldUpdate {
+export function setField(raw: string, field: string, value: number | string, note: string, after?: string, force = false): FieldUpdate {
   const end = raw.indexOf('\n---', 3)
   if (!raw.startsWith('---') || end < 0) return { raw, changed: false, previous: '', reason: '没有 frontmatter' }
   const head = raw.slice(0, end)
@@ -130,7 +130,7 @@ export function setField(raw: string, field: string, value: number, note: string
   const hash = rest.indexOf('#')
   const previous = (hash < 0 ? rest : rest.slice(0, hash)).trim()
   const comment = hash < 0 ? '' : rest.slice(hash + 1).trim()
-  if (previous !== '' && Number(previous) === value) return { raw, changed: false, previous, reason: '值相同' }
+  if (previous !== '' && (typeof value === 'number' ? Number(previous) : previous) === value) return { raw, changed: false, previous, reason: '值相同' }
   if (!force && !isPlaceholder(previous, comment)) return { raw, changed: false, previous, reason: '已有值' }
 
   const fullNote = previous ? `${note}（原${/估算/.test(comment) ? '估算' : '值'} ${previous}）` : note

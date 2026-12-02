@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { classifyOutcome, computePlannedRR, computeRMultiple, parseTrade } from './parse'
-import { computeStats, equityCurve, groupStats, mistakeCosts, rDistribution } from './stats'
+import { computeStats, equityCurve, groupStats, mistakeCosts, rDistribution, tradesForAccount } from './stats'
 import type { Trade } from '../types'
 
 function trade(id: string, r: number, extra: Partial<Trade> = {}): Trade {
   return {
     id,
+    accountType: 'live',
     date: '2026-10-01',
     symbol: 'NQ',
     direction: 'long',
@@ -40,6 +41,13 @@ describe('R 计算', () => {
 })
 
 describe('parseTrade', () => {
+  it('旧日志归实盘，已核实的 Demo 交割单和显式模拟盘独立统计', () => {
+    const log = (id: string, fields: string) => parseTrade(id, `---\ndate: 2026-12-01\nsymbol: NQ\ndirection: long\nr: 1\n${fields}\n---\n`)
+    const records = [log('旧日志', 'pnl: 1'), log('实盘', 'accountType: live'), log('模拟盘', 'accountType: demo'),
+      log('旧模拟单', 'pnl: 7  # FXCM Demo 交割单 #123，净盈亏 USD')]
+    expect(tradesForAccount(records, 'live').map(t => t.id)).toEqual(['旧日志', '实盘'])
+    expect(tradesForAccount(records, 'demo').map(t => t.id)).toEqual(['模拟盘', '旧模拟单'])
+  })
   it('解析 frontmatter 与日期', () => {
     const t = parseTrade('x', '---\ndate: 2026-10-27\nsymbol: NQ\ndirection: long\nstrategy: ICT\nentry: 100\nstop: 95\nexit: 110\n---\n## 复盘\nok')
     expect(t.date).toBe('2026-10-27')
@@ -54,6 +62,11 @@ describe('parseTrade', () => {
 })
 
 describe('computeStats', () => {
+  it('已平仓但缺 R 时保留账户净盈亏，持仓中的浮盈不计入', () => {
+    const result = computeStats([trade('closed', 0, { rMultiple: null, pnl: 12 }), trade('open', 0, { status: 'open', pnl: 7 })])
+    expect(result.totalPnl).toBe(12)
+    expect(result.winRate).toBeNull()
+  })
   // +2, -1, +3, 0, -1, -1, +2  → 3 胜 3 负 1 保本
   const trades = [2, -1, 3, 0, -1, -1, 2].map((r, i) =>
     trade(`t${i}`, r, { followedPlan: i !== 4, mistakes: i === 4 ? ['FOMO'] : [] }),

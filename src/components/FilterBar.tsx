@@ -27,7 +27,7 @@ export default function FilterBar({ trades, filteredCount, value, onChange }: Pr
   const showSymbol = symbols.length > 1 || Boolean(value.symbol)
 
   return (
-    <div className="filters">
+    <>
       <Segmented
         label="时间范围"
         value={value.period}
@@ -81,6 +81,6 @@ export default function FilterBar({ trades, filteredCount, value, onChange }: Pr
           </div>
         )}
       </div>
-    </div>
+    </>
   )
 }

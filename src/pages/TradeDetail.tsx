@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
-import { screenshotUrl, trades } from '../lib/load'
-import { fmtMoney, fmtNum, fmtR, signClass } from '../lib/format'
+import { screenshotUrl } from '../lib/load'
+import { ACCOUNT_LABELS, type Trade } from '../types'
+import { fmtMoney, fmtNum, fmtR, planLabel, signClass } from '../lib/format'
 import { href } from '../lib/router'
 import Markdown from '../components/Markdown'
 import RiskLadder from '../components/RiskLadder'
@@ -10,7 +11,7 @@ import { handleRepoLinkClick } from '../lib/links'
 // 行情图按需加载，不进首页的包
 const TradeChart = lazy(() => import('../components/TradeChart'))
 
-export default function TradeDetail({ id }: { id: string }) {
+export default function TradeDetail({ id, trades }: { id: string; trades: Trade[] }) {
   const index = trades.findIndex((t) => t.id === id)
   const t = trades[index]
   const [chartFailedId, setChartFailedId] = useState<string>()
@@ -85,7 +86,7 @@ export default function TradeDetail({ id }: { id: string }) {
     ['仓位', t.size != null && <span className="num-v">{t.size}</span>],
     ['盈亏', t.pnl != null && <span className={`num-v ${signClass(t.pnl)}`}>{fmtMoney(t.pnl)}</span>],
     ['评级', t.grade],
-    ['按计划执行', t.followedPlan == null ? undefined : t.followedPlan ? '是' : '否'],
+    ['执行纪律', planLabel(t)],
     ['信心', t.confidence && `${t.confidence} / 5`],
     ['情绪 前 → 中 → 后', t.emotions && [t.emotions.before, t.emotions.during, t.emotions.after].map((e) => e ?? '—').join(' → ')],
   ]
@@ -114,6 +115,7 @@ export default function TradeDetail({ id }: { id: string }) {
           <div>
             <div className="detail-title">
               <h1>{t.symbol}</h1>
+              <span className="tag">{ACCOUNT_LABELS[t.accountType]}</span>
               <span className={`dir ${t.direction}`}>{t.direction === 'long' ? '多' : '空'}</span>
               {t.status !== 'closed' && <span className={`status ${t.status}`}>{t.status === 'open' ? '持仓中' : '错过'}</span>}
             </div>

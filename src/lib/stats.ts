@@ -1,4 +1,4 @@
-import type { Trade } from '../types'
+import type { AccountType, Trade } from '../types'
 
 /**
  * 核心统计。所有 R 指标只统计 status=closed 且能算出 R 的交易。
@@ -32,6 +32,10 @@ export interface Stats {
 
   planAdherence: number | null // 按计划执行率
   missed: number // 错过的符合计划的机会
+}
+
+export function tradesForAccount(trades: Trade[], accountType: AccountType): Trade[] {
+  return trades.filter(t => t.accountType === accountType)
 }
 
 export function closedTrades(trades: Trade[]): (Trade & { rMultiple: number })[] {
@@ -105,7 +109,7 @@ export function computeStats(trades: Trade[]): Stats {
   const sd = stdDev(rs)
   const expectancyR = mean(rs)
 
-  const pnls = closed.map((t) => t.pnl).filter((p): p is number => typeof p === 'number')
+  const pnls = trades.filter(t => t.status === 'closed').map(t => t.pnl).filter((p): p is number => typeof p === 'number')
   const planned = closed.map((t) => t.plannedRR).filter((p): p is number => p != null)
   const captures = closed
     .filter((t) => t.outcome === 'win' && t.plannedRR)

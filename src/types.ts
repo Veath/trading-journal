@@ -10,6 +10,8 @@
  */
 
 export type Direction = 'long' | 'short'
+export type AccountType = 'live' | 'demo'
+export const ACCOUNT_LABELS = { live: '实盘', demo: '模拟盘' } as const
 
 /** closed = 已平仓；open = 持仓中；missed = 符合计划但没做（错过的机会） */
 export type TradeStatus = 'closed' | 'open' | 'missed'
@@ -34,6 +36,7 @@ export interface TradeFrontmatter {
   date: string // YYYY-MM-DD
   time?: string // HH:mm（交易所时间，ICT 一般用纽约时间）
   symbol: string
+  accountType?: AccountType
   direction: Direction
   status?: TradeStatus // 默认 closed
 
@@ -61,7 +64,7 @@ export interface TradeFrontmatter {
 
   // —— 心理 & 执行（Trade Psychology & Effective Journaling） ——
   grade?: Grade
-  followedPlan?: boolean // 是否完全按计划执行
+  followedPlan?: boolean | null // 是否按本人计划执行，留空表示待核
   confidence?: number // 1-5
   emotions?: Emotions
   mistakes?: string[] // FOMO / moved-stop / early-exit / revenge / oversize / no-setup / chased ...
@@ -73,6 +76,7 @@ export interface TradeFrontmatter {
 /** 解析 + 计算后的交易 */
 export interface Trade extends TradeFrontmatter {
   id: string // 文件名（不含扩展名）
+  accountType: AccountType
   status: TradeStatus
   body: string // Markdown 正文
   /** 实际 R 倍数；无法计算时为 null */

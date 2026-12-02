@@ -1,4 +1,5 @@
-import { days, trades } from '../lib/load'
+import { days } from '../lib/load'
+import type { Trade } from '../types'
 import { closedTrades } from '../lib/stats'
 import { fmtR, signClass, WEEKDAYS } from '../lib/format'
 import { href } from '../lib/router'
@@ -17,7 +18,7 @@ function weekdayOf(isoDate: string): string {
   return WEEKDAYS[new Date(y, m - 1, d).getDay()] ?? ''
 }
 
-export default function Days() {
+export default function Days({ trades }: { trades: Trade[] }) {
   if (days.length === 0) {
     return (
       <section className="card empty-panel">
@@ -56,7 +57,7 @@ export default function Days() {
                 {bias && <span className={`dir ${bias.cls}`}>{bias.label}</span>}
               </div>
               <div className={`big-r ${signClass(dayR)}`}>
-                {dayClosed.length ? fmtR(dayR, 1) : <span className="muted">{dayTrades.length ? '未平仓' : '无交易'}</span>}
+                {dayClosed.length ? fmtR(dayR, 1) : <span className="muted">{dayTrades.some(t => t.status === 'closed') ? 'R 待补' : dayTrades.length ? '未平仓' : '无交易'}</span>}
               </div>
             </div>
             <div className="tags">

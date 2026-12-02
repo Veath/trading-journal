@@ -4,6 +4,9 @@ import { applyFilters, defaultFilters, hasActiveFilters, type Filters } from './
 import { fmtR } from './lib/format'
 import { href, useRoute } from './lib/router'
 import FilterBar from './components/FilterBar'
+import Segmented from './components/Segmented'
+import { ACCOUNT_LABELS, type AccountType } from './types'
+import { tradesForAccount } from './lib/stats'
 import ToastHost from './components/Toast'
 import BackToTop from './components/BackToTop'
 import Dashboard from './pages/Dashboard'
@@ -25,6 +28,8 @@ const NAV = [
   { path: 'notes', label: '学习笔记', icon: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7' },
 ]
 
+const accountOptions = (['live', 'demo'] as const).map(value => ({ value, label: ACCOUNT_LABELS[value] }))
+
 function formatToday() {
   return new Date()
     .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
@@ -35,9 +40,20 @@ function formatToday() {
 export default function App() {
   const route = useRoute()
   const [filters, setFilters] = useState<Filters>(defaultFilters)
-  const filtered = useMemo(() => applyFilters(trades, filters), [filters])
-  const openTrades = useMemo(() => trades.filter((t) => t.status === 'open'), [])
   const [page = '', param] = route
+  const [selectedAccount, setSelectedAccount] = useState<AccountType>('live')
+  const detailAccount = page === 'trades' && param ? trades.find(t => t.id === param)?.accountType : undefined
+  const account = detailAccount ?? selectedAccount
+  const accountTrades = useMemo(() => tradesForAccount(trades, account), [account])
+  const filtered = useMemo(() => applyFilters(accountTrades, filters), [accountTrades, filters])
+  const openTrades = useMemo(() => accountTrades.filter(t => t.status === 'open'), [accountTrades])
+  const changeAccount = useCallback((value: AccountType) => {
+    setSelectedAccount(value)
+    setFilters(defaultFilters)
+  }, [])
+  useEffect(() => {
+    if (detailAccount && detailAccount !== selectedAccount) changeAccount(detailAccount)
+  }, [detailAccount, selectedAccount, changeAccount])
   const notePath = route.slice(1).join('/')
   const showFilters = page === '' || (page === 'trades' && !param)
   const today = useMemo(formatToday, [])
@@ -190,19 +206,19 @@ export default function App() {
         </div>
       </header>
       <main>
-        {showFilters && (
-          <FilterBar
-            trades={trades}
-            filteredCount={filtered.length}
-            value={filters}
-            onChange={setFilters}
-          />
+        {(showFilters || page === 'days') && (
+          <div className="filters">
+            <Segmented label="账户类型" variant="pill" value={account} options={accountOptions} onChange={changeAccount} />
+            {showFilters && (
+              <FilterBar trades={accountTrades} filteredCount={filtered.length} value={filters} onChange={setFilters} />
+            )}
+          </div>
         )}
         <div key={viewKey} className="page-view">
           {page === '' && (
             <Dashboard
               trades={filtered}
-              allTradesCount={trades.length}
+              allTradesCount={accountTrades.length}
               isFiltered={hasActiveFilters(filters)}
               onResetFilters={resetFilters}
               onSelectMistake={jumpToMistake}
@@ -215,8 +231,8 @@ export default function App() {
               onResetFilters={resetFilters}
             />
           )}
-          {page === 'trades' && param && <TradeDetail id={param} />}
-          {page === 'days' && <Days />}
+          {page === 'trades' && param && <TradeDetail trades={accountTrades} id={param} />}
+          {page === 'days' && <Days trades={accountTrades} />}
           {page === 'bias' && !param && <AgentBiasList />}
           {page === 'bias' && param && <AgentBiasDetail id={param} />}
           {page === 'calc' && <Calculator />}

@@ -46,7 +46,7 @@ function fieldLine(raw: string, field: string): { value: string; comment: string
 
 function isPending(raw: string): boolean {
   const { data } = splitFrontmatter(raw)
-  if (data.status !== 'closed' || isFxcmLog(String(data.symbol), raw)) return false
+  if (data.status !== 'closed' || data.accountType === 'demo' || isFxcmLog(String(data.symbol), raw)) return false
   return SYNC_FIELDS.some((f) => {
     const line = fieldLine(raw, f)
     return line !== null && isPlaceholder(line.value, line.comment)
@@ -70,6 +70,7 @@ async function syncOne(client: Client, file: string, write: boolean, prices: boo
   let raw = readFileSync(file, 'utf8')
   const trade = parseTrade(id, raw)
   if (isFxcmLog(trade.symbol, raw)) throw new Error('FXCM 日志请用 trade:sync --fxcm 查询')
+  if (trade.accountType !== 'live') throw new Error('币安实盘成交只可回填实盘日志')
   const sidecarFile = join(ROOT, 'journal/charts', `${id}.json`)
   const sidecar: Sidecar = existsSync(sidecarFile) ? JSON.parse(readFileSync(sidecarFile, 'utf8')) : {}
   const symbol = binanceSymbol(trade, sidecar)

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Trade } from '../types'
 import { closedTrades } from '../lib/stats'
-import { fmtNum, fmtR, signClass } from '../lib/format'
+import { fmtNum, fmtR, planLabel, signClass } from '../lib/format'
 import { href } from '../lib/router'
 
 const STATUS_LABEL = { closed: '', open: '持仓中', missed: '错过' }
@@ -12,6 +12,17 @@ type SortKey = 'date' | 'r'
 /** 已平仓显示 R，其余显示状态标签 */
 function Result({ t }: { t: Trade }) {
   return t.status === 'closed' ? <>{fmtR(t.rMultiple)}</> : <span className={`status ${t.status}`}>{STATUS_LABEL[t.status]}</span>
+}
+
+function DisciplineTags({ t, className }: { t: Trade; className?: string }) {
+  const label = planLabel(t)
+  if (!label && !t.mistakes?.length) return null
+  return (
+    <div className={className}>
+      {label && <span className={t.followedPlan === false ? 'tag warn' : 'tag'}>{label}</span>}
+      {t.mistakes?.map((m) => <span key={m} className="tag">{m}</span>)}
+    </div>
+  )
 }
 
 interface Props {
@@ -229,14 +240,7 @@ export default function TradeList({ trades, isFiltered, onResetFilters }: Props)
                     <div className="tc-meta">
                       {t.date} {t.time} {t.session && `· ${t.session}`} {t.grade && `· ${t.grade}`}
                     </div>
-                    {(t.followedPlan === false || t.mistakes?.length) ? (
-                      <div className="tc-tags">
-                        {t.followedPlan === false && <span className="tag warn">违反计划</span>}
-                        {t.mistakes?.map((m) => (
-                          <span key={m} className="tag">{m}</span>
-                        ))}
-                      </div>
-                    ) : null}
+                    <DisciplineTags t={t} className="tc-tags" />
                   </a>
                 </li>
               ))}
@@ -312,10 +316,7 @@ export default function TradeList({ trades, isFiltered, onResetFilters }: Props)
                         <Result t={t} />
                       </td>
                       <td>
-                        {t.followedPlan === false ? <span className="tag warn">违反计划</span> : null}
-                        {t.mistakes?.map((m) => (
-                          <span key={m} className="tag">{m}</span>
-                        ))}
+                        <DisciplineTags t={t} />
                       </td>
                     </tr>
                   ))}

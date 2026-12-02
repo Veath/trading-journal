@@ -62,6 +62,15 @@ export default function Dashboard({ trades, allTradesCount, isFiltered, onResetF
   const maxMistakeAbs = useMemo(() => Math.max(...mistakes.map((m) => Math.abs(m.totalR)), 0.01), [mistakes])
 
   if (s.trades === 0) {
+    const closed = trades.filter(t => t.status === 'closed')
+    if (closed.length) return (
+      <section className="card empty-panel">
+        <h2>{closed.length} 笔已平仓，R 待补</h2>
+        {s.totalPnl != null && <p>已记录净盈亏 <span className={signClass(s.totalPnl)}>{fmtMoney(s.totalPnl)}</span></p>}
+        <p className="sub">补齐初始止损和开平仓价，或填写实际 R 后，即可查看 R 统计。</p>
+        <a className="btn-ghost" href={href('trades')}>查看交易记录 →</a>
+      </section>
+    )
     return (
       <NoClosedTrades
         trades={trades}

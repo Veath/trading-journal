@@ -62,9 +62,15 @@ it('旧日志缺少成交字段时补行，保留票价精度和原正文', () =
   const legacy = raw.replace(/^(?:entry|exit|pnl|size):[^\n]*\n/gm, '')
   const ticket = parseStatement(xml(row(record)), 'demo').tickets[0]
   const updated = ticketUpdates(legacy, parseTrade(id, legacy), ticket, 'USD')
-  expect(updated.changes).toHaveLength(5)
+  expect(updated.raw).toMatch(/^accountType: demo\b/m)
   expect(parseTrade(id, updated.raw)).toMatchObject({ size: 2000, pnl: 5.42, fees: 0.5, entry: 1.09321, exit: 1.09021 })
   expect(updated.raw).toContain('---\n复盘正文')
+})
+
+it('禁止用 Demo 交割单回填明确标记的实盘交易', () => {
+  const live = raw.replace('status: closed', 'status: closed\naccountType: live')
+  const ticket = parseStatement(xml(row(record)), 'demo').tickets[0]
+  expect(() => ticketUpdates(live, parseTrade(id, live), ticket, 'USD')).toThrow(/实盘/)
 })
 
 it('按同品种、方向和日志时区找票，显式票号也要匹配；支持日志次日跨 UTC 匹配', () => {

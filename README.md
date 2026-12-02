@@ -96,12 +96,14 @@ src/
 
 | 分组 | 字段 |
 |---|---|
-| 基本 | `date` `time` `symbol` `direction`(long/short) `status`(closed/open/missed) |
+| 基本 | `date` `time` `symbol` `accountType`(live/demo) `direction`(long/short) `status`(closed/open/missed) |
 | ICT 背景 | `strategy` `setup` `session` `timeframe` `htfBias` `biasCorrect` `drawOnLiquidity` `liquiditySweep` `pdArrays` |
 | 价格 | `entry` `stop` `target` `exit` `r` `size` `pnl` `fees` |
 | 心理 & 执行 | `grade`(A+/A/B/C) `followedPlan` `confidence`(1-5) `emotions.before/during/after` `mistakes` |
 | 其他 | `tags` `screenshots`（文件名，图片放 `journal/screenshots/`） |
 
+- 执行纪律用 `followedPlan` 记录。本人复盘或原计划与成交记录能核实时填 `true` 或 `false`，其余留空，已平仓交易在账本显示「待核」。导师对形态的评价写在 `grade` 和复盘正文。
+- 实盘填 `accountType: live`，模拟盘填 `accountType: demo`。概览、交易账本和每日日志的交易汇总共用账户切换，默认显示实盘。历史日志缺少此字段时沿用实盘口径，带 FXCM Demo 交割单票号注释的历史记录归入模拟盘。
 - 填了 `entry / stop / exit` 自动计算 R；填了 `target` 计算计划 R:R
 - 分批止盈、移动止损等无法用单一出场价表达时，直接写 `r:`（优先级最高）
 - `status: missed`：符合计划但没做的机会，用「如果做了」的 exit 计算潜在 R，不计入正式统计
