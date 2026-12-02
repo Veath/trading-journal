@@ -100,6 +100,8 @@
 - 日线级别关键点位被清扫后，往往会走出一段顺畅的趋势（他举过原油、美元的例子），这是他认为性价比最高的赌点。[↗](https://x.com/Keyshotvv/status/2107681446089605475)[↗](https://x.com/Keyshotvv/status/2099533601817936054)
 - **顺势 CRT 成功率很高**：11-05 他做澳元的逻辑是经典的周线 CRT，顺着趋势，剩下只需找进场点（图片帖）。[↗](https://x.com/Keyshotvv/status/2118374680499560806) 同日原油日线他也写了 CRT 预期，但前提是日线先收出「顶阳」，条件不满足就不算（图片帖）。[↗](https://x.com/Keyshotvv/status/2118269529986121882)
 - 11-27 他先用美元周线出了一道看图题，再用 1H 图展示进场细节。有人把周线形态认作 CRT，他在同一串回复里认可了这个判断。[↗](https://x.com/Keyshotvv/status/2126212439721357355) [↗](https://x.com/Keyshotvv/status/2126215352443142412)
+- **日内也沿用 CRT 的分析思路。** 12-02 有人问这套分析能否用于日内，他表示可以。另一条答疑中，他也认可专门筛选 CRT 形态，寻找潜在盈亏比较高的机会。[日内如何分析](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321933611905&comment_secondary_id=325766068432#reply325766068432) · [专找 CRT 机会](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321934367041&comment_secondary_id=325766197248#reply325766197248)
+  - 同日黄金案例：有观众把当时的黄金走势读作 CRT，他赞同这一判断。回复未给出具体周期或进场点。[当时的黄金盘面](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321931509569&comment_secondary_id=325763153856#reply325763153856)
 - 市场的运动就是流动性的运动：价格最想去有承接的地方，大体量的资金只能去外部有巨大流动性的位置。他用 EURUSD 举例：极致的清扫、明显的操纵、双边 DOL 清晰；有人归因于美元下跌，但美元并没有走出对应的反向形态，连内部流动性都没拿，所以他不认同这种解释（图片帖）。[↗](https://x.com/Keyshotvv/status/2115953320263393649)
 
 ## 三、ICT 工具的取舍

@@ -366,7 +366,7 @@
 
 ## B 站视频评论答疑
 
-2026-11-28 核对了 33 个视频，从可读取的评论中整理出 171 条能与原留言配对的导师回复。下表列出此次写入导师资料的 66 条，日期为回复日期。链接定位到导师的回复，可在同一楼串核对原问题。
+截至 2026-12-02，已核对 34 个视频，从可读取的评论中整理出 175 条能与原留言配对的导师回复。下表收录其中 70 条，日期为回复日期。链接定位到导师的回复，可在同一楼串核对原问题。
 
 | 回复日期 | 主题 | 转述与原评论 |
 |---|---|---|
@@ -436,6 +436,10 @@
 | 11-23 | 风险 | 被问到小资金做大趋势时，他给出的常态风险仍为 1%–2%。 [B 站回复](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=316981172849&comment_secondary_id=324871596176#reply324871596176) |
 | 11-26 | 方向 | 认可这次纳指上方流动性已被提取、下方周线和月线前低更有吸引力的解读。 [B 站回复](https://www.bilibili.com/video/BV1EXy2zbErd/?comment_on=1&comment_root_id=321341933377&comment_secondary_id=325164519840#reply325164519840) |
 | 11-26 | 隔夜 | 尝试过减仓隔夜等待趋势，个人不喜欢这种处理。 [B 站回复](https://www.bilibili.com/video/BV17EyUzhEE1/?comment_on=1&comment_root_id=321387129889&comment_secondary_id=325211643264#reply325211643264) |
+| 12-02 | CRT 案例 | 赞同观众对当时黄金正在走 CRT 的判断。[当时的黄金盘面](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321931509569&comment_secondary_id=325763153856#reply325763153856) |
+| 12-02 | 模型选择 | 认可专门筛选 CRT 来寻找潜在盈亏比较高的机会。[专找 CRT 机会](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321934367041&comment_secondary_id=325766197248#reply325766197248) |
+| 12-02 | 交易周期 | 日内也沿用视频中的 CRT 分析思路。[日内如何分析](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321933611905&comment_secondary_id=325766068432#reply325766068432) |
+| 12-02 | 学习 | 回应旧视频中的追问，认可学习趋势交易时参考 LEI 的视频。[趋势学习答疑](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=316981172849&comment_secondary_id=325813547136#reply325813547136) |
 
 ## YouTube 视频评论答疑
 
