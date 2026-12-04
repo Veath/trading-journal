@@ -171,7 +171,7 @@ async function main() {
             const time = quote ? fmtTime(quote.at, tz) + (minuteClose ? '*' : '') : '—'
             fields.push(dim(cell(time, 12, 'left')))
           }
-          fields.push([dim(note), monitored.has(symbol) && bold('监控中'), error && red(error)].filter(Boolean).join(' · '))
+          fields.push([dim(note), quote?.stale && dim('暂无新报价'), monitored.has(symbol) && bold('监控中'), error && red(error)].filter(Boolean).join(' · '))
           lines.push('  ' + fields.join('  '))
         }
       }

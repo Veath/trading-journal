@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { parseEnv } from 'node:util'
 import { parentPort, workerData } from 'node:worker_threads'
 import { loadSdk } from './transport.mjs'
-import { FeedError, readBidBars } from './feed.mjs'
+import { BidQuotes, FeedError, readBidBars } from './feed.mjs'
 
 async function credentials() {
   const file = new URL('../../.env.local', import.meta.url)
@@ -100,22 +100,15 @@ async function start() {
     return readBidBars(session.getPriceHistoryManager(), symbol, timeframe, from, to, count)
   }
 
+  const bidQuotes = new BidQuotes(bars, () => {
+    if (!offers.getState().isLoading()) offers.refresh()
+  })
   async function quote(symbol) {
     const descriptor = instruments.getInstrumentDescriptorBySymbol(symbol)
     const offer = descriptor && offers.getOfferById(descriptor.getOfferId())
-    let price = offer?.getBid()
-    let at = offer?.getTime()?.getTime()
-    let basis = 'Bid'
-    if (!Number.isFinite(price) || price === 0 || !Number.isFinite(at)) {
-      const end = Math.floor(Date.now() / 60000) * 60000 - 1
-      const last = (await bars(symbol, '1m', end - 7 * 864e5, end, 1)).at(-1)
-      if (!last) throw new FeedError(`${symbol} 近七天没有 FXCM 报价`)
-      price = last.close
-      at = last.t
-      basis = '1m Bid'
-    }
+    const result = await bidQuotes.quote(symbol, offer)
     const digits = instruments.getInstrumentBySymbol(symbol)?.getDigits()
-    return { price, at, basis, digits }
+    return { ...result, digits }
   }
 
   parentPort.on('message', async ({ id, action, symbol, from, to, account, interval, count }) => {

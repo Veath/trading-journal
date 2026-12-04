@@ -5,6 +5,7 @@ export interface FxcmQuote {
   price: number
   at: number // Bid 报价时间，或备用 1m K 线的开盘时间
   basis: 'Bid' | '1m Bid'
+  stale: boolean // 查过分钟线后，最近可确认的报价仍已超过一分钟
   digits?: number
 }
 
