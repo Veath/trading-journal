@@ -385,7 +385,7 @@
 
 ## B 站视频评论答疑
 
-截至 2026-12-02，已核对 34 个视频，从可读取的评论中整理出 175 条能与原留言配对的导师回复。下表收录其中 70 条，日期为回复日期。链接定位到导师的回复，可在同一楼串核对原问题。
+截至 2026-12-14，已核对 37 个视频，从可读取的评论中整理出 194 条能与原留言配对的导师回复。下表收录其中 81 条，日期为回复日期。链接定位到导师的回复，可在同一楼串核对原问题。
 
 | 回复日期 | 主题 | 转述与原评论 |
 |---|---|---|
@@ -459,10 +459,21 @@
 | 12-02 | 模型选择 | 认可专门筛选 CRT 来寻找潜在盈亏比较高的机会。[专找 CRT 机会](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321934367041&comment_secondary_id=325766197248#reply325766197248) |
 | 12-02 | 交易周期 | 日内也沿用视频中的 CRT 分析思路。[日内如何分析](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321933611905&comment_secondary_id=325766068432#reply325766068432) |
 | 12-02 | 学习 | 回应旧视频中的追问，认可学习趋势交易时参考 LEI 的视频。[趋势学习答疑](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=316981172849&comment_secondary_id=325813547136#reply325813547136) |
+| 12-03 | CRT 结构 | K1 要有结构，例如 EQH。K2 出现强反转，满足这两项后在 K3 寻找交易。[B 站 · 三根 K 的条件](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325827792304&comment_secondary_id=325909472992#reply325909472992) |
+| 12-03 | 顺逆势 | 认可沪锡底部的 CRT 形态，因逆势而不愿参与，同时提到可以考虑黄金周线 CRT。[B 站 · 沪锡与黄金](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321984151761&comment_secondary_id=325909570800#reply325909570800) |
+| 12-03 | 图表设置 | 确认该视频中的均线周期为 20、60、120，交易时不用成交量。[B 站 · 视频均线与成交量](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325893231872&comment_secondary_id=325909504496#reply325909504496) |
+| 12-03 | CRT 形态 | 认可从次级别结构反转的角度理解 CRT。[B 站 · 次级别结构反转](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325784593008&comment_secondary_id=325909587600#reply325909587600) |
+| 12-03 | 回调挂单 | 讨论 CRT 突破后的回撤时，他说常看相关 K 线中点的反应，有时也会直接挂单。[B 站 · CRT 回撤到中点](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=322001313153&comment_secondary_id=325909607568#reply325909607568) |
+| 12-03 | 周期搭配 | 观察周期和入场周期可按习惯搭配，4H 配 15M、1H 配 5M 都是提问者举的例子。[B 站 · 观察与入场周期](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325824636128&comment_secondary_id=325909702880#reply325909702880) |
+| 12-03 | 流动性 | 比较两侧的流动性要结合趋势，不能默认两侧同样有吸引力。[B 站 · 两侧流动性与趋势](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321942278673&comment_secondary_id=325909743408#reply325909743408) |
+| 12-03 | CRT 复盘 | 面对位移需要几根 K、下一根是否要反包等追问，他强调结合行情和经验判断。[B 站 · 位移与反包的追问](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325783162944&comment_secondary_id=325910061840#reply325910061840) |
+| 12-03 | CRT 进场 | 另一种做法是在 K2 阶段尝试，预期形成信号 K，K3 再加仓。[B 站 · K2 先试与 K3 加仓](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321947615249&comment_secondary_id=325910166080#reply325910166080) |
+| 12-03 | 时间 | 谈 CRT 时，他对时间的重视程度超过价格。[B 站 · CRT 的时间因素](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325785959472&comment_secondary_id=325910135600#reply325910135600) |
+| 12-09 | 成交量 | 在大宗商品复盘的追问中，他再次表示自己看盘时不用成交量指标。[B 站 · 商品复盘中的成交量](https://www.bilibili.com/video/BV1mJkxzCEip/?comment_on=1&comment_root_id=326471536208&comment_secondary_id=326480935344#reply326480935344) |
 
 ## YouTube 视频评论答疑
 
-2026-11-28 采集的 22 条导师回复中，以下 4 条已收入导师资料。链接直达导师的回复，楼中楼可对照它直接回应的追问。
+截至 2026-12-14，已核对 26 个视频，整理出 30 条能与原留言配对的导师回复。下表收录其中 10 条。链接直达导师的回复，楼中楼可对照它直接回应的追问。
 
 | 视频 | 主题 | 转述与原评论 |
 |---|---|---|
@@ -470,3 +481,9 @@
 | 黄金随机 K 线复盘（8） | CISD | 他只在关键点位参考 CISD，将例中的强阳线突破当作清扫观察，未追多。[YouTube · 黄金突破与 CISD](https://www.youtube.com/watch?v=LjQQDodh7NI&lc=UgwDH86XxBy28vTUj4R4AaABAg.AcAFuKll7CSAcBFoBPFsOz) |
 | 黄金随机 K 线复盘（3） | 趋势仓止盈 | 重要流动性被取走后，即使做的是趋势，他也会先平掉大部分仓位。[YouTube · 趋势仓止盈](https://www.youtube.com/watch?v=7YtdPFJICPs&lc=UgyHYlZFt1nQoeSVIyx4AaABAg.Ach98nfIfnBAdUB2cdZgjw) |
 | 黄金随机 K 线复盘（6） | 选机会的耐心 | 观察多个品种，让他有耐心等待日线机会，跳过质量一般的 setup。[YouTube · 等待日线机会](https://www.youtube.com/watch?v=wIOUMFZDwPA&lc=UgyPMD_K4eWeKkiZqDR4AaABAg.AcQbunlNynjAcSMCTI0PVz) |
+| 一个视频讲透CRT，全程干货 | 进场 | 视频最后一笔多单的背景有利，他认为有力的 Pin Bar 值得尝试。[YouTube · 最后一笔多单](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgzPBMKjNFVEB82ZMcF4AaABAg.AdvEpSZa8BoAdwMA03pgYg) |
+| 一个视频讲透CRT，全程干货 | 机会频率 | 他认为 CRT 的交易机会很多。[YouTube · CRT 机会数量](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgwMpQrN_QrsNZyhYLB4AaABAg.AdzGw5O74ZLAe-Y1bkBKv3) |
+| 一个视频讲透CRT，全程干货 | 学习经历 | 他自述用约一年做到稳定盈利，同时强调个人经历差异很大。[YouTube · 稳定盈利所需时间](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgwMpQrN_QrsNZyhYLB4AaABAg.AdzGw5O74ZLAe1ZQXFVFYk) |
+| 一个视频讲透CRT，全程干货 | 持仓限制 | 针对无法隔夜持仓的 prop firm 账户，他认为观察 1H 和日线已足够。[YouTube · 不能隔夜的 PF 账户](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgzBSvmR4nsdTPe05Et4AaABAg.Ae00ynULx8eAe1ZCbchzeX) |
+| 一个视频讲透CRT，全程干货 | 回测取样 | 对连续回放十笔的提议，他指出同一品种很难在短时间内密集出现十次机会。[YouTube · 同一品种连续回放十笔](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgyTJQEnOUp5V_FmZrt4AaABAg.AdujhmUMdJ2AdvA84v2QsZ) |
+| 一个视频讲透CRT，全程干货 | CRT 形态 | 他从流动性理解 CRT，并将三根 K 线的形态与缠论分型作类比。[YouTube · 三根 K 与分型](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgxL8TKQ038PbdAfdMh4AaABAg.AduzYPjNAzLAdvA4h0gSxE) |

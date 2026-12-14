@@ -73,6 +73,7 @@
 - 12-01 有人试图把同一段含混走势解释成三角形突破回踩或流动性清扫。他建议换一段结构清楚的行情练习，反复拆解这种难辨的样本，很难学到可重复使用的判断。[↗](https://x.com/Keyshotvv/status/2127658535488303162)
 - 11-29 谈到小资金参加 prop firm 考核时，他担心考核的仓位限制会妨碍交易者完整执行自己的策略，因此对借此形成个人体系持保留意见。[↗](https://x.com/Keyshotvv/status/2126995689171480726)
 - **看懂模型背后的判断**（11-25）。有人问只看他的视频够不够，他认为还需要理解表面简单的做法背后有哪些判断。他也把自己从 PA 转向 ICT 的原因归结为实盘盈利和盈亏比都达不到预期。[↗](https://x.com/Keyshotvv/status/2125534447676387470) [↗](https://x.com/Keyshotvv/status/2125401637258985786)
+- 被问到从零开始学到稳定盈利要多久时，他自述大约用了一年，也见过多年仍未做到的人。他强调个人差异很大。[YouTube · 稳定盈利所需时间](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgwMpQrN_QrsNZyhYLB4AaABAg.AdzGw5O74ZLAe1ZQXFVFYk)
 - 11-27 有人问学 ICT 应先掌握什么。他认可用 AI 解答具体问题，同时认为亲自逐项学过，对体系的理解会更扎实。[↗](https://x.com/Keyshotvv/status/2126291555493507424)
 - 新手可以用日内交易，把该踩的坑快速踩完，然后再选定自己最终的交易体系。[↗](https://x.com/Keyshotvv/status/2110397445696078053)
 - PA 不适合新手，需要大量实盘经验，要能当下瞬间判断，每个品种的脾气也不一样 [↗](https://x.com/Keyshotvv/status/2026716862046941415)；ICT 同样需要大量市场经验。
@@ -86,6 +87,7 @@
 - 理解常常就差一层窗户纸，捅破就开悟了；看不懂到慢慢看懂是进步的表现，这个过程会很有成就感。[↗](https://x.com/Keyshotvv/status/2116562320268886019) [↗](https://x.com/Keyshotvv/status/2116571331810791613)
 - 随机 K 线复盘：先判断背景，再按计划模拟进出场。他自己的复盘中有空翻多拿到 23R 的例子。[↗](https://x.com/Keyshotvv/status/2112090744127455647)
 - **一次回测一个特定模型。** 先在同一框架下测完一种 setup，找出它容易出问题的地方，再测下一种，最后决定保留哪些。验证不足时，常见的两种表现是机会来了犹豫、没有机会又反复试单。[主观模型怎样回测](https://www.bilibili.com/video/BV14oxj6bECA/?comment_on=1&comment_root_id=318629147185&comment_secondary_id=322342365072#reply322342365072) · [犹豫与频繁试单](https://www.bilibili.com/video/BV1jDYV6HEHp/?comment_on=1&comment_root_id=313685529409&comment_secondary_id=317167377520#reply317167377520)
+- **回测 CRT 时留意样本间隔。** 他认为这类机会很多，但有人想看他在同一品种上连续回放十笔从开仓到离场的交易时，他指出，一个品种很难在短时间内接连给出十次机会。[YouTube · CRT 机会数量](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgwMpQrN_QrsNZyhYLB4AaABAg.AdzGw5O74ZLAe-Y1bkBKv3) · [YouTube · 同一品种连续回放十笔](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgyTJQEnOUp5V_FmZrt4AaABAg.AdujhmUMdJ2AdvA84v2QsZ)
 - 复盘练出来的形态要能用到实盘：10-29 他说日经、ES、NQ 都出现了随机 K 线复盘视频里多次出现的同一种形态，这类机会他肯定会上，方向是顺着下跌趋势做（图片帖）。[↗](https://x.com/Keyshotvv/status/2115949706581000469) 他也认同「单次盈利没多大用，理解行情才有用」的说法。[↗](https://x.com/Keyshotvv/status/2115941261354119263)
 - **1 万小时看盘**（11-12）：他从 2019 年系统学交易起，每天看盘不少于 10 小时，累计两万多小时，但看盘能力进步最大的只有今年；以前的也不是白看，错误的经验也是经验，会让你分清什么是垃圾、什么是金子。裸 K 这类体系就是考验盘感，没有捷径，只有花时间、花钱在市场里犯错，直到错误越来越少，就开始赚钱了。[↗](https://x.com/Keyshotvv/status/2120777308957295056)
 - 怎么进步（11-14 答疑）：复盘自己的交易靠良好的体系、逐笔回放、多总结提炼。[↗](https://x.com/Keyshotvv/status/2121485722964349387) 每天盯盘看 K 线跳动却没长进，是因为体系不清晰，先搭体系，否则看盘是浪费时间。[↗](https://x.com/Keyshotvv/status/2121487424903893260) 经常小赚不止盈、最后变亏损，是对自己的体系不够自信，说白了就是没有体系；预设方向就不止损、不预设又多空乱做，也是没有体系。[↗](https://x.com/Keyshotvv/status/2121451345484116261) [↗](https://x.com/Keyshotvv/status/2121451745251570144) 体系完整的标准是 **每一笔交易都有理有据**。[↗](https://x.com/Keyshotvv/status/2121557187038212358) 用 PA 总觉得噪音多、每次开单都害怕，是「中了每根 K 线都能交易的蛊」，要么放弃要么继续死磕；学了 PA 后拿不住单，那就别学 PA。[↗](https://x.com/Keyshotvv/status/2121485999155068963) [↗](https://x.com/Keyshotvv/status/2121416023261982878) 问主升浪是什么，他说涨得最快的就是主升浪，然后补了两句：只做一个 setup，不要「因为 A 所以 B」。[↗](https://x.com/Keyshotvv/status/2121451602733408693)

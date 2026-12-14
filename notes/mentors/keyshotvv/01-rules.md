@@ -40,7 +40,7 @@
 **前提只有一个：先清扫**（11-15）：ICT 进场方式很多，但前提必须是、也只能是清扫之后才考虑进场；清扫前就掉头的行情可以不做，不是每个机会都要抓。看起来没扫他就进了，其实是前面已经扫过，之后出现了饱满的跟随 K 或信号 K。[↗](https://x.com/Keyshotvv/status/2121975936371523811) [↗](https://x.com/Keyshotvv/status/2121459371528073714) 他的说法是：流动性策略只看流动性提取，不提不做；流动性进场，流动性出场。[↗](https://x.com/Keyshotvv/status/2121449541354524805) [↗](https://x.com/Keyshotvv/status/2121577578461102408)
 
 - 一波强趋势里，每一个流动性被拿掉都是进场机会（他举 11 月这波美元）；这种强趋势不多见，出现了就要集中仓位和精力。要能即时判断标的处在哪个阶段，**当趋势不再遵循 MMXM 时就停手**，因为派发很可能结束了。[↗](https://x.com/Keyshotvv/status/2121975936371523811)
-- 时间：价格的有效性基于流动性，流动性的有效性基于时间，所以他在视频里常说「这个时候要看一下时间」。[↗](https://x.com/Keyshotvv/status/2122020524234813710)
+- 时间：价格的有效性基于流动性，流动性的有效性基于时间，所以他在视频里常说「这个时候要看一下时间」。[↗](https://x.com/Keyshotvv/status/2122020524234813710) 12-03 在 CRT 答疑里，他进一步说明，判断这类机会时，他把时间看得比价格更重。[B 站 · CRT 的时间因素](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325785959472&comment_secondary_id=325910135600#reply325910135600)
 - **判断结构是否真正转变，靠经验，不靠形态**（11-18，粉丝指出同一点位按自己的标准要等跌破后回抽才算转空）：他给的理由是「清扫、市场氛围、走势的干净程度」。也就是说结构转变不是一条可量化的规则，而是这三项综合下来的经验判断；呼应他「MSS 不重要、靠经验认摆动点」的说法。[↗](https://x.com/Keyshotvv/status/2122911626605232282) 同一天回答「为什么这里开空、左边还是上涨趋势」：方向反了也**要多也是等跌下去之后再找多**，不会原地反手。[↗](https://x.com/Keyshotvv/status/2122905374101791021)
 
 **三件套**（11-17）：流动性告诉你哪里的止损有效，均线告诉你方向，信号 K 告诉你怎么进场。[↗](https://x.com/Keyshotvv/status/2122575580914929863) 答疑里的同类说法：ICT 看流动性 / 点位，PA 看信号 K，再加斐波 50% 回调，其余都没用；他自己的模型最好用，其次是 ICT 的 2022 模型。[↗](https://x.com/Keyshotvv/status/2121452187343794550) [↗](https://x.com/Keyshotvv/status/2121395877227159946) [↗](https://x.com/Keyshotvv/status/2121414037460447477) 11-15 有粉丝总结成「ICT 把可能有流动性的位置分类整理出来，之后看价格反应就是 PA」，他说没错；问流动性怎么定义，他只回了「高点和低点」。他说的「力度」和粉丝说的「动能」是一回事。[↗](https://x.com/Keyshotvv/status/2121982951135277164) [↗](https://x.com/Keyshotvv/status/2121900267218334046) [↗](https://x.com/Keyshotvv/status/2122100720468107641)
@@ -48,6 +48,7 @@
 ## 一、方向：看大做大
 
 - **顺势要说清周期。** 12-03 的 GBPJPY 计划参考了周线高点清扫、50% 回撤和 EMA20 附近的长上影线。即使预期中的纳指下跌尚未发生，他也愿意按本品种的信号尝试。当天他放弃了一处明显逆势的 CRT，又解释了黄金的例外，月线跌到预期位置且日线反应强时，可以在小级别顺着反弹找清扫。他强调对逆势机会的取舍要前后一致。[↗](https://x.com/Keyshotvv/status/2128288651704758499) [↗](https://x.com/Keyshotvv/status/2128506300137177327) [↗](https://x.com/Keyshotvv/status/2128517699819200914) [↗](https://x.com/Keyshotvv/status/2128518049779380612)
+  - **认出 CRT 后，还要看交易方向。** 12-03 有人指出沪锡期货底部出现了 CRT。他认可这个形态，却因交易方向逆势而不愿参与。同一回复里，他提到黄金周线 CRT 可以考虑。[B 站 · 沪锡与黄金](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321984151761&comment_secondary_id=325909570800#reply325909570800)
 - **NQ 的目标如何从 50% 改到 PDL**（12-04）。NVDA 的 5M 强阳线让他暂时放弃原本的空头计划，转做 NVDA 多单后止损。随后 NQ 出现 1M 信号 K 和明显位移，15M 收盘也支持做空。他起初看 1H 上涨段的中点，等连续大阴线穿过该位置，才把目标下移到 PDL。[↗](https://x.com/Keyshotvv/status/2128753781685006760)
 - **先分清做日内还是做日线趋势**（11-30）。纳指扫过日线摆动点后，他认为日内单已有可用的下方目标，但当时还缺做日线趋势空单的条件。他沿日线方向等回调或反弹，在关键流动性被扫后观察反转迹象。另一笔计划等的是顺大势、回撤到 50% 后再扫等高。[↗](https://x.com/Keyshotvv/status/2127311772185247973) [↗](https://x.com/Keyshotvv/status/2127396574993252602)
 - 方向看 **日线和 4H**：一眼看上去是涨就是涨，是跌就是跌。[↗](https://x.com/Keyshotvv/status/2092992686295048459)
@@ -81,6 +82,7 @@
   - 他回头看自己最早学的缠论：在背离点不断进场，总有一个点是反转点，但人撑不到那个点出现，根本原因是没人告诉你 key level 在哪
   - 结论：**key level 就是流动性**
 - 判断哪边的流动性更有吸引力，不是数哪边的点位多：11-03 有粉丝指出上方点位更多，他仍认为下方的流动性更有吸引力，并说吸引力和数量没关系（图片帖）。[↗](https://x.com/Keyshotvv/status/2117428000832778672) [↗](https://x.com/Keyshotvv/status/2117408451420991611)
+  - 有人想把内部、外部结构分别对应到被扫的位置和下一目标。他提醒要结合趋势比较两侧的流动性，两边的吸引力可能相差很大。[B 站 · 两侧流动性与趋势](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321942278673&comment_secondary_id=325909743408#reply325909743408)
 - 「差不多等高 / 等低」就可以；反例是 **通道和楔形**。[↗](https://x.com/Keyshotvv/status/2094667300700061778)
 - **结构性等低（EQL）要看低点之间有没有拉开。** 一次下探中，几根相邻 K 线在相近价位拖出下影线，放小周期看可能已有假突破。在交易周期上，他要求低点之间能看出间隔，紧挨着的影线凑不出几个独立的低点。[多根下影线的级别](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316021793408&comment_secondary_id=316028272640#reply316028272640) · [相邻低点的反例](https://www.bilibili.com/video/BV1FStT6cE9e/?comment_on=1&comment_root_id=316021793408&comment_secondary_id=316028092640#reply316028092640)
 - **只有一边齐平的箱体也可以观察。** 一侧形成 EQH 或 EQL、另一侧倾斜时，他仍会看齐平边的假突破；两侧构成完整区间是他更看好的情形。[箱体的另一条边](https://www.bilibili.com/video/BV1pFan61EqR/?comment_on=1&comment_root_id=319407578897&comment_secondary_id=323159318272#reply323159318272)
@@ -107,6 +109,9 @@
 - 11-27 他先用美元周线出了一道看图题，再用 1H 图展示进场细节。有人把周线形态认作 CRT，他在同一串回复里认可了这个判断。[↗](https://x.com/Keyshotvv/status/2126212439721357355) [↗](https://x.com/Keyshotvv/status/2126215352443142412)
 - **日内也沿用 CRT 的分析思路。** 12-02 有人问这套分析能否用于日内，他表示可以。另一条答疑中，他也认可专门筛选 CRT 形态，寻找潜在盈亏比较高的机会。[日内如何分析](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321933611905&comment_secondary_id=325766068432#reply325766068432) · [专找 CRT 机会](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321934367041&comment_secondary_id=325766197248#reply325766197248)
   - 同日黄金案例：有观众把当时的黄金走势读作 CRT，他赞同这一判断。回复未给出具体周期或进场点。[当时的黄金盘面](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321931509569&comment_secondary_id=325763153856#reply325763153856)
+- **CRT 的三根 K 怎么看（12-03）。** 第一根（K1）要带有能辨认的结构，例如等高（EQH）。第二根（K2）要出现强烈反转。两项都满足后，在第三根（K3）寻找交易机会。提问者还设想 K3 必须形成 FVG、第一目标固定在 K1 起点，他的简化条件没有列入这两项。[B 站 · 三根 K 的条件](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325827792304&comment_secondary_id=325909472992#reply325909472992)
+  - 追问位移至少要几根 K、下一根没有反包是否仍成立时，他强调结合走势和经验判断，未给出固定根数。[B 站 · 位移与反包的追问](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325783162944&comment_secondary_id=325910061840#reply325910061840)
+  - 他认可从次级别的结构反转理解 CRT，也曾把这三根 K 的组合类比为缠论里的分型。[B 站 · 次级别结构反转](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325784593008&comment_secondary_id=325909587600#reply325909587600) · [YouTube · 三根 K 与分型](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgxL8TKQ038PbdAfdMh4AaABAg.AduzYPjNAzLAdvA4h0gSxE)
 - 市场的运动就是流动性的运动：价格最想去有承接的地方，大体量的资金只能去外部有巨大流动性的位置。他用 EURUSD 举例：极致的清扫、明显的操纵、双边 DOL 清晰；有人归因于美元下跌，但美元并没有走出对应的反向形态，连内部流动性都没拿，所以他不认同这种解释（图片帖）。[↗](https://x.com/Keyshotvv/status/2115953320263393649)
 
 ## 三、ICT 工具的取舍
@@ -134,7 +139,7 @@
 | 季度理论、TGTSF | 放弃了，容易先入为主，忽视走势本身 [↗](https://x.com/Keyshotvv/status/2096406629751427128) |
 | 均线 | 2026-02 转 PA 时拿掉了，说加上均线就不会分析 PA 了 [↗](https://x.com/Keyshotvv/status/2028749235114721356)；2026-05 起把 EMA 加回来辅助 ICT，用来解决「多个 PDA 以哪个为准、何时出手、目标在哪」[↗](https://x.com/Keyshotvv/status/2055290627253043302)；之后常用 20 / 60 / 120 EMA 看大级别压制和支撑，例如等低被跌破但反应弱、均线持续下压，就倾向继续下探 [↗](https://x.com/Keyshotvv/status/2094956747916185749)；10-30 他回顾说当初放弃均线后发现不行，加上均线效果更好 [↗](https://x.com/Keyshotvv/status/2116073648583012662) |；**2026-11 起** 用 EMA20 定方向：之上做多、之下做空（见「一、方向」）[↗](https://x.com/Keyshotvv/status/2121480256712515876) [↗](https://x.com/Keyshotvv/status/2122198675845963896)
 | MACD | 抛弃，用 PA 形态代替 [↗](https://x.com/Keyshotvv/status/2024725797500862582)。11-30 他提到正在构思结合当前体系的三重背离讲解。12-01 被问到旧方法用在哪个周期，他限定为 4H 及以上。[↗](https://x.com/Keyshotvv/status/2127402437359354053) [↗](https://x.com/Keyshotvv/status/2127613414528913719) |
-| 成交量 | 从来不看 [↗](https://x.com/Keyshotvv/status/2122132024962302362) |
+| 成交量 | 从来不看 [↗](https://x.com/Keyshotvv/status/2122132024962302362)。12-03 他确认 CRT 视频中的三条均线周期为 20、60、120，同时表示自己交易时不用成交量指标。12-09 在大宗商品复盘里也给了相同回答。[B 站 · 视频均线与成交量](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325893231872&comment_secondary_id=325909504496#reply325909504496) · [B 站 · 商品复盘中的成交量](https://www.bilibili.com/video/BV1mJkxzCEip/?comment_on=1&comment_root_id=326471536208&comment_secondary_id=326480935344#reply326480935344) |
 | 抵扣价 | 以前的均线策略视频讲的是 MA（不是 EMA）的抵扣价推演；他说在趋势里好用，但只适合强趋势市场，比如美股 [↗](https://x.com/Keyshotvv/status/2121819712111751605) [↗](https://x.com/Keyshotvv/status/2121759101969650096) |
 | PA 的通道 / 区间概率 | 学 PA 时常用：弱通道大概率被突破并回测通道起点 [↗](https://x.com/Keyshotvv/status/2024634086892196318)；横盘约 20 根 K 线后多空概率接近对半，上下目标都按等距（MM）看 [↗](https://x.com/Keyshotvv/status/2027215067696222581)；强势大阴线后往往还有第二段下跌 [↗](https://x.com/Keyshotvv/status/2026918138533785686)；突破前高后的回调，影线不碰前高最强、实体不碰次强 [↗](https://x.com/Keyshotvv/status/2027280580669509889) |
 | 「几推几推」 | 别给自己上枷锁 [↗](https://x.com/Keyshotvv/status/2100251397489127745) |
@@ -147,6 +152,8 @@
 ## 四、周期与进场
 
 - **挂单前先确认清扫有效。** 12-03 他补充，若回调尚未越过清扫形成的极值，他有时会在 FVG 或 Order Block 挂单。这条回复的提问已不可见。12-07 他给出的图例里，日线信号 K 确认清扫，小级别结构完整且出现二次清扫，他把挂单放在日线信号 K 的中点，止损放在新高。12-08 的 GBPJPY 也用了挂单。[↗](https://x.com/Keyshotvv/status/2128339666244133368) [↗](https://x.com/Keyshotvv/status/2129768773595050139) [↗](https://x.com/Keyshotvv/status/2130222669899730963)
+- **CRT 突破后的 50% 回撤。** 12-03 被问到价格回到突破那根 K 线的中点时，他说自己常观察这里的反应，有时也直接挂单。这个回答没有指定每次都用 K1 或 K2 计算中点。[B 站 · CRT 回撤到中点](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=322001313153&comment_secondary_id=325909607568#reply325909607568)
+  - 同一主题视频的最后一笔多单，有人觉得入场偏早，想等价格回到 50% 附近。他解释，这一笔背景有利，又出现了有力度的 Pin Bar，因此值得尝试。[YouTube · 最后一笔多单](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgzPBMKjNFVEB82ZMcF4AaABAg.AdvEpSZa8BoAdwMA03pgYg)
 - 12-04 的图例里，他认可按 15M 信号 K 进场，也认可切到 5M 在对应 IFVG 的中点挂单。谈到连续出现的 FVG 时，他偏好最后一个。12-09 有人担心前方的 4H IFVG 挡住空单，他认为这处 IFVG 远离关键点位，判断时更看重大方向。[↗](https://x.com/Keyshotvv/status/2128739483332018451) [↗](https://x.com/Keyshotvv/status/2128877444073668808) [↗](https://x.com/Keyshotvv/status/2130496261178659065)
 - **趋势线仍在起作用时怎么做**（12-02）。NQ 触及日线 EMA20 后仍沿上升趋势线推进，他想等趋势线先被跌破再找空。另一个图例中，他认可回补缺口后用 15M 信号 K 提前试空，以缺口最高点作止损。随后多头反应强，他选择先退出。[↗](https://x.com/Keyshotvv/status/2127984661397987551) [↗](https://x.com/Keyshotvv/status/2127987485167046961)
 - **BTC 看图答疑中的改判**（12-01）。针对同一张图，他起初觉得高点清扫不明显，复看时辨认出前方的 1H 高点，确认价格扫高后进入 FVG，才改为认可该位置。次日另一则答疑中，他认可先清扫形成 FVG、再等小级别第二次清扫进场的理解。[↗](https://x.com/Keyshotvv/status/2127766570323824776) [↗](https://x.com/Keyshotvv/status/2127767271124893747) [↗](https://x.com/Keyshotvv/status/2128051188285518190)
@@ -155,11 +162,14 @@
 - **清扫当根给信号，随后观察跟随。** 在等高 / 等低（EQH / EQL）被扫的例子里，他看清扫那根 K 收盘时是否已形成信号 K。有了这个信号，后续 K 线才用来判断价格有没有沿预期方向走。[YouTube · 清扫当根与跟随](https://www.youtube.com/watch?v=nPSW3Q2gNAQ&lc=UgzZ2Z576q47eNey6Th4AaABAg.Ac_ahMmCigmAc_f7mttT9V)
 - **信号 K 要出现在关键位置**（11-25）。有人问 1H 清扫后，算到第五根 K 线才收出很强的信号能否进场。他认为这次不合适，理由是信号出现在关键点位之外。当天谈到一段亚盘行情时，他也因找不到明确的流动性而倾向于不参与。[↗](https://x.com/Keyshotvv/status/2125354590455652844) [↗](https://x.com/Keyshotvv/status/2125504791061397686)
 - **进场案例**（11-20 至 11-21）。AUDJPY 的 EQH 清扫足够干净，他认为可在清扫处等 5M 收盘入场。USDCHF 的复盘里，他给的顺序是清扫出现信号 → IFVG 收盘入场 → 到第一个摆动点做好保本。另一次 CRT 答疑里，他将交易窗口定在第三根 K 线，并指出提问图上的 TP1 才是该笔 CRT 的目标。[↗](https://x.com/Keyshotvv/status/2123455130020593731) [↗](https://x.com/Keyshotvv/status/2124154531944759645) [↗](https://x.com/Keyshotvv/status/2124151450871931158)
+- **K3 可以是首笔，也可以是加仓。** 按上面的三根 K 模型，等 K2 走出强反转后，可在 K3 找首笔。12-03 有人追问是否一定要等到 K3 才能进，他还给出另一种做法：在 K2 阶段先尝试，预期这根 K 最终形成信号 K，等到 K3 再加仓。他没有给出固定加仓比例。[B 站 · 三根 K 的条件](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325827792304&comment_secondary_id=325909472992#reply325909472992) · [B 站 · K2 先试与 K3 加仓](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=321947615249&comment_secondary_id=325910166080#reply325910166080)
 
 - **看 5 分钟的前提是已经看过月线、周线、日线、4H、1H**（11-18）：被问到是不是把 5 分钟当决策周期，他这样回答。小级别只用来找进场点，不是用来定方向的；和他「先看日线找目标价，再考虑进场」「做日内也常看日线、周线」是一致的。[↗](https://x.com/Keyshotvv/status/2123013860659732921)
 - 纳指日内看 **1m / 5m**；波段看 **1H + 5M**。[↗](https://x.com/Keyshotvv/status/2031177611704152365)
 - 纳指开盘的答疑中，他用月、周、日线判断顺逆，认为这次顺势清扫可用 1M 找进场，小级别出现力度即可考虑。多周期看得互相矛盾时，他建议先移开 5M，只看 1H、4H、日线。[纳指开盘](https://www.bilibili.com/video/BV1MayWzyEYp/?comment_on=1&comment_root_id=324575646192&comment_secondary_id=324608229856#reply324608229856) · [日内观察范围](https://www.bilibili.com/video/BV1DuJ16aE9D/?comment_on=1&comment_root_id=317131811233&comment_secondary_id=320784764128#reply320784764128) · [多周期冲突](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=320649014928&comment_secondary_id=320649664896#reply320649664896)
 - 问到日内怎样观察均线密集时，他列的是 15M、1H 和日线；黄金复盘也有用周线均线空头排列定背景的例子。他把两个或三个周期如何搭配留给各自的交易模式。[均线密集](https://www.bilibili.com/video/BV1ZQWv6oEcb/?comment_on=1&comment_root_id=320120333457&comment_secondary_id=323916675024#reply323916675024) · [黄金周线背景](https://www.bilibili.com/video/BV1CJWw66E6z/?comment_on=1&comment_root_id=317012078161&comment_secondary_id=320655336448#reply320655336448) · [周期跨度](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318836788273&comment_secondary_id=322559062096#reply322559062096) · [周期数量](https://www.bilibili.com/video/BV1koxY6YEwq/?comment_on=1&comment_root_id=318836788273&comment_secondary_id=322623276608#reply322623276608)
+  - 有人举了 4H 配 15M、1H 配 5M 两种组合。他认为观察周期和进场周期可以按习惯搭配。[B 站 · 观察与入场周期](https://www.bilibili.com/video/BV1ZM1zzuEDe/?comment_on=1&comment_root_id=325824636128&comment_secondary_id=325909702880#reply325909702880)
+  - **不能隔夜的 prop firm（PF）账户。** 针对这种持仓限制，他认为观察 1H 和日线就够了，可以省去提问里说的周线分析。上文提到他本人看周线 CRT，语境是多周期回测。[YouTube · 不能隔夜的 PF 账户](https://www.youtube.com/watch?v=F-FY9SrDr8o&lc=UgzBSvmR4nsdTPe05Et4AaABAg.Ae00ynULx8eAe1ZCbchzeX)
 - 现在做国内商品时的参考周期：日线 → 1H → 15 分钟。[↗](https://x.com/Keyshotvv/status/2113301835675320800)
 - 1H 给信号，1 分钟只是为了找个好位置进场。[↗](https://x.com/Keyshotvv/status/2104745356147998848)
 - **不要在盘中做决定，一切等 K 线收盘**（例如等 5M、1H 收盘）。[↗](https://x.com/Keyshotvv/status/2110041074052034645) 复盘时可以快进 K 线，实盘价格实时跳动会严重干扰判断，所以要有等待和持仓的耐心。[↗](https://x.com/Keyshotvv/status/2112097571468611974) 判断关键低点是否被击穿也看 **日线收盘价**，他说这一点在黄金随机 K 线复盘系列里分量很重。[↗](https://x.com/Keyshotvv/status/2115087821715513497) 10-30 他再次强调：**交易级别的 K 线收盘后再做决定，盘中杜绝开仓**，收没收盘是完全不同的两种状态；波段交易者盯区间高低点，趋势交易者盯日线收盘价。[↗](https://x.com/Keyshotvv/status/2116147418991673740) 同日回复粉丝时也确认过「1H 收阴线就直接空」这类以收盘为准的做法。[↗](https://x.com/Keyshotvv/status/2115994291659288929)
@@ -316,6 +326,7 @@
 | 日线 / 4H 方向清楚吗？顺势还是逆势？ | `htfBias` |
 | 用的是哪个 setup？关键点位是什么？做 EQH / EQL 清扫时，确认了结构吗？若是等低，两次低点之间是否拉开？观察的是箱体的齐平边，还是整段通道的极值？ | `setup` `liquiditySweep` `pdArrays` |
 | 清扫之后有没有出现预期的反应（CHOCH / MSS / CISD）？等 K 线收盘了吗？是看到反应才进，还是提前挂单？ | 正文「交易中」 |
+| 若做 CRT，K1 有什么结构？K2 出现了什么反转反应？首笔是在 K2 尝试还是等到 K3？若有加仓，当时哪个周期的信号 K 已收盘？ | `setup` `pdArrays` 正文「交易中」 |
 | 若按嵌套模型进场，位移后的回调中有没有小级别二次清扫和信号 K？若回调挂单，挂单前如何确认清扫有效？止损与 DOL 各依据哪个级别？ | 正文「交易中」 `stop` |
 | 这是假突破还是在追真突破？ | `setup` `mistakes` |
 | 止损在结构位置上，还是为了盈亏比硬拉近的？ | `stop` |
