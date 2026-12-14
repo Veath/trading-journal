@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { collectSources, mergeSources, prepare, confirm, type Archive, type Source } from './discord.ts'
+import { collectSources, mergeSources, prepare, confirm, communityNoteGaps, type Archive, type Source } from './discord.ts'
 
 const source = (id: number, route: Source['route'] = 'posts'): Source => ({
   route, url: 'https://x.com/Keyshotvv/status/' + id, label: '2026-12-15',
@@ -11,6 +11,22 @@ const fresh = (): Archive => ({
   server: '101', threads: { posts: '201', replies: '202', bilibili: '203', youtube: '204' }, entries: {},
 })
 const draft = { topic: 'A', summary: '关注清扫后是否出现跟随。' }
+
+it('社区笔记独立核对原消息，汇总同楼追问，排除私密回执和未选用的内容', () => {
+  const state = fresh()
+  const url = 'https://discord.com/channels/100/14/301'
+  const message = 'https://discord.com/channels/101/204/501'
+  const entry = { route: 'faq' as const, url, label: '2026-12-14', ...draft }
+  state.entries = {
+    'discord:301:a': { ...entry, message },
+    'discord:301:b': { ...entry, batch: 'KS1' },
+    'discord:302': { ...entry, url: url + '2', topic: '-' },
+    'discord:303': { ...entry, url: url + '3', topic: undefined },
+    'x:1': { ...source(1), ...draft },
+  }
+  expect(communityNoteGaps(state, '[目标帖](' + message + ') [另一条](' + url + '2)')).toEqual([url])
+  expect(communityNoteGaps(state, '[原楼](' + url + ')')).toEqual([])
+})
 
 it('X 两页同一 ID 只进帖子，重复导入和补采提问不重发，迟到内容仍可补入', () => {
   const s = fresh()

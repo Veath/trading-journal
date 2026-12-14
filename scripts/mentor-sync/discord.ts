@@ -95,6 +95,18 @@ function line(e: Entry) {
   return e.summary + ' [' + e.label + '](<' + e.url + '>)'
 }
 
+// 只核对已选用的社区原楼，不把个人服务器的发送回执当成笔记来源。
+export function communityNoteGaps(s: Archive, markdown: string): string[] {
+  const indexed = new Set(Array.from(markdown.matchAll(/\]\((https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+)\)/g), m => m[1]))
+  const missing = new Set<string>()
+  for (const e of Object.values(s.entries)) {
+    if (Object.hasOwn(communityRoutes, e.route) && e.topic && e.topic !== '-' && !indexed.has(e.url)) {
+      missing.add(e.url)
+    }
+  }
+  return [...missing]
+}
+
 // 批次一经生成就冻结。即使下一轮同一主题又有新增，也不会改变尚未确认的正文或标记。
 export function prepare(s: Archive, review: Record<string, Review>, hints = duplicateHints(s.entries, s.community)) {
   const pending = new Map<string, string[]>()
@@ -212,9 +224,11 @@ export function syncDiscord(args: string[] = []) {
       const counts = topics.map((_, i) => published.filter(e => e.topic === 'ABCDEF'[i]).length)
       return { route, threadUrl: target(s, route), published: published.length, counts, updateDirectory: s.directories?.[route] }
     })
+    const sourcesFile = join(ROOT, 'notes/mentors/keyshotvv/sources.md')
+    const noteGaps = communityNoteGaps(s, existsSync(sourcesFile) ? readFileSync(sourcesFile, 'utf8') : '')
     write(stateFile, s)
     write(reviewFile, drafts)
-    write(join(dir, 'pending.json'), { totals, batches })
+    write(join(dir, 'pending.json'), { totals, batches, noteGaps })
     write(join(dir, 'index.md'), ['# Keyshotvv · 全部出处', '', ...entries.map(([, e]) =>
       '- ' + routes[e.route] + ' · ' + (e.topic === '-' ? '仅索引' : e.topic ? topics['ABCDEF'.indexOf(e.topic)] : '待整理') + ' · ' +
       (e.summary || '') + ' [' + e.label + '](' + e.url + ')')].join('\n') + '\n')
@@ -223,7 +237,8 @@ export function syncDiscord(args: string[] = []) {
       '，仅索引 ' + entries.filter(([, e]) => e.topic === '-').length)
     const updates = totals.filter(t => t.updateDirectory).length
     if (updates) console.log('待更新目录 ' + updates + ' 篇')
-    if (waiting.length || batches.length || updates) console.log('按导师 skill 处理 ' + dir + ' 下的 review.json 与 pending.json')
+    if (noteGaps.length) console.log('导师笔记待核对的社区来源 ' + noteGaps.length + ' 条，见 pending.json 的 noteGaps')
+    if (waiting.length || batches.length || updates || noteGaps.length) console.log('按导师 skill 处理 ' + dir + ' 下的 review.json 与 pending.json')
   } finally {
     unlinkSync(lock)
   }
