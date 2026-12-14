@@ -12,6 +12,16 @@ const fresh = (): Archive => ({
 })
 const draft = { topic: 'A', summary: '关注清扫后是否出现跟随。' }
 
+it('正文用中文主题标签，分类字母只用于内部归档', () => {
+  const names = ['流动性与结构', '入场与执行', '风险与出场', '方向、周期与品种', '复盘与心理', '工具与交流']
+  const s = fresh()
+  mergeSources(s, names.map((_, i) => source(i + 1)))
+  const review = Object.fromEntries(names.map((_, i) => ['x:' + (i + 1), { ...draft, topic: 'ABCDEF'[i] }]))
+  const batches = prepare(s, review)
+  expect(batches.map(b => b.body.split('\n')[0])).toEqual(names.map(name => '`' + name + '`　·　新增 1 条'))
+  expect(batches.map(b => b.body.endsWith(b.id))).toEqual(names.map(() => true))
+})
+
 it('社区笔记独立核对原消息，汇总同楼追问，排除私密回执和未选用的内容', () => {
   const state = fresh()
   const url = 'https://discord.com/channels/100/14/301'

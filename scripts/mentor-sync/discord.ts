@@ -155,8 +155,8 @@ export function prepare(s: Archive, review: Record<string, Review>, hints = dupl
   return Array.from(pending, ([id, keys]) => {
     const { route, topic } = s.entries[keys[0]]
     if (!s.threads[route]) throw Error('未配置目标帖：' + route)
-    const title = topic + '　' + topics['ABCDEF'.indexOf(topic!)]
-    const body = '### ' + title + '　·　新增 ' + keys.length + ' 条\n' +
+    const title = topics['ABCDEF'.indexOf(topic!)]
+    const body = '`' + title + '`　·　新增 ' + keys.length + ' 条\n' +
       keys.map(key => line(s.entries[key])).join('\n\n') + '\n-# ' + id
     return { id, thread: s.threads[route], threadUrl: target(s, route), route, keys, body }
   })
