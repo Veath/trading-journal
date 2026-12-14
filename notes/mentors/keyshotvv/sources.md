@@ -1,8 +1,8 @@
 # 原帖索引（2026）
 
-截至 2026-12-02，已从 [@Keyshotvv](https://x.com/Keyshotvv) 的两页去重采集 1787 条。其中「帖子」页 585 条（2026-02-02 起），「回复」页 1202 条（2026-02-06 起）。两页都有的条目计入「帖子」页。
+截至 2026-12-14，已从 [@Keyshotvv](https://x.com/Keyshotvv) 的两页去重采集 2013 条。其中「帖子」页 649 条（2026-02-02 起），「回复」页 1364 条（2026-02-06 起）。两页都有的条目计入「帖子」页。
 
-- 原创推文多为交易记录、复盘和长帖观点，是提炼的主要来源；回复中有 324 条正文达到 20 个字符，其余多为短回复
+- 原创推文多为交易记录、复盘和长帖观点，是提炼的主要来源；回复中有 377 条正文达到 20 个字符，其余多为短回复
 - 2026 年 1 月和 6–8 月几乎没有内容
 - 回复首次采集于 2026-10-27；2026-10-28 补采回复，并首次采集「帖子」页（之前只采了回复页，漏掉了全部原创推文）。被截断的 25 条长帖已打开原帖补全
 - X 时间线可能没有显示全部历史内容
@@ -363,6 +363,25 @@
 | 12-02 | 结构与止损 | 区分等待趋势线跌破的 NQ 计划与在缺口用 15M 信号 K 提前试空的案例 [↗](https://x.com/Keyshotvv/status/2127984661397987551) [↗](https://x.com/Keyshotvv/status/2127987485167046961) |
 | 12-02 | 品种 | 暂停交易日经，原因是交易单位小，建仓需要分多次执行 [↗](https://x.com/Keyshotvv/status/2128061111056703837) |
 | 12-02 | 教学 | 发布 CRT 专题视频，原推文附视频入口 [↗](https://x.com/Keyshotvv/status/2127949955319128458) |
+| 12-03 | 方向 | GBPJPY 的周线清扫与市场预期，以及黄金按小级别顺势的条件 [↗](https://x.com/Keyshotvv/status/2128288651704758499) [↗](https://x.com/Keyshotvv/status/2128506300137177327) [↗](https://x.com/Keyshotvv/status/2128517699819200914) [↗](https://x.com/Keyshotvv/status/2128518049779380612) |
+| 12-03 | 模型演变 | 从 OTE 内预挂最后一个 FVG，转向先看清扫后的拒绝，再等位移、回调和小级别二次清扫 [↗](https://x.com/Keyshotvv/status/2128330150517620967) [↗](https://x.com/Keyshotvv/status/2130226187603685497) |
+| 12-03 | 回调挂单 | 确认清扫有效后仍可在回调中挂单，另有日线信号 K 中点和 GBPJPY 的实例 [↗](https://x.com/Keyshotvv/status/2128339666244133368) [↗](https://x.com/Keyshotvv/status/2129768773595050139) [↗](https://x.com/Keyshotvv/status/2130222669899730963) |
+| 12-03 | 策略验证 | 继续谈 prop firm 对验证个人交易逻辑的限制 [↗](https://x.com/Keyshotvv/status/2128504881954836611) |
+| 12-04 | 进场 | 15M 信号 K 与 5M IFVG 的两种执行方法，FVG 的选择和位置 [↗](https://x.com/Keyshotvv/status/2128739483332018451) [↗](https://x.com/Keyshotvv/status/2128877444073668808) [↗](https://x.com/Keyshotvv/status/2130496261178659065) |
+| 12-04 | 时段 | 周二至周四主要等欧盘，周一开盘和周五另看机会 [↗](https://x.com/Keyshotvv/status/2128751049712480405) [↗](https://x.com/Keyshotvv/status/2131426937549803944) |
+| 12-04 | 调整计划 | NVDA 多单止损后按 NQ 自身信号做空，依据 50% 回撤位的跟随调整 DOL [↗](https://x.com/Keyshotvv/status/2128753781685006760) |
+| 12-04 | 止损与保本 | 关键点位清扫决定止损依据，波段与日内移动止损的习惯有别 [↗](https://x.com/Keyshotvv/status/2128760080246190396) [↗](https://x.com/Keyshotvv/status/2128848027586888145) [↗](https://x.com/Keyshotvv/status/2130949651260145774) [↗](https://x.com/Keyshotvv/status/2130649708830118197) |
+| 12-04 | 分散风险 | 按资产属性判断持仓是否集中，品种间相关性会变化 [↗](https://x.com/Keyshotvv/status/2128847783826460709) |
+| 12-04 | 交易提醒 | 机器人在清扫后提醒，他再看盘筛选。12-05 回顾同时收到多个做空信号后选了 BTC 与 ETH [↗](https://x.com/Keyshotvv/status/2128877780658196730) [↗](https://x.com/Keyshotvv/status/2129065000748908926) |
+| 12-07 | CRT | 12-08 自述只看周线 CRT，早前曾用 ES 日线 CRT 低点作目标参考 [↗](https://x.com/Keyshotvv/status/2129787398288748658) [↗](https://x.com/Keyshotvv/status/2130307783312695304) [↗](https://x.com/Keyshotvv/status/2128478695463735621) |
+| 12-07 | 原油 | 周一开盘的原油 IFVG 案例以 1H 摆动点为 DOL，他特别限定了开盘时段 [↗](https://x.com/Keyshotvv/status/2129834546392891638) [↗](https://x.com/Keyshotvv/status/2129851005764579629) |
+| 12-07 | 学习方法 | 评价一种方法时看自己能否使用，收益空间还取决于行情 [↗](https://x.com/Keyshotvv/status/2129920395247837205) [↗](https://x.com/Keyshotvv/status/2130507578841153862) |
+| 12-08 | 持仓 | 持仓后横盘与 V-Shape 案例中 IFVG 被穿过时，检查原逻辑和止损 [↗](https://x.com/Keyshotvv/status/2129973478937997482) [↗](https://x.com/Keyshotvv/status/2129850944947192240) |
+| 12-08 | 原油 | 原油 15M 空单的背景包括日线 EMA20 附近的看跌信号和回撤清扫 Order Block，次日记录移动止损离场 [↗](https://x.com/Keyshotvv/status/2130311268280193392) [↗](https://x.com/Keyshotvv/status/2130317292324188527) [↗](https://x.com/Keyshotvv/status/2130528549425778937) |
+| 12-09 | 趋势持仓 | NVDA、AMD 的持仓练习与财报、FOMC 前在日线低点挂单止盈的答疑 [↗](https://x.com/Keyshotvv/status/2130670502700339690) [↗](https://x.com/Keyshotvv/status/2130787511760978299) [↗](https://x.com/Keyshotvv/status/2130788619665477733) |
+| 12-10 | 下单纪律 | 手机按比例选仓位容易超出止损预算，记录手误与以损定仓的对照 [↗](https://x.com/Keyshotvv/status/2130867014382338146) [↗](https://x.com/Keyshotvv/status/2130876936687951902) |
+| 12-10 | 目标周期 | 日内和波段的 DOL 选择，USD/CAD 浮盈 +7R 后止损的复盘 [↗](https://x.com/Keyshotvv/status/2130938108401320071) [↗](https://x.com/Keyshotvv/status/2130941793051218285) [↗](https://x.com/Keyshotvv/status/2130946886702137380) |
+| 12-11 | 复盘与情绪 | 录下随机 K 线回放检查交易信号，用实盘日志追踪情绪如何改变执行 [↗](https://x.com/Keyshotvv/status/2131275350957244899) [↗](https://x.com/Keyshotvv/status/2131603184745578909) |
 
 ## B 站视频评论答疑
 
