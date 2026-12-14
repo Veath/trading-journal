@@ -193,7 +193,7 @@ pnpm trade:sync --fxcm <交易日志ID> --ticket <票号> --write # 确认预览
 - 「导师怎么看这个行情」+ 日线 / 4H / 进场周期截图：按他的流程做情景分析（看不到实时行情，需要你提供图）
 - 「更新导师资料」：见下一节
 
-导师资料全部为转述，附原帖链接；导师不以他本人身份发言，也不提供投资建议。
+公开导师笔记使用转述，附原帖链接；导师不以他本人身份发言，也不提供投资建议。
 
 ## 更新导师资料
 
@@ -204,6 +204,6 @@ pnpm trade:sync --fxcm <交易日志ID> --ticket <票号> --write # 确认预览
 3. `pnpm mentor:ingest`：读取「下载」目录中帖子、回复（以及补采提问）各自最新的采集文件，去重后合并到 `data/mentors/keyshotvv/posts.json`，生成 `digest-*.md` 待提炼清单
 4. 对助手说「更新导师资料」时，助手还会检查 B 站、YouTube 视频答疑及导师社区的六个频道，核对跨平台重复内容，更新索引并按主题[增量同步到 Discord](docs/DISCORD.md#导师资料增量同步)。六个免费频道的有效分享会同步补入[导师画像](notes/mentors/keyshotvv/00-profile.md)、[交易规则](notes/mentors/keyshotvv/01-rules.md)、[心态与成长](notes/mentors/keyshotvv/02-mindset.md)及[来源索引](notes/mentors/keyshotvv/sources.md)。公开笔记只保留转述和来源直链。单独运行入库命令只整理本地数据，发布由助手在更新流程中通过已登录的 Discord 完成。
 
-回复会同时记下被回复的那条推文（通常是粉丝的提问），方便理解简短的回答；已有的回复可以用 `pnpm mentor:collect --questions 2026-11-13 --until 2026-11-16` 补采。
+回复会同时记下被回复的那条推文（通常是粉丝的提问），方便理解简短的回答；已有的回复可以用 `pnpm mentor:collect --questions 2026-11-13 --until 2026-11-16` 补采。补采按原帖 ID 和时间核对，覆盖纯图及链接卡片。已核对的图片或视频可在本机 `data/mentors/keyshotvv/media-notes.json` 通过 `x:帖子ID` 关联 `url` 和 `note`。私密阅读稿单独显示整理者的媒体说明，原帖文字保持原样。
 
-原文和提问只保存在本地的 `data/`（不提交）；仓库里只有转述和原帖链接。第一次运行时没有本地数据，会从今年 1 月 1 日开始采集。
+原始快照只保存在本地 `data/`（不提交）。私密阅读稿和 Veath TJ 的私密论坛保留原话及去标识的上文，区分导师本人、社区整理和助手概括。公开仓库只收录转述和公开来源。第一次运行时没有本地数据，会从今年 1 月 1 日开始采集。

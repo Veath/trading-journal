@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** 他回复的那条推文（通常是粉丝的提问）。原文只存在 data/，笔记里只转述大意、不写提问者 */
+/** 他回复的那条推文（通常是粉丝的提问）。身份只留在 data/，私密归档保留去标识上文，公开笔记只转述大意 */
 export interface ReplyTo {
   handle: string
   text: string
@@ -30,7 +30,7 @@ export interface Store {
 }
 
 export const ROOT = join(import.meta.dirname, '../..')
-/** 原文只保存在本地（data/ 已加入 .gitignore），仓库里只放转述 + 链接 */
+/** 原始快照只保存在本地（data/ 已加入 .gitignore），仓库里只放转述 + 链接 */
 export const dataDir = (handle: string) => join(ROOT, 'data/mentors', handle.toLowerCase())
 
 export function parseArgs(argv: string[]): { handle: string; rest: string[]; flags: Record<string, string> } {
@@ -68,7 +68,7 @@ const KEYWORDS =
 
 /** 需要补 replyTo 的回复：在 [from, to) 时间范围内、还没查过的 */
 export function needsReplyTo(p: Post, from: string, to: string): boolean {
-  return p.source === 'replies' && p.replyTo === undefined && p.text.length > 0 && p.date >= from && p.date < to
+  return p.source === 'replies' && p.replyTo === undefined && p.date >= from && p.date < to
 }
 
 export function isSubstantive(p: Post, minLength = 20): boolean {

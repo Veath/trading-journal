@@ -13,7 +13,7 @@ const iso = (d: string) => new Date(d).toISOString()
 const backfill = flags.questions
   ? store.posts
       .filter((p) => needsReplyTo(p, iso(flags.questions), flags.until ? iso(flags.until) : '9999'))
-      .map((p) => ({ id: p.id, head: p.text.slice(0, 20) }))
+      .map((p) => ({ id: p.id, date: p.date }))
   : []
 if (flags.questions && !backfill.length) {
   console.log('该时间范围内没有需要补提问的回复')
@@ -40,7 +40,7 @@ if (backfill.length) {
   console.log(`
 下一步：
   1. 在已登录的浏览器打开 https://x.com/${handle}/with_replies
-  2. 打开开发者工具控制台，粘贴并回车，脚本会逐条打开原帖（约每条 1–2 秒）
+  2. 在同一个页面运行脚本，逐条核对原帖，遇到限流时暂停并保留已采结果
   3. 下载的 ${handle.toLowerCase()}-questions-YYYY-MM-DD.json 保存到「下载」目录后，运行 pnpm mentor:ingest`)
   process.exit(0)
 }

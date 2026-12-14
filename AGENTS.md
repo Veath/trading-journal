@@ -72,13 +72,14 @@ pnpm mentor:discord  # 核对 Keyshotvv 的 X 和两站视频回复，整理本�
 
 ## 导师 skill 与同步
 
+- 补采时最多使用 5 个工作标签页，其中 X 最多 2 个。优先复用一个 X 页面串行读取，第二个用于人工核对。碰到限流立即暂停，连续加载失败时也保存进度，恢复后从未完成项继续。不要关闭用户自己打开的标签页。
 - `.claude/skills/keyshot-mentor/`：以 `notes/mentors/keyshotvv/` 的规则为标准点评日志、分析行情、布置练习、更新导师资料。具体流程以 SKILL.md 为准。
-- 导师笔记只保存转述和真实原帖链接。X 以 `data/mentors/*/posts.json` 或 digest 为准，视频以已核实的评论快照为准，Discord 以 Keyshotvv 交易之家免费频道里核实过的原消息为准。区分导师本人发言和社区整理，不编造观点。
+- 公开导师笔记（`notes/`）只保存转述和真实原帖链接。私密资料库和 Veath TJ 私密 Discord 采用原话优先，逐条保留已核实的正文、上文、日期、出处及变化。原话、提问、社区整理和助手解读必须分开。缺文、缺图、缺上文或存疑时明确标记，不从摘要还原。X 以 `data/mentors/*/posts.json` 或 digest 为准，视频以已核实的评论快照为准，Discord 以 Keyshotvv 交易之家免费频道里核实过的原消息为准。区分导师本人发言和社区整理，不编造观点。
 - 不以第一人称冒充被引用的交易员。
 - 同步流程：`pnpm mentor:collect` → 用户在已登录 X 的浏览器的「帖子」页（`x.com/<handle>`）和「回复」页（`/with_replies`）分别运行脚本并下载 JSON（两页内容不重叠，只采回复页会漏掉全部原创推文） → `pnpm mentor:ingest` → 按 skill 的「更新导师资料」提炼，并在 `00-profile.md` 的「更新记录」追加一行。
-- `scripts/mentor-sync/`：`collector.js` 是浏览器端模板（`__HANDLE__` 等占位符由 `collect.ts` 替换），依赖 X 的 DOM（`article[data-testid="tweet"]`、`time`、`tweetText`）；采集为 0 条时优先检查这些选择器。长帖在时间线上会被截断（`tweet-text-show-more-link`），脚本滚动结束后会用 `history.pushState` 站内跳到原帖页按开头文字匹配补全，失败的仍记为 `truncated`。「回复」页的每条回复会记下被回复的推文 `replyTo`（取对话串里紧挨着的上一个 cell，没显示的同样跳原帖页取；`undefined` = 没查过，`null` = 没找到）；`pnpm mentor:collect --questions <起始日期> [--until <日期>]` 生成补采脚本，只给已有的、没查过的回复补 `replyTo`，下载 `<handle>-questions-YYYY-MM-DD.json`。digest 里回复上方的「问：」是别人的提问，只用来理解语境：原文和提问者只留在 `data/`，笔记里转述大意、不写提问者账号。`store.ts` 存储与 `nextSince`，`ingest.ts` 合并、去重并生成 `digest-YYYYMMDD-HHMM.md`。
+- `scripts/mentor-sync/`：`collector.js` 是浏览器端模板（`__HANDLE__` 等占位符由 `collect.ts` 替换），依赖 X 的 DOM（`article[data-testid="tweet"]`、`time`、`tweetText`）；采集为 0 条时优先检查这些选择器。长帖在时间线上会被截断（`tweet-text-show-more-link`），脚本滚动结束后会用 `history.pushState` 站内跳到原帖页按作者、帖子 ID 和发帖时间匹配补全，失败的仍记为 `truncated`。「回复」页的每条回复会记下被回复的推文 `replyTo`（取对话串里紧挨着的上一个 cell，没显示的同样跳原帖页取；`undefined` = 没查过，`null` = 没找到）；`pnpm mentor:collect --questions <起始日期> [--until <日期>]` 生成补采脚本，给未记录直接上文的回复补 `replyTo`，包括纯图和卡片，已有明确不可见记录的除外，下载 `<handle>-questions-YYYY-MM-DD.json`。digest 里回复上方的「问：」是别人的提问，只用来理解语境：带身份的原始快照仅留在 `data/`，私密社区展示去除账号和联系方式的上文与原答，公开笔记仅转述大意。`store.ts` 存储与 `nextSince`，`ingest.ts` 合并、去重并生成 `digest-YYYYMMDD-HHMM.md`。
 - 用户已授权：说「更新导师资料」时，由 AI 用浏览器工具完成采集 + 下载 + 同步全流程，下载采集脚本生成的 `<handle>-posts/replies/questions-YYYY-MM-DD.json` 不需要再询问。授权只覆盖这类采集结果文件，下载其他文件仍要先问。
-- 每次「更新导师资料」都要按 [Keyshot 导师 skill 任务四](.claude/skills/keyshot-mentor/SKILL.md) 检查 X 帖子、回复、B 站和 YouTube 视频评论及 Keyshotvv 交易之家六个已授权频道。提炼后自动执行 [Discord 增量同步](docs/DISCORD.md#导师资料增量同步)。用户已授权将新增转述和真实出处写入 Veath TJ 三个私密论坛的 13 个既有主题帖并维护目录。只发正文，不发附件。导师社区仅作只读来源。用户已确认每次更新都可将六个免费公开频道的有效内容转述和来源直链补入 `notes/mentors/keyshotvv/` 的现有四份笔记，无需重复询问。不得将用户私密服务器链接、账号、指纹、队列和回执写入公开笔记。不要改个人交易规则或日志。不采集 VIP、付款、返佣和其他成员发言。X 零新增也要检查视频、社区和未完成批次。按来源 ID、内容和语境去重，回读后才确认。无新增不发消息。不要把更新请求变成定时采集。
+- 每次「更新导师资料」都要按 [Keyshot 导师 skill 任务四](.claude/skills/keyshot-mentor/SKILL.md) 检查 X 帖子、回复、B 站和 YouTube 视频评论及 Keyshotvv 交易之家六个已授权频道。提炼后自动执行 [Discord 增量同步](docs/DISCORD.md#导师资料增量同步)。用户已授权将核实的原话、去标识上文、整理要点和真实出处写入 Veath TJ 三个私密论坛的 13 个既有主题帖并维护目录。涉及「交易心得摘录」时同步维护本机 `data/trading-excerpts/` 和该私密论坛的对应原帖，优先引用已有归档，保留原帖地址。只发正文，不发附件。导师社区仅作只读来源。用户已确认每次更新都可将六个免费公开频道的有效内容转述和来源直链补入 `notes/mentors/keyshotvv/` 的现有四份笔记，无需重复询问。不得将用户私密服务器链接、账号、指纹、队列和回执写入公开笔记。不要改个人交易规则或日志。不采集 VIP、付款、返佣和其他成员发言。X 零新增也要检查视频、社区和未完成批次。按来源 ID、内容版本和语境去重，以 `originals-pending.json` 为原话队列，回读后才确认。无新增不发消息。不要把更新请求变成定时采集。
 
 ## 币安成交同步
 

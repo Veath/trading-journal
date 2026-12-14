@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { acceptPages, loadOriginals, planOriginals, readingCopy, privateReader, labels as topics, type History, type Page } from './originals.ts'
 import { dataDir, loadStore, ROOT } from './store.ts'
 import {
   communityKey, communityRoutes, communitySources, duplicateHints, fingerprint,
@@ -10,15 +11,15 @@ import {
 
 const core = { posts: 'X 帖子', replies: 'X 回复', bilibili: 'B 站答疑', youtube: 'YouTube 答疑' }
 const routes = { ...core, ...communityRoutes }
-const topics = ['流动性与结构', '入场与执行', '风险与出场', '方向、周期与品种', '复盘与心理', '工具与交流']
 type Route = keyof typeof routes
 export interface Source extends Evidence { route: Route; url: string; label: string }
-interface Review { topic: string; summary: string; addsContext?: boolean }
-type Entry = Source & Partial<Review> & { batch?: string; message?: string; relatedThreads?: CommunityRoute[] }
+interface Review { tag?: string; duplicateOf?: string; topic: string; summary: string; addsContext?: boolean }
+type Entry = Source & Partial<Review> & { captureDate?: string; batch?: string; message?: string; relatedThreads?: CommunityRoute[] }
 export interface Archive {
   server: string
   threads: Record<keyof typeof core, string> & Partial<Record<CommunityRoute, string>>
   community?: CommunityConfig
+  originalPages?: number
   entries: Record<string, Entry>
   // 正文发布后若目录更新中断，下轮只补目录。
   directories?: Partial<Record<Route, string>>
@@ -108,11 +109,11 @@ export function communityNoteGaps(s: Archive, markdown: string): string[] {
 }
 
 // 批次一经生成就冻结。即使下一轮同一主题又有新增，也不会改变尚未确认的正文或标记。
-export function prepare(s: Archive, review: Record<string, Review>, hints = duplicateHints(s.entries, s.community)) {
+export function prepare(s: Archive, review: Record<string, Review>, hints = duplicateHints(s.entries, s.community), legacy = true) {
   const pending = new Map<string, string[]>()
   const groups = new Map<string, string[]>()
   for (const [key, e] of Object.entries(s.entries)) {
-    if (e.message || e.topic === '-') continue
+    if (e.message || e.topic === '-' || (e.topic && !e.batch)) continue
     if (e.batch) {
       if (!pending.has(e.batch)) pending.set(e.batch, [])
       pending.get(e.batch)!.push(key)
@@ -123,10 +124,19 @@ export function prepare(s: Archive, review: Record<string, Review>, hints = dupl
     if (hints[key] && r.topic !== '-' && r.addsContext !== true) continue
     if (!/^[A-F-]$/.test(r.topic) || !r.summary?.trim() || /[@＠<>\r\n]|https?:|discord\.gg|\]\(/i.test(r.summary))
       throw Error(key + ' 需要主题 A–F 或 -，以及一行不含账号、链接的转述')
+    if (r.tag) {
+      if (r.tag.length > 30 || /[@＠<>\r\n`]|https?:|discord\.gg/i.test(r.tag)) throw Error('标签仅限简短文字')
+      e.tag = r.tag
+    }
+    if (r.duplicateOf) {
+      if (r.topic !== '-' || !Object.hasOwn(s.entries, r.duplicateOf) || r.duplicateOf === key || s.entries[r.duplicateOf].duplicateOf)
+        throw Error('重复项需指向其他已核来源 ' + key)
+      e.duplicateOf = r.duplicateOf
+    }
     e.topic = r.topic
     e.summary = r.summary.trim()
     if (r.addsContext === true) e.addsContext = true
-    if (e.topic === '-') continue
+    if (!legacy || e.topic === '-') continue
     const group = e.route + ':' + e.topic
     if (!groups.has(group)) groups.set(group, [])
     groups.get(group)!.push(key)
@@ -200,17 +210,55 @@ export function syncDiscord(args: string[] = []) {
       if (!s.community) throw Error('缺少社区基线，禁止重发')
       mergeSources(s, communitySources(s.community, JSON.parse(readFileSync(inbox, 'utf8'))))
     }
-    if (args[0] === '--directory' && args.length === 3) {
+    const originalFile = join(dir, 'originals-pending.json')
+    const historyFile = join(dir, 'originals-history.json')
+    const communityFile = join(dir, 'community-originals.json')
+    let history: History = existsSync(historyFile) ? JSON.parse(readFileSync(historyFile, 'utf8')) : {}
+    const pages: Page[] = existsSync(originalFile) ? JSON.parse(readFileSync(originalFile, 'utf8')).batches : []
+    const oldCount = Object.keys(history).length
+    if (s.originalPages && oldCount < s.originalPages) throw Error('原话回执缺失，请先恢复本机备份，禁止批量重发')
+    if (args[0] === '--originals' && args.length === 2) {
+      const receipts = JSON.parse(readFileSync(args[1], 'utf8'))
+      history = acceptPages(s, pages, history, receipts)
+    } else if (args[0] === '--directory' && args.length === 3) {
       const route = args[1] as Route
       if (s.directories?.[route] !== args[2]) throw Error('目录版本已变更，请重新核对该帖')
       delete s.directories[route]
     } else if (args.length) {
-      if (args[0] !== '--confirm' || args.length !== 3) throw Error('用法：pnpm mentor:discord [--confirm 批次 消息链接 | --directory 来源 最新消息链接]')
+      if (args[0] !== '--confirm' || args.length !== 3) throw Error('用法：pnpm mentor:discord [--originals 回执文件 | --confirm 批次 消息链接 | --directory 来源 最新消息链接]')
       confirm(s, args[1], args[2])
     }
     const review = existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'utf8')) : {}
     const hints = duplicateHints(s.entries, s.community)
-    const batches = prepare(s, review, hints)
+    // 保留历史摘要回执，迁移后仅向原文队列投递。已生成但尚未发送的旧摘要仍可核对。
+    const batches = prepare(s, review, hints, false)
+    const originals = loadOriginals(s, dataDir('Keyshotvv'), loadStore('Keyshotvv').posts,
+      existsSync(communityFile) ? JSON.parse(readFileSync(communityFile, 'utf8')) : [])
+    const remaining = pages.filter(b => !history[b.id])
+    const plan = planOriginals(s, originals, history, remaining)
+    const seen = new Set(Object.values(history).flatMap(h => h.keys))
+    const queued = new Set(plan.batches.flatMap(b => b.keys))
+    for (const h of Object.values(history).slice(s.originalPages ?? oldCount)) {
+      s.directories ??= {}
+      s.directories[h.route] = h.link
+    }
+    s.originalPages = Object.keys(history).length
+    for (const h of Object.values(history)) for (const key of h.keys) {
+      const e = s.entries[key]
+      if (e && !e.message && e.topic !== '-' && !queued.has(key)) e.message = h.link
+    }
+    write(historyFile, history)
+    write(stateFile, s)
+    write(originalFile, plan)
+    write(join(dir, 'originals.md'), readingCopy(s, originals, history, routes))
+    write(join(dir, 'originals.html'), privateReader(s, originals, history, routes))
+    const noText = Object.values(originals).filter(a => !a.text)
+    const missingContext = Object.entries(originals).filter(([key, a]) => s.entries[key].route === 'replies' && !a.context)
+    const mediaOnly = missingContext.filter(([, a]) => a.contextMedia).length
+    console.log(`无正文文字 ${noText.length} 条（已补媒体说明 ${noText.filter(a => a.mediaNote).length} 条）`)
+    console.log(`X 回复缺上文文字 ${missingContext.length} 条（仅媒体 ${mediaOnly} 条，未取得上文 ${missingContext.length - mediaOnly} 条）`)
+    console.log('私密原文库 ' + Object.keys(originals).length + ' 条，缺原文或待分类 ' + plan.gaps.length +
+      ' 条，原话待回读 ' + plan.batches.length + ' 页，有回执的来源 ' + seen.size + ' 条')
     const entries = Object.entries(s.entries)
     const waiting = entries.filter(([, e]) => !e.topic)
     const drafts = Object.fromEntries(waiting.map(([key, e]) => [key, {
@@ -226,19 +274,18 @@ export function syncDiscord(args: string[] = []) {
     })
     const sourcesFile = join(ROOT, 'notes/mentors/keyshotvv/sources.md')
     const noteGaps = communityNoteGaps(s, existsSync(sourcesFile) ? readFileSync(sourcesFile, 'utf8') : '')
-    write(stateFile, s)
     write(reviewFile, drafts)
     write(join(dir, 'pending.json'), { totals, batches, noteGaps })
     write(join(dir, 'index.md'), ['# Keyshotvv · 全部出处', '', ...entries.map(([, e]) =>
-      '- ' + routes[e.route] + ' · ' + (e.topic === '-' ? '仅索引' : e.topic ? topics['ABCDEF'.indexOf(e.topic)] : '待整理') + ' · ' +
+      '- ' + routes[e.route] + ' · ' + (e.topic === '-' ? '补充归档' : e.topic ? topics['ABCDEF'.indexOf(e.topic)] : '待整理') + ' · ' +
       (e.summary || '') + ' [' + e.label + '](' + e.url + ')')].join('\n') + '\n')
     console.log('Keyshotvv Discord：新增 ' + (entries.length - before) + '，待转述 ' + waiting.length +
-      '，待回读确认 ' + batches.length + ' 批，已发布 ' + entries.filter(([, e]) => e.message).length +
-      '，仅索引 ' + entries.filter(([, e]) => e.topic === '-').length)
+      '，待回读确认 ' + batches.length + ' 批，含主题摘要 ' + entries.filter(([, e]) => e.message).length +
+      '，未选作摘要 ' + entries.filter(([, e]) => e.topic === '-').length)
     const updates = totals.filter(t => t.updateDirectory).length
     if (updates) console.log('待更新目录 ' + updates + ' 篇')
     if (noteGaps.length) console.log('导师笔记待核对的社区来源 ' + noteGaps.length + ' 条，见 pending.json 的 noteGaps')
-    if (waiting.length || batches.length || updates || noteGaps.length) console.log('按导师 skill 处理 ' + dir + ' 下的 review.json 与 pending.json')
+    if (waiting.length || batches.length || plan.batches.length || plan.gaps.length || updates || noteGaps.length) console.log('按导师 skill 处理 ' + dir + ' 下的 review.json、originals-pending.json 与 pending.json')
   } finally {
     unlinkSync(lock)
   }

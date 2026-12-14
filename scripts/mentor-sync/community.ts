@@ -1,4 +1,4 @@
-// 只使用社区可见消息的链接与文本指纹。浏览器按导师 skill 核对作者，不保存原文、用户名或登录信息。
+// 只使用社区可见消息的链接与文本指纹。作者与原文在本机私密阅读稿中单独核对，不混入公开笔记。
 export const communityRoutes = {
   principles: '交易理念', reflections: '交易随想', evolution: '交易体系演变',
   faq: '常见问题答疑', discussion: '社区精选答疑',

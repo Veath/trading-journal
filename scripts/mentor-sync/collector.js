@@ -8,7 +8,7 @@
   const HANDLE = '__HANDLE__'
   const SINCE = '__SINCE__' // 只收集该时间（ISO）之后的内容
   const DOWNLOAD = __DOWNLOAD__
-  const BACKFILL = __BACKFILL__ // [{ id, head }]：需要补 replyTo 的已有回复
+  const BACKFILL = __BACKFILL__ // [{ id, date }]：需要补 replyTo 的已有回复
   const SOURCE = BACKFILL.length ? 'questions' : /\/with_replies\/?$/.test(location.pathname) ? 'replies' : 'posts'
   const MAX_IDLE = 12 // 连续多少轮没有新增范围内内容就停止（时间线不严格按时间排序）
   const posts = {}
@@ -20,11 +20,21 @@
   const authorOf = (art) => (art.querySelector('[data-testid="User-Name"] a')?.getAttribute('href') ?? '').slice(1)
   const textOf = (art) => art.querySelector('[data-testid="tweetText"]')?.innerText ?? ''
   // 对话串里，被回复的推文在紧挨着的上一个 cell；中间隔了分隔 cell 就说明上面没有显示被回复的推文
-  const parentOf = (art) => {
+  const parentOf = (art, detail = false) => {
     const prev = art.closest('[data-testid="cellInnerDiv"]')?.previousElementSibling
     const pa = prev?.querySelector('article[data-testid="tweet"]')
     const m = pa && statusOf(pa)
-    if (!m) return null
+    if (!m || pa.querySelector('[data-testid="tweet-text-show-more-link"]')) return null
+    // X 可能先显示更上层的原帖，再插入已删除或停用的提示。时间线上疑似自引要进详情核对。
+    const self = m[1].toLowerCase() === HANDLE.toLowerCase()
+    if (self && !detail) return null
+    const parentDate = pa.querySelector('time')?.getAttribute('datetime')
+    const replyDate = art.querySelector('time')?.getAttribute('datetime')
+    if (!parentDate || !replyDate || parentDate >= replyDate) return null
+    if (detail) {
+      const mentions = (document.title || '').match(/["“]((?:\s*@[\w]+)+)/)?.[1]?.toLowerCase().split(/\s+/)
+      if (mentions && !mentions.includes('@' + m[1].toLowerCase())) return null
+    }
     return {
       handle: m[1],
       text: textOf(pa),
@@ -60,6 +70,11 @@
   // 页面之前滚动过时高度不会再增长，只有到底了高度还不变才算加载不出新内容
   const atBottom = () => window.innerHeight + window.scrollY >= document.body.scrollHeight - 200
 
+  let paused = false
+  const limited = () => /rate limit exceeded|you are rate limited|超出请求限制|超过了请求限制|超出频率限制|达到速率限制/i.test(
+    [document.querySelector('[role="alert"]')?.innerText, document.querySelector('main')?.innerText].join('\n'),
+  )
+
   if (!BACKFILL.length) {
     window.scrollTo(0, 0)
     let idle = 0
@@ -67,6 +82,7 @@
     let lastHeight = 0
     let stuck = 0
     while (idle < MAX_IDLE && stuck < 6) {
+      if (limited()) { paused = true; break }
       collect()
       window.scrollBy(0, 2500)
       await sleep(1800)
@@ -79,45 +95,66 @@
     }
     collect()
   } else {
-    for (const { id, head } of BACKFILL) posts[id] = { id, head, replyTo: null, needsParent: true }
+    for (const { id, date } of BACKFILL) posts[id] = { id, date, replyTo: null, needsParent: true }
   }
 
   // 站内跳到原帖页（不刷新页面，脚本继续运行）：补全长帖的全文、补回复的 replyTo，最后回到时间线。
-  // 原帖页的时间链接格式不固定，按作者 + 开头文字找到他那条；时间线上那条带「显示更多」，不会被误认
+  // 相同短答、纯图和卡片无法按文字唯一定位。详情页用时间链接的 ID 和发帖时间核实。
   const go = (path) => {
     history.pushState({}, '', path)
     dispatchEvent(new PopStateEvent('popstate', { state: {} }))
   }
   const startPath = location.pathname
   for (const p of Object.values(posts)) {
-    if (SOURCE === 'replies' && !p.replyTo && p.text) p.needsParent = true
+    if (SOURCE === 'replies' && !p.replyTo) p.needsParent = true
   }
   const pending = Object.values(posts).filter((p) => (p.truncated && p.text) || p.needsParent)
+  let failedPages = 0
   for (const [i, p] of pending.entries()) {
+    if (paused) break
+    if (i) await sleep(9000)
+    if (limited()) { paused = true; break }
     go(`/${HANDLE}/status/${p.id}`)
-    const head = (p.head ?? p.text).slice(0, 20)
+    let loaded = false
     for (let t = 0; t < 20; t++) {
       await sleep(500)
-      const art = [...document.querySelectorAll('article[data-testid="tweet"]')].find(
-        (a) => authorOf(a).toLowerCase() === HANDLE.toLowerCase() && textOf(a).startsWith(head),
+      if (limited()) { paused = true; break }
+      const locate = () => [...document.querySelectorAll('article[data-testid="tweet"]')].find(
+        (a) => authorOf(a).toLowerCase() === HANDLE.toLowerCase() && statusOf(a)?.[2] === p.id &&
+          a.querySelector('time')?.getAttribute('datetime') === p.date,
       )
+      const art = locate()
       if (!art || art.querySelector('[data-testid="tweet-text-show-more-link"]')) continue
+      loaded = true
       if (p.truncated) {
         const text = textOf(art)
         if (text.length > p.text.length) Object.assign(p, { text, truncated: false })
       }
       if (p.needsParent) {
-        await sleep(500) // 等上方的对话串渲染完
-        p.replyTo = parentOf(art)
+        const first = parentOf(art, true)
+        await sleep(1500)
+        if (limited()) { paused = true; break }
+        const current = locate()
+        const second = current && parentOf(current, true)
+        if (!first || !second || first.url !== second.url || first.text !== second.text) {
+          // 不把加载过程中的空白或发生变化的上文固化成已核实结果。
+          delete p.replyTo
+        } else p.replyTo = second
       }
       break
     }
-    delete p.needsParent
+    if (loaded) delete p.needsParent
+    failedPages = loaded ? 0 : failedPages + 1
+    if (paused || failedPages >= 2) { paused = true; break }
     console.log(`[mentor-sync] 打开原帖 ${i + 1}/${pending.length}${p.truncated ? '（长帖补全失败）' : ''}`)
   }
-  if (pending.length) go(startPath)
+  if (paused) console.warn('[mentor-sync] 访问受限或页面连续未加载，暂停并导出已采集的内容。未完成的上文留待补采。')
+  else if (pending.length) go(startPath)
+  for (const p of pending) {
+    if (p.needsParent && !p.replyTo) delete p.replyTo
+    delete p.needsParent
+  }
 
-  for (const p of Object.values(posts)) delete p.head
   const result = {
     handle: HANDLE,
     source: SOURCE,
