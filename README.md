@@ -6,6 +6,7 @@ ICT 交易日志 + 学习笔记 + 统计仪表盘 + AI 导师。
 - 前端（pnpm + Vite + React + TypeScript）负责回顾、可视化和统计
 - 所有统计以 **R 倍数** 为单位，记录方式参考《Trade Psychology & Effective Journaling》：既统计结果，也统计执行过程和心理状态
 - 学习笔记覆盖 ICT 概念（附 K 线示意图）和交易心理；导师资料从 [@Keyshotvv](https://x.com/Keyshotvv) 的公开内容提炼，配合 Claude Code 的 `keyshot-mentor` skill 点评日志
+- [Discord 交易工作台](docs/DISCORD.md) 记录 Veath TJ 的频道分工、数据流、版本计划和验收条件
 
 ## 快速开始
 
