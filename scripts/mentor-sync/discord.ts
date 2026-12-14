@@ -1,0 +1,232 @@
+// Keyshot 导师更新的本地队列。发送和回读由导师 skill 通过已登录的 Discord 完成。
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { dataDir, loadStore, ROOT } from './store.ts'
+import {
+  communityKey, communityRoutes, communitySources, duplicateHints, fingerprint,
+  type CommunityConfig, type CommunityRoute, type Evidence,
+} from './community.ts'
+
+const core = { posts: 'X 帖子', replies: 'X 回复', bilibili: 'B 站答疑', youtube: 'YouTube 答疑' }
+const routes = { ...core, ...communityRoutes }
+const topics = ['流动性与结构', '入场与执行', '风险与出场', '方向、周期与品种', '复盘与心理', '工具与交流']
+type Route = keyof typeof routes
+export interface Source extends Evidence { route: Route; url: string; label: string }
+interface Review { topic: string; summary: string; addsContext?: boolean }
+type Entry = Source & Partial<Review> & { batch?: string; message?: string; relatedThreads?: CommunityRoute[] }
+export interface Archive {
+  server: string
+  threads: Record<keyof typeof core, string> & Partial<Record<CommunityRoute, string>>
+  community?: CommunityConfig
+  entries: Record<string, Entry>
+  // 正文发布后若目录更新中断，下轮只补目录。
+  directories?: Partial<Record<Route, string>>
+}
+const dir = join(ROOT, 'data/discord/mentors/keyshotvv')
+const stateFile = join(dir, 'state.json')
+const reviewFile = join(dir, 'review.json')
+const target = (s: Archive, route: Route) => 'https://discord.com/channels/' + s.server + '/' + s.threads[route]
+
+function sourceKey({ route, url, part }: Source, config?: CommunityConfig): string {
+  if (Object.hasOwn(communityRoutes, route)) return communityKey(config, url, part)
+  const u = new URL(url)
+  if (u.protocol !== 'https:' || u.username || u.password || /[<>\s]/.test(url)) throw Error('无效的来源链接')
+  if (route === 'posts' || route === 'replies') {
+    const id = /^\/keyshotvv\/status\/(\d+)\/?$/i.exec(u.pathname)?.[1]
+    if (id && u.host === 'x.com') return 'x:' + id
+  } else if (route === 'bilibili' && u.host === 'www.bilibili.com' && /^\/video\/BV\w+\/?$/.test(u.pathname)) {
+    const id = /^#reply(\d+)$/.exec(u.hash)?.[1]
+    if (id && (!u.searchParams.has('comment_secondary_id') || u.searchParams.get('comment_secondary_id') === id))
+      return 'bilibili:' + id
+  } else if (route === 'youtube' && u.host === 'www.youtube.com' && u.pathname === '/watch') {
+    const id = u.searchParams.get('lc')
+    if (u.searchParams.get('v') && id && /^[\w.-]+$/.test(id)) return 'youtube:' + id
+  }
+  throw Error('无法核对' + routes[route] + '来源')
+}
+
+export function mergeSources(s: Archive, sources: Source[]) {
+  for (const source of sources) {
+    const key = sourceKey(source, s.community)
+    const old = s.entries[key]
+    if (key.startsWith('discord:') && old?.fingerprint && source.fingerprint !== old.fingerprint) {
+      throw Error('社区消息有修订，核对变化后使用新片段指纹，不能直接覆盖：' + source.url)
+    }
+    if (!old || (!old.topic && source.route === 'posts' && old.route === 'replies')) s.entries[key] = source
+    else if (!old.fingerprint && source.fingerprint) {
+      old.fingerprint = source.fingerprint
+      old.size = source.size
+      old.prefix = source.prefix
+    }
+  }
+}
+
+interface Snapshot {
+  videos: { pairs: { answer: { id: string; url: string; text?: string; time?: string; author_uid?: string; author_channel_id?: string } }[] }[]
+}
+export function collectSources(base = dataDir('Keyshotvv'), posts = loadStore('Keyshotvv').posts): Source[] {
+  const result: Source[] = []
+  for (const p of posts) {
+    if (p.truncated || !p.source) continue
+    const label = new Date(Date.parse(p.date) + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ')
+    const source = { route: p.source, url: p.url, label, ...fingerprint(p.text) }
+    if (sourceKey(source) !== 'x:' + p.id) throw Error('X 链接与帖子 ID 不一致')
+    result.push(source)
+  }
+  for (const route of ['bilibili', 'youtube'] as const) {
+    const folder = join(base, route)
+    if (!existsSync(folder)) continue
+    for (const file of readdirSync(folder).filter(f => /^视频评论问答-.*\.json$/.test(f)).sort().reverse()) {
+      const snapshot: Snapshot = JSON.parse(readFileSync(join(folder, file), 'utf8'))
+      for (const video of snapshot.videos) for (const { answer } of video.pairs) {
+        const owner = route === 'bilibili' ? answer.author_uid === '21408445' : answer.author_channel_id === 'UC5jsmhad3HEXb0T7FQQn4SQ'
+        const source = { route, url: answer.url, label: answer.time?.slice(0, 10) || '原评论',
+          ...fingerprint((answer.text ?? '').replace(/^回复\s*@.*?[:：]/, '')) }
+        if (!owner || sourceKey(source) !== route + ':' + answer.id) throw Error(file + ' 的导师身份或回复链接不匹配')
+        result.push(source)
+      }
+    }
+  }
+  return result
+}
+
+function line(e: Entry) {
+  return e.summary + ' [' + e.label + '](<' + e.url + '>)'
+}
+
+// 批次一经生成就冻结。即使下一轮同一主题又有新增，也不会改变尚未确认的正文或标记。
+export function prepare(s: Archive, review: Record<string, Review>, hints = duplicateHints(s.entries, s.community)) {
+  const pending = new Map<string, string[]>()
+  const groups = new Map<string, string[]>()
+  for (const [key, e] of Object.entries(s.entries)) {
+    if (e.message || e.topic === '-') continue
+    if (e.batch) {
+      if (!pending.has(e.batch)) pending.set(e.batch, [])
+      pending.get(e.batch)!.push(key)
+      continue
+    }
+    const r = review[key]
+    if (!r?.topic && !r?.summary) continue
+    if (hints[key] && r.topic !== '-' && r.addsContext !== true) continue
+    if (!/^[A-F-]$/.test(r.topic) || !r.summary?.trim() || /[@＠<>\r\n]|https?:|discord\.gg|\]\(/i.test(r.summary))
+      throw Error(key + ' 需要主题 A–F 或 -，以及一行不含账号、链接的转述')
+    e.topic = r.topic
+    e.summary = r.summary.trim()
+    if (r.addsContext === true) e.addsContext = true
+    if (e.topic === '-') continue
+    const group = e.route + ':' + e.topic
+    if (!groups.has(group)) groups.set(group, [])
+    groups.get(group)!.push(key)
+  }
+  function stage(keys: string[]) {
+    const id = 'KS' + createHash('sha256').update(keys.join('\n')).digest('hex').slice(0, 16)
+    for (const key of keys) s.entries[key].batch = id
+    pending.set(id, keys)
+  }
+  for (const keys of groups.values()) {
+    let part: string[] = []
+    let size = 0
+    for (const key of keys) {
+      const length = line(s.entries[key]).length + 2
+      if (length > 1800) throw Error(key + ' 转述过长')
+      if (size + length > 1800) {
+        stage(part)
+        part = []
+        size = 0
+      }
+      part.push(key)
+      size += length
+    }
+    if (part.length) stage(part)
+  }
+  return Array.from(pending, ([id, keys]) => {
+    const { route, topic } = s.entries[keys[0]]
+    if (!s.threads[route]) throw Error('未配置目标帖：' + route)
+    const title = topic + '　' + topics['ABCDEF'.indexOf(topic!)]
+    const body = '### ' + title + '　·　新增 ' + keys.length + ' 条\n' +
+      keys.map(key => line(s.entries[key])).join('\n\n') + '\n-# ' + id
+    return { id, thread: s.threads[route], threadUrl: target(s, route), route, keys, body }
+  })
+}
+
+export function confirm(s: Archive, id: string, link: string) {
+  const entries = Object.values(s.entries)
+  const batch = entries.filter(e => e.batch === id && !e.message)
+  if (!batch.length || !/^\d+$/.test(link.split('/').at(-1)!) ||
+      !link.startsWith(target(s, batch[0].route) + '/') || link.split('/').length !== 7 ||
+      link.endsWith('/' + s.threads[batch[0].route]) || entries.some(e => e.message === link))
+    throw Error('批次不存在、已确认或消息链接与目标帖不符')
+  for (const entry of batch) entry.message = link
+  s.directories ??= {}
+  s.directories[batch[0].route] = link
+}
+
+function write(file: string, value: unknown) {
+  const tmp = file + '.' + process.pid + '.tmp'
+  writeFileSync(tmp, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n', { mode: 0o600 })
+  renameSync(tmp, file)
+}
+
+export function syncDiscord(args: string[] = []) {
+  if (!existsSync(stateFile)) throw Error('缺少本地 Discord 归档基线，先恢复并核对历史记录，禁止全量重发')
+  const lock = join(dir, 'sync.lock')
+  writeFileSync(lock, String(process.pid), { flag: 'wx' })
+  try {
+    const s: Archive = JSON.parse(readFileSync(stateFile, 'utf8'))
+    const keys = Object.keys(s.community ? routes : core) as Route[]
+    if (!/^\d+$/.test(s.server) || s.server === s.community?.server || Object.keys(s.entries).length < 2237 ||
+        keys.some(r => !/^\d+$/.test(s.threads[r] ?? '')) || new Set(Object.values(s.threads)).size !== keys.length)
+      throw Error('归档基线或目标帖不完整，先核对再同步')
+    for (const [key, e] of Object.entries(s.entries)) {
+      if (sourceKey(e, s.community) !== key) throw Error('归档来源不匹配：' + key)
+    }
+    const before = Object.keys(s.entries).length
+    mergeSources(s, collectSources())
+    const inbox = join(dir, 'community-inbox.json')
+    if (existsSync(inbox)) {
+      if (!s.community) throw Error('缺少社区基线，禁止重发')
+      mergeSources(s, communitySources(s.community, JSON.parse(readFileSync(inbox, 'utf8'))))
+    }
+    if (args[0] === '--directory' && args.length === 3) {
+      const route = args[1] as Route
+      if (s.directories?.[route] !== args[2]) throw Error('目录版本已变更，请重新核对该帖')
+      delete s.directories[route]
+    } else if (args.length) {
+      if (args[0] !== '--confirm' || args.length !== 3) throw Error('用法：pnpm mentor:discord [--confirm 批次 消息链接 | --directory 来源 最新消息链接]')
+      confirm(s, args[1], args[2])
+    }
+    const review = existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'utf8')) : {}
+    const hints = duplicateHints(s.entries, s.community)
+    const batches = prepare(s, review, hints)
+    const entries = Object.entries(s.entries)
+    const waiting = entries.filter(([, e]) => !e.topic)
+    const drafts = Object.fromEntries(waiting.map(([key, e]) => [key, {
+      ...e, topic: review[key]?.topic ?? '', summary: review[key]?.summary ?? '', matches: hints[key],
+    }]))
+    const totals = keys.map(key => {
+      const route = key as Route
+      // 一条社区消息可在模型和观点中交叉引用，帖子各自统计，总数按唯一来源计。
+      const published = entries.map(([, e]) => e).filter(e =>
+        e.message && (e.route === route || e.relatedThreads?.some(r => r === route)))
+      const counts = topics.map((_, i) => published.filter(e => e.topic === 'ABCDEF'[i]).length)
+      return { route, threadUrl: target(s, route), published: published.length, counts, updateDirectory: s.directories?.[route] }
+    })
+    write(stateFile, s)
+    write(reviewFile, drafts)
+    write(join(dir, 'pending.json'), { totals, batches })
+    write(join(dir, 'index.md'), ['# Keyshotvv · 全部出处', '', ...entries.map(([, e]) =>
+      '- ' + routes[e.route] + ' · ' + (e.topic === '-' ? '仅索引' : e.topic ? topics['ABCDEF'.indexOf(e.topic)] : '待整理') + ' · ' +
+      (e.summary || '') + ' [' + e.label + '](' + e.url + ')')].join('\n') + '\n')
+    console.log('Keyshotvv Discord：新增 ' + (entries.length - before) + '，待转述 ' + waiting.length +
+      '，待回读确认 ' + batches.length + ' 批，已发布 ' + entries.filter(([, e]) => e.message).length +
+      '，仅索引 ' + entries.filter(([, e]) => e.topic === '-').length)
+    const updates = totals.filter(t => t.updateDirectory).length
+    if (updates) console.log('待更新目录 ' + updates + ' 篇')
+    if (waiting.length || batches.length || updates) console.log('按导师 skill 处理 ' + dir + ' 下的 review.json 与 pending.json')
+  } finally {
+    unlinkSync(lock)
+  }
+}
+
+if (import.meta.main) syncDiscord(process.argv.slice(2))

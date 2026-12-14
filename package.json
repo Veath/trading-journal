@@ -15,6 +15,7 @@
     "diagrams": "node scripts/diagrams/build.ts",
     "mentor:collect": "node scripts/mentor-sync/collect.ts",
     "mentor:ingest": "node scripts/mentor-sync/ingest.ts",
+    "mentor:discord": "node scripts/mentor-sync/discord.ts",
     "trade:chart": "node scripts/trade-chart/build.ts",
     "fxcm:charts": "node scripts/fxcm/charts.ts",
     "fxcm:setup": "node scripts/fxcm/setup.mjs",

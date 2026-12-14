@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { syncDiscord } from './discord.ts'
 import { dataDir, isSubstantive, loadStore, parseArgs, saveStore, type Post } from './store.ts'
 
 const { handle, rest } = parseArgs(process.argv.slice(2))
@@ -40,7 +41,9 @@ for (const input of inputs) {
     process.exit(1)
   }
 }
+// 同一条内容在两页都有时，以帖子页为准，和历史归档一致。
 const incoming = inputs.filter((i) => i.source !== 'questions').flatMap((i) => i.posts)
+  .sort((a, b) => Number(b.source === 'posts') - Number(a.source === 'posts'))
 const answers = inputs.filter((i) => i.source === 'questions').flatMap((i) => i.posts)
 const collectedAt = inputs.map((i) => i.collectedAt).sort().at(-1)!
 
@@ -72,13 +75,23 @@ for (const p of incoming) {
     // 补全了之前被截断的长帖
     byId.set(p.id, { ...old, ...p })
     completed++
-  } else if (!old.source && p.source) {
+  } else if ((!old.source || p.source === 'posts') && p.source) {
     old.source = p.source
   }
 }
 store.posts = [...byId.values()].sort((a, b) => a.date.localeCompare(b.date))
 store.lastCollectedAt = collectedAt
 saveStore(store)
+
+// 先生成 digest，再核对来源。仅补提问或 X 零新增时也可能有视频、社区或上次待发批次。
+function checkDiscord() {
+  if (handle.toLowerCase() !== 'keyshotvv') return
+  try {
+    syncDiscord()
+  } catch (error) {
+    console.warn('X 已入库，Discord 同步待处理：', (error as Error).message)
+  }
+}
 
 const truncated = store.posts.filter((p) => p.truncated).length
 console.log(
@@ -87,6 +100,7 @@ console.log(
 )
 if (added.length === 0 && answered.length === 0) {
   console.log('没有新内容，不生成待提炼清单')
+  checkDiscord()
   process.exit(0)
 }
 
@@ -119,3 +133,4 @@ const lines = [
 writeFileSync(digestFile, lines.join('\n'))
 
 console.log(`值得提炼 ${substantive.length} 条 → ${digestFile}`)
+checkDiscord()
