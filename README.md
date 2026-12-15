@@ -202,7 +202,7 @@ pnpm trade:sync --fxcm <交易日志ID> --ticket <票号> --write # 确认预览
 1. `pnpm mentor:collect`：生成采集脚本并复制到剪贴板，自动从上次同步到的时间点继续
 2. 在已登录 X 的浏览器先后打开 `https://x.com/Keyshotvv`（帖子）和 `https://x.com/Keyshotvv/with_replies`（回复），分别在控制台（Cmd+Option+J）粘贴运行，等它自动滚动完成并下载 JSON。两个页面内容不重叠，原创推文只在「帖子」页
 3. `pnpm mentor:ingest`：读取「下载」目录中帖子、回复（以及补采提问）各自最新的采集文件，去重后合并到 `data/mentors/keyshotvv/posts.json`，生成 `digest-*.md` 待提炼清单
-4. 对助手说「更新导师资料」时，助手还会检查 B 站、YouTube 视频答疑及导师社区的六个频道，核对跨平台重复内容，更新索引并按主题[增量同步到 Discord](docs/DISCORD.md#导师资料增量同步)。六个免费频道的有效分享会同步补入[导师画像](notes/mentors/keyshotvv/00-profile.md)、[交易规则](notes/mentors/keyshotvv/01-rules.md)、[心态与成长](notes/mentors/keyshotvv/02-mindset.md)及[来源索引](notes/mentors/keyshotvv/sources.md)。公开笔记只保留转述和来源直链。单独运行入库命令只整理本地数据，发布由助手在更新流程中通过已登录的 Discord 完成。
+4. 对助手说「更新导师资料」时，助手还会检查 B 站、YouTube 视频答疑及导师社区的六个频道，核对跨平台重复内容，更新索引并按主题[增量同步到 Discord](docs/DISCORD.md#导师资料增量同步)。六个免费频道的有效分享会同步补入[导师画像](notes/mentors/keyshotvv/00-profile.md)、[交易规则](notes/mentors/keyshotvv/01-rules.md)、[心态与成长](notes/mentors/keyshotvv/02-mindset.md)及[来源索引](notes/mentors/keyshotvv/sources.md)。公开笔记只保留转述和来源直链。私密「导师观点」还会同步[三篇完整专题](docs/DISCORD.md#三篇完整专题)，各章保留出处，选段附导师原话。单独运行入库命令只整理本地数据，发布由助手在更新流程中通过已登录的 Discord 完成。
 
 回复会同时记下被回复的那条推文（通常是粉丝的提问），方便理解简短的回答；已有的回复可以用 `pnpm mentor:collect --questions 2026-11-13 --until 2026-11-16` 补采。补采按原帖 ID 和时间核对，覆盖纯图及链接卡片。已核对的图片或视频可在本机 `data/mentors/keyshotvv/media-notes.json` 通过 `x:帖子ID` 关联 `url` 和 `note`。私密阅读稿单独显示整理者的媒体说明，原帖文字保持原样。
 

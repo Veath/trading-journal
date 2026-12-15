@@ -25,7 +25,7 @@ pnpm x:watch         # 监控 scripts/x-watch/watchlist.ts 里 X 账号的发帖
 pnpm diagrams        # 由 scripts/diagrams/*.ts 生成 notes/<主题>/img/*.svg
 pnpm mentor:collect  # 生成 X 采集脚本（会覆盖用户剪贴板）
 pnpm mentor:ingest   # 合并采集结果到 data/，生成 digest 清单
-pnpm mentor:discord  # 核对 Keyshotvv 的 X 和两站视频回复，整理本地待发批次与回执
+pnpm mentor:discord  # 核对导师原话归档和三篇完整专题，整理本地待发批次与回执
 ```
 
 改动代码后至少跑 `pnpm typecheck && pnpm test`。
@@ -80,6 +80,8 @@ pnpm mentor:discord  # 核对 Keyshotvv 的 X 和两站视频回复，整理本�
 - `scripts/mentor-sync/`：`collector.js` 是浏览器端模板（`__HANDLE__` 等占位符由 `collect.ts` 替换），依赖 X 的 DOM（`article[data-testid="tweet"]`、`time`、`tweetText`）；采集为 0 条时优先检查这些选择器。长帖在时间线上会被截断（`tweet-text-show-more-link`），脚本滚动结束后会用 `history.pushState` 站内跳到原帖页按作者、帖子 ID 和发帖时间匹配补全，失败的仍记为 `truncated`。「回复」页的每条回复会记下被回复的推文 `replyTo`（取对话串里紧挨着的上一个 cell，没显示的同样跳原帖页取；`undefined` = 没查过，`null` = 没找到）；`pnpm mentor:collect --questions <起始日期> [--until <日期>]` 生成补采脚本，给未记录直接上文的回复补 `replyTo`，包括纯图和卡片，已有明确不可见记录的除外，下载 `<handle>-questions-YYYY-MM-DD.json`。digest 里回复上方的「问：」是别人的提问，只用来理解语境：带身份的原始快照仅留在 `data/`，私密社区展示去除账号和联系方式的上文与原答，公开笔记仅转述大意。`store.ts` 存储与 `nextSince`，`ingest.ts` 合并、去重并生成 `digest-YYYYMMDD-HHMM.md`。
 - 用户已授权：说「更新导师资料」时，由 AI 用浏览器工具完成采集 + 下载 + 同步全流程，下载采集脚本生成的 `<handle>-posts/replies/questions-YYYY-MM-DD.json` 不需要再询问。授权只覆盖这类采集结果文件，下载其他文件仍要先问。
 - 每次「更新导师资料」都要按 [Keyshot 导师 skill 任务四](.claude/skills/keyshot-mentor/SKILL.md) 检查 X 帖子、回复、B 站和 YouTube 视频评论及 Keyshotvv 交易之家六个已授权频道。提炼后自动执行 [Discord 增量同步](docs/DISCORD.md#导师资料增量同步)。用户已授权将核实的原话、去标识上文、整理要点和真实出处写入 Veath TJ 三个私密论坛的 13 个既有主题帖并维护目录。涉及「交易心得摘录」时同步维护本机 `data/trading-excerpts/` 和该私密论坛的对应原帖，优先引用已有归档，保留原帖地址。只发正文，不发附件。导师社区仅作只读来源。用户已确认每次更新都可将六个免费公开频道的有效内容转述和来源直链补入 `notes/mentors/keyshotvv/` 的现有四份笔记，无需重复询问。不得将用户私密服务器链接、账号、指纹、队列和回执写入公开笔记。不要改个人交易规则或日志。不采集 VIP、付款、返佣和其他成员发言。X 零新增也要检查视频、社区和未完成批次。按来源 ID、内容版本和语境去重，以 `originals-pending.json` 为原话队列，回读后才确认。无新增不发消息。不要把更新请求变成定时采集。
+
+- 每次更新导师资料时，用户已授权一并维护 Veath TJ 私密「导师观点」的交易规则、心态与成长、交易体系演变三篇完整专题。按 [专题流程](docs/DISCORD.md#三篇完整专题) 核对三份笔记及选用原话，处理 `guides-pending.json` 的增量、旧页和首楼目录，优先原位编辑，逐页回读后以 `--guides` 确认。来源帖和专题分开检查，未完成项分别报告。
 
 ## 币安成交同步
 

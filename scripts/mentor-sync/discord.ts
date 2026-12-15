@@ -1,4 +1,5 @@
 // Keyshot 导师更新的本地队列。发送和回读由导师 skill 通过已登录的 Discord 完成。
+import { acceptGuides, books, planGuides, type Receipt } from './guides.ts'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,6 +21,7 @@ export interface Archive {
   threads: Record<keyof typeof core, string> & Partial<Record<CommunityRoute, string>>
   community?: CommunityConfig
   originalPages?: number
+  guidePages?: number
   entries: Record<string, Entry>
   // 正文发布后若目录更新中断，下轮只补目录。
   directories?: Partial<Record<Route, string>>
@@ -224,8 +226,8 @@ export function syncDiscord(args: string[] = []) {
       const route = args[1] as Route
       if (s.directories?.[route] !== args[2]) throw Error('目录版本已变更，请重新核对该帖')
       delete s.directories[route]
-    } else if (args.length) {
-      if (args[0] !== '--confirm' || args.length !== 3) throw Error('用法：pnpm mentor:discord [--originals 回执文件 | --confirm 批次 消息链接 | --directory 来源 最新消息链接]')
+    } else if (args.length && !(args[0] === '--guides' && args.length === 2)) {
+      if (args[0] !== '--confirm' || args.length !== 3) throw Error('用法：pnpm mentor:discord [--originals 回执文件 | --guides 专题回执文件 | --confirm 批次 消息链接 | --directory 来源 最新消息链接]')
       confirm(s, args[1], args[2])
     }
     const review = existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'utf8')) : {}
@@ -247,6 +249,26 @@ export function syncDiscord(args: string[] = []) {
       const e = s.entries[key]
       if (e && !e.message && e.topic !== '-' && !queued.has(key)) e.message = h.link
     }
+    const configFile = join(dir, 'guides.json')
+    const guideFile = join(dir, 'guides-history.json')
+    if (existsSync(configFile)) {
+      const config = JSON.parse(readFileSync(configFile, 'utf8'))
+      let records: Receipt[] = JSON.parse(readFileSync(guideFile, 'utf8'))
+      if (records.length < (s.guidePages ?? 0)) throw Error('请先恢复专题回执，禁止重发')
+      const note = (file: string) => readFileSync(join(ROOT, 'notes/mentors/keyshotvv', file), 'utf8')
+      const docs = { profile: note(books.profile.file), mindset: note(books.mindset.file), rules: note(books.rules.file) }
+      const queue = () => planGuides(s, config, docs, originals, records)
+      let guides = queue()
+      if (args[0] === '--guides') {
+        records = acceptGuides(records, guides.batches, JSON.parse(readFileSync(args[1], 'utf8')))
+        guides = queue()
+        write(guideFile, records)
+      }
+      s.guidePages = records.length
+      write(join(dir, 'guides-pending.json'), guides)
+      console.log('专题回执 ' + records.length + ' 条，待发布或编辑 ' + guides.batches.length + ' 页，旧页待核 ' + guides.review.length + ' 条')
+    } else if (s.guidePages || args[0] === '--guides') throw Error('请恢复本机专题配置')
+    else console.warn('未绑定专题，请核对私密主帖和回执，禁止重复建帖')
     write(historyFile, history)
     write(stateFile, s)
     write(originalFile, plan)
