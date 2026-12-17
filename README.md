@@ -4,7 +4,7 @@ ICT 交易日志 + 学习笔记 + 统计仪表盘 + AI 导师。
 
 - 交易和每日日志用 **Markdown + YAML frontmatter** 记录，Git 管理版本
 - 前端（pnpm + Vite + React + TypeScript）负责回顾、可视化和统计
-- 所有统计以 **R 倍数** 为单位，记录方式参考《Trade Psychology & Effective Journaling》：既统计结果，也统计执行过程和心理状态
+- 概览分列**实际净盈亏、累计 R、风险加权平均 R**，记录方式参考《Trade Psychology & Effective Journaling》：既统计结果，也统计执行过程和心理状态
 - 学习笔记覆盖 ICT 概念（附 K 线示意图）和交易心理；导师资料从 [@Keyshotvv](https://x.com/Keyshotvv) 的公开内容提炼，配合 Claude Code 的 `keyshot-mentor` skill 点评日志
 - [Discord 交易工作台](docs/DISCORD.md) 记录 Veath TJ 的频道分工、数据流、版本计划和验收条件
 
@@ -99,12 +99,16 @@ src/
 |---|---|
 | 基本 | `date` `time` `symbol` `accountType`(live/demo) `direction`(long/short) `status`(closed/open/missed) |
 | ICT 背景 | `strategy` `setup` `session` `timeframe` `htfBias` `biasCorrect` `drawOnLiquidity` `liquiditySweep` `pdArrays` |
-| 价格 | `entry` `stop` `target` `exit` `r` `size` `pnl` `fees` |
+| 价格 | `entry` `stop` `target` `exit` `r` `size` |
+| 结算与风险 | `pnl`（已扣费） `fees`（费用明细） `pnlCurrency`（结算币种） `initialRisk`（整笔初始风险金额） `riskEstimated`（是否估算） |
 | 心理 & 执行 | `grade`(A+/A/B/C) `followedPlan` `confidence`(1-5) `emotions.before/during/after` `mistakes` |
 | 其他 | `tags` `screenshots`（文件名，图片放 `journal/screenshots/`） |
 
 - 执行纪律用 `followedPlan` 记录。本人复盘或原计划与成交记录能核实时填 `true` 或 `false`，其余留空，已平仓交易在账本显示「待核」。导师对形态的评价写在 `grade` 和复盘正文。
 - 实盘填 `accountType: live`，模拟盘填 `accountType: demo`。概览、交易账本和每日日志的交易汇总共用账户切换，默认显示实盘。历史日志缺少此字段时沿用实盘口径，带 FXCM Demo 交割单票号注释的历史记录归入模拟盘。
+- 选择「最新交易日」查看当前账户最新日志日期的三项结果。金额按币种分列，风险加权平均 R 只取净盈亏与风险金额齐全的配对样本。详见[统计说明](docs/STATS.md#三项交易结果)。
+- `initialRisk` 填整笔正金额，与 `pnl` 同币种。估算时写 `riskEstimated: true`。USDT 线性合约可按初始止损距离和标的数量估算。未知点值的 CFD 留空，避免错用合约数量。
+- `pnpm trade:results <交易ID> [更多交易ID...]` 用仪表盘的同一套函数为 Discord 日报和交割单复算，只读本地日志。
 - 填了 `entry / stop / exit` 自动计算 R；填了 `target` 计算计划 R:R
 - 分批止盈、移动止损等无法用单一出场价表达时，直接写 `r:`（优先级最高）
 - `status: missed`：符合计划但没做的机会，用「如果做了」的 exit 计算潜在 R，不计入正式统计

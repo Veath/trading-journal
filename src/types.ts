@@ -5,7 +5,7 @@
  *   - YAML frontmatter = 结构化字段（用于统计）
  *   - 正文 = 计划 / 执行 / 复盘 / 教训（用于回顾）
  *
- * 所有统计以 R 倍数为核心单位（1R = 入场到止损的风险），
+ * 按笔结果用 R 倍数（1R = 入场到初始止损的风险），金额和加权结果按币种分列，
  * 这样仓位大小、品种、点值不同的交易也能直接比较。
  */
 
@@ -60,6 +60,9 @@ export interface TradeFrontmatter {
   r?: number
   size?: number // 手数 / 合约数
   pnl?: number // 账户货币盈亏（已扣手续费），可选
+  pnlCurrency?: string // 净盈亏和初始风险金额使用同一结算币种
+  initialRisk?: number // 该笔全部仓位的初始风险金额（正数）
+  riskEstimated?: boolean // 初始风险是否为估算值
   fees?: number
 
   // —— 心理 & 执行（Trade Psychology & Effective Journaling） ——

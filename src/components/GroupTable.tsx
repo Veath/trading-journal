@@ -15,7 +15,7 @@ export default function GroupTable({ rows, label, compact = false }: { rows: Gro
             <th className="num">胜率</th>
             <th className="num">盈亏比</th>
             {!compact && <th className="num">利润因子</th>}
-            <th className="num">总 R</th>
+            <th className="num">累计 R</th>
             <th>期望值 / 笔</th>
           </tr>
         </thead>
@@ -33,7 +33,7 @@ export default function GroupTable({ rows, label, compact = false }: { rows: Gro
                 <td className="num">{fmtPct(s.winRate)}</td>
                 <td className="num">{fmtNum(s.payoffRatio)}</td>
                 {!compact && <td className="num">{fmtNum(s.profitFactor)}</td>}
-                <td className={`num ${signClass(s.totalR)}`}>{fmtR(s.totalR, 1)}</td>
+                <td className={`num ${signClass(s.totalR)}`}>{fmtR(s.totalR)}</td>
                 <td>
                   <div className="bar-cell">
                     <div className="bar-track">

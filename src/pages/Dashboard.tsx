@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { Trade } from '../types'
 import { computeStats, equityCurve, groupStats, mistakeCosts, rDistribution } from '../lib/stats'
-import { fmtMoney, fmtNum, fmtPct, fmtR, signClass, WEEKDAYS } from '../lib/format'
+import { fmtNum, fmtPct, fmtR, signClass, WEEKDAYS } from '../lib/format'
 import { href } from '../lib/router'
+import ResultSummary from '../components/ResultSummary'
 import Kpi from '../components/Kpi'
 import EquityChart from '../components/EquityChart'
 import RHistogram from '../components/RHistogram'
@@ -64,12 +65,14 @@ export default function Dashboard({ trades, allTradesCount, isFiltered, onResetF
   if (s.trades === 0) {
     const closed = trades.filter(t => t.status === 'closed')
     if (closed.length) return (
-      <section className="card empty-panel">
-        <h2>{closed.length} 笔已平仓，R 待补</h2>
-        {s.totalPnl != null && <p>已记录净盈亏 <span className={signClass(s.totalPnl)}>{fmtMoney(s.totalPnl)}</span></p>}
-        <p className="sub">补齐初始止损和开平仓价，或填写实际 R 后，即可查看 R 统计。</p>
-        <a className="btn-ghost" href={href('trades')}>查看交易记录 →</a>
-      </section>
+      <div className="stack">
+        <ResultSummary stats={s} />
+        <section className="card empty-panel">
+          <h2>{closed.length} 笔已平仓，累计 R 待补</h2>
+          <p className="sub">补齐初始止损和开平仓价，或填写实际 R 后，即可查看累计 R。</p>
+          <a className="btn-ghost" href={href('trades')}>查看交易记录 →</a>
+        </section>
+      </div>
     )
     return (
       <NoClosedTrades
@@ -85,12 +88,12 @@ export default function Dashboard({ trades, allTradesCount, isFiltered, onResetF
     <div className="stack">
       <header className="page-head">
         <div>
-          <p className="eyebrow"><b>Overview</b> / {s.trades} closed · measured in R</p>
+          <p className="eyebrow"><b>Overview</b> / {s.settledCount} 笔已平仓{trades[0].date === trades.at(-1)?.date && ' · ' + trades[0].date}</p>
           <h1 className="display">
             结果不等于<em>过程。</em>
           </h1>
         </div>
-        <p className="sub">所有统计以 R 为单位；胜率不含保本单，只统计已平仓交易。</p>
+        <p className="sub">净盈亏看实际金额，累计 R 看逐笔表现，加权平均 R 看每单位初始风险的净回报。</p>
       </header>
 
       {openTrades.length > 0 && (
@@ -121,8 +124,9 @@ export default function Dashboard({ trades, allTradesCount, isFiltered, onResetF
         </section>
       )}
 
+      <ResultSummary stats={s} />
+
       <section className="kpis">
-        <Kpi label="总 R" value={fmtR(s.totalR, 1)} tone={signClass(s.totalR)} hint={s.totalPnl != null ? `盈亏 ${fmtMoney(s.totalPnl)}` : `${s.trades} 笔已平仓`} />
         <Kpi
           label="胜率"
           value={fmtPct(s.winRate)}
@@ -140,14 +144,15 @@ export default function Dashboard({ trades, allTradesCount, isFiltered, onResetF
           hint={`保本线 ${fmtPct(s.breakevenWinRate)}`}
           title="实际胜率 − 当前盈亏比下的保本胜率，正值说明具备统计优势"
         />
-        <Kpi label="最大回撤" value={fmtR(s.maxDrawdownR, 1)} tone={signClass(s.maxDrawdownR)} hint={`连亏 ${s.maxLossStreak} · 连胜 ${s.maxWinStreak}`} />
+        <Kpi label="最大回撤" value={fmtR(s.maxDrawdownR, 1)} tone={signClass(s.maxDrawdownR)} hint="累计 R 从峰值到谷底" />
+        <Kpi label="最长连亏" value={`${s.maxLossStreak} 笔`} hint={`最长连胜 ${s.maxWinStreak} 笔`} />
         <Kpi label="SQN" value={fmtNum(s.sqn)} hint={sqnLabel(s.sqn)} title="√N × 期望 ÷ R 标准差；样本 < 30 笔时参考意义有限" />
       </section>
 
       <section className="card">
         <p className="eyebrow"><b>01</b> / Equity curve</p>
-        <h2>权益曲线，<em>以 R 计。</em></h2>
-        <p className="sub">按交易顺序的累计 R；悬停查看单笔明细，点击任意点跳转复盘</p>
+        <h2>累计 R <em>与回撤</em></h2>
+        <p className="sub">按交易顺序累加单笔 R。悬停查看明细，点击任意点跳转复盘。</p>
         <EquityChart points={curve} />
       </section>
 

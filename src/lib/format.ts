@@ -26,7 +26,7 @@ export function fmtNum(x: number | null | undefined, digits = 2): string {
 
 export function fmtMoney(x: number | null | undefined): string {
   if (x == null) return dash
-  return `${x > 0 ? '+' : ''}${x.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+  return `${x > 0 ? '+' : ''}${x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 export const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']

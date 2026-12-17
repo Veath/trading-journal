@@ -160,7 +160,7 @@ export default function TradeList({ trades, isFiltered, onResetFilters }: Props)
         {closed.length > 0 && (
           <div className="ledger-summary">
             <span className="muted">{closed.length} 笔已平仓</span>
-            <span className={`ledger-net ${signClass(netR)}`}>{fmtR(netR, 1)}</span>
+            <span className={`ledger-net ${signClass(netR)}`}>累计 R {fmtR(netR)}</span>
           </div>
         )}
       </header>

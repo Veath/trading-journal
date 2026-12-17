@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { screenshotUrl } from '../lib/load'
 import { ACCOUNT_LABELS, type Trade } from '../types'
 import { fmtMoney, fmtNum, fmtR, planLabel, signClass } from '../lib/format'
+import { initialRiskFor } from '../lib/stats'
 import { href } from '../lib/router'
 import Markdown from '../components/Markdown'
 import RiskLadder from '../components/RiskLadder'
@@ -72,6 +73,7 @@ export default function TradeDetail({ id, trades }: { id: string; trades: Trade[
 
   const hasFallback = (t.screenshots ?? []).some((s) => generated!.test(s) && screenshotUrl(s))
 
+  const risk = initialRiskFor(t)
   const fields: [string, React.ReactNode][] = [
     ['日期', `${t.date} ${t.time ?? ''}`],
     ['品种 / 方向', `${t.symbol} · ${t.direction === 'long' ? '做多' : '做空'}`],
@@ -84,7 +86,8 @@ export default function TradeDetail({ id, trades }: { id: string; trades: Trade[
     ['PD Arrays', t.pdArrays?.join(', ')],
     ['入场 / 止损 / 目标 / 出场', <span className="num-v">{[t.entry, t.stop, t.target, t.exit].map((v) => v ?? '—').join(' / ')}</span>],
     ['仓位', t.size != null && <span className="num-v">{t.size}</span>],
-    ['盈亏', t.pnl != null && <span className={`num-v ${signClass(t.pnl)}`}>{fmtMoney(t.pnl)}</span>],
+    ['实际净盈亏', t.pnl != null && t.status === 'closed' && <span className={`num-v ${signClass(t.pnl)}`}>{fmtMoney(t.pnl)} {t.pnlCurrency}</span>],
+    ['初始风险金额', risk && <span className="num-v">{risk.amount.toFixed(2)} {t.pnlCurrency}{risk.estimated && '（估算）'}</span>],
     ['评级', t.grade],
     ['执行纪律', planLabel(t)],
     ['信心', t.confidence && `${t.confidence} / 5`],

@@ -21,6 +21,7 @@
     "fxcm:setup": "node scripts/fxcm/setup.mjs",
     "bias:watch": "node scripts/bias-watch/watch.ts",
     "x:watch": "node scripts/x-watch/watch.ts",
+    "trade:results": "node scripts/trade-results.ts",
     "trade:sync": "node scripts/trade-sync/sync.ts"
   },
   "dependencies": {

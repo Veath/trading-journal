@@ -44,12 +44,17 @@ pnpm mentor:discord  # 核对导师原话归档和三篇完整专题，整理本
 ## 数据约定
 
 - 数据模型以 `src/types.ts` 为准。新增字段时，要同步改 `types.ts`、`journal/templates/trade.md`（或 `day.md`）、`README.md` 的字段表；需要参与统计的，还要改 `stats.ts` / `Dashboard.tsx` 的 `DIMENSIONS`。
-- **所有统计以 R 为单位**：`R = (exit - entry) / |entry - stop|`，空单取反；手填的 `r` 优先。`|R| < BREAKEVEN_THRESHOLD`（0.1）为保本。
+- **单笔 R 口径**：`R = (exit - entry) / |entry - stop|`，空单取反；手填的 `r` 优先。`|R| < BREAKEVEN_THRESHOLD`（0.1）为保本。
+- 仪表盘、Discord 日报和交割单均按 [三项交易结果](docs/STATS.md#三项交易结果) 分列实际净盈亏、累计 R、风险加权平均 R。用 `pnpm trade:results <交易ID...>` 复算同一批交易，按币种列出金额及风险加权结果，注明配对覆盖率和估算情况。
 - 胜率**不含保本单**；只有 `status: closed` 进入统计；`missed` 单独统计；`open` 忽略。
 - 交易文件名：`journal/trades/YYYY/YYYY-MM-DD-<symbol小写>-NN.md`，文件名（不含扩展名）即交易 id。
 - 新增或修改指标时，同步更新 `docs/STATS.md` 的公式和解读，并在 `stats.test.ts` 补测试。
 - 交易复盘图：`scripts/trade-chart/build.ts` 复用 `scripts/diagrams/render.ts`（`step`、`xLabels`、`yAxis` 选项）。需要判断的标注写在 `journal/charts/<id>.json`，标注必须基于实际拉取的 K 线数据，不要凭印象画；生成的 SVG 不要手改。FXCM 网页快照只写标的、周期、时间和 Bid OHLC，Demo 登录配置与账户报表只留在本机。
 - `mistakes` 标签和 `emotions` 情绪词以 `notes/psychology/05-mistakes.md`、`02-emotions.md` 为准，分析或补录日志时使用这些统一名称。
+
+## Discord 交易记录
+
+- 用户要求在 Veath TJ 登记或更新交易时，按[每日复盘与单笔日志](docs/DISCORD.md#每日复盘与单笔日志)整理。盘中操作保留时间线，交易日志一笔一帖，每日复盘按交易日和账户类型各维护一条汇总，交割单按平仓日、平台及账户汇总。优先回读并编辑原日报，确认链接后在本机 `data/discord/daily/` 保存回执。仅有持仓快照时不填已实现盈亏和 R。频道权限、公开归档及交易日志写入仍按原授权范围处理。
 
 ## Agent偏见
 

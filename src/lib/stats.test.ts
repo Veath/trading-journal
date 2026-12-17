@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { applyFilters, defaultFilters } from './filters'
 import { classifyOutcome, computePlannedRR, computeRMultiple, parseTrade } from './parse'
 import { computeStats, equityCurve, groupStats, mistakeCosts, rDistribution, tradesForAccount } from './stats'
 import type { Trade } from '../types'
@@ -132,5 +133,65 @@ describe('分组 / 曲线 / 分布', () => {
     expect(b.at(-1)).toEqual({ center: 6, count: 1 })
     expect(b[0]).toEqual({ center: -3, count: 1 })
     expect(b.find((x) => x.center === -1)!.count).toBe(1)
+  })
+})
+
+describe('实际净盈亏、累计 R 和风险加权平均 R', () => {
+  const cash = (id: string, r: number, pnl: number, initialRisk: number, extra: Partial<Trade> = {}) =>
+    trade(id, r, { pnl, initialRisk, pnlCurrency: 'USD', ...extra })
+
+  it('按各笔初始风险加权。累计 R 为正时，净盈亏与加权平均仍可为负', () => {
+    const s = computeStats([cash('a', -0.5, -10, 20), cash('b', 0.9, 9, 10, { riskEstimated: true })])
+    expect(s.totalPnl).toBe(-1)
+    expect(s.totalR).toBeCloseTo(0.4)
+    expect(s.riskWeightedR).toBeCloseTo(-1 / 30)
+    expect(s.settlements[0]).toMatchObject({ totalRisk: 30, weightedPnl: -1, estimatedCount: 1, weightedCount: 2 })
+  })
+
+  it('只用有净盈亏和正风险的同一批平仓交易，保留零净盈亏，不再扣费用', () => {
+    const s = computeStats([
+      cash('a', 1, 8, 10, { fees: 2 }), cash('b', 0, 0, 10, { rMultiple: null }),
+      cash('c', -1, -3, 0), cash('d', 1, 1, -1), cash('e', 1, 1, Infinity),
+      trade('缺金额', 1, { initialRisk: 50, pnlCurrency: 'USD' }),
+      cash('open', 1, 90, 90, { status: 'open' }), cash('missed', 1, 80, 20, { status: 'missed' }),
+    ])
+    expect(s.settlements[0]).toMatchObject({ count: 6, pnlCount: 5, totalPnl: 7, weightedPnl: 8, totalRisk: 20, weightedCount: 2 })
+    expect(s.riskWeightedR).toBe(0.4)
+    expect(s.trades).toBe(5)
+  })
+
+  it('币种分列，不将 USD 与 USDT 作等值合并', () => {
+    const s = computeStats([cash('a', 1, 10, 10), cash('b', -1, -5, 5, { pnlCurrency: 'USDT' })])
+    expect(s.totalPnl).toBeNull()
+    expect(s.riskWeightedR).toBeNull()
+    expect(s.settlements.map(m => [m.currency, m.riskWeightedR])).toEqual([['USD', 1], ['USDT', -1]])
+  })
+
+  it('USDT 线性合约可用数量估算，显式金额优先。未知点值的 CFD 不推算', () => {
+    const t = trade('a', 2, { symbol: 'ABCUSDT', pnlCurrency: 'USDT', entry: 10, stop: 8, size: 3, pnl: 11 })
+    expect(computeStats([t]).settlements[0]).toMatchObject({ totalRisk: 6, estimatedCount: 1 })
+    expect(computeStats([{ ...t, initialRisk: 7 }]).settlements[0]).toMatchObject({ totalRisk: 7, estimatedCount: 0 })
+    expect(computeStats([{ ...t, initialRisk: 0 }]).riskWeightedR).toBeNull()
+    expect(computeStats([{ ...t, symbol: 'XAUUSD', pnlCurrency: 'USD' }]).riskWeightedR).toBeNull()
+    expect(computeStats([]).riskWeightedR).toBeNull()
+  })
+
+  it('旧日志从交割单及合约信息辨认币种，显式设置优先', () => {
+    const legacy = (symbol: string, extra: string, body = '') =>
+      parseTrade('old', `---\ndate: 2026-01-01\nsymbol: ${symbol}\npnl: -2  # ${extra}\n---\n${body}`)
+    expect(legacy('TEST', '净盈亏 USD').pnlCurrency).toBe('USD')
+    expect(legacy('TESTUSDT', '').pnlCurrency).toBe('USDT')
+    expect(legacy('ABC', '', 'Binance USDT 永续 ABCUSDT').pnlCurrency).toBe('USDT')
+    expect(legacy('TESTUSDT', '净盈亏 USDT\npnlCurrency: USD').pnlCurrency).toBe('USD')
+    expect(legacy('TEST', '').pnlCurrency).toBeUndefined()
+  })
+
+  it('最新交易日沿用日期筛选口径，账户先分开，支持手填 R 和估算字段', () => {
+    const t = parseTrade('new', '---\ndate: 2026-10-02\nsymbol: TEST\npnlCurrency: usd\ninitialRisk: 20\nriskEstimated: true\npnl: 5\nr: 0.3\n---\n')
+    const sample = [t, trade('demo', 1, { date: '2026-10-03', accountType: 'demo' }), trade('old', -1)]
+    const s = computeStats(applyFilters(tradesForAccount(sample, 'live'), { ...defaultFilters, period: 'latest' }))
+    expect(s.totalR).toBe(0.3)
+    expect(s.riskWeightedR).toBe(0.25)
+    expect(s.settlements[0]).toMatchObject({ currency: 'USD', estimatedCount: 1 })
   })
 })

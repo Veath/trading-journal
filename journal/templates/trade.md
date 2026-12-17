@@ -25,6 +25,9 @@ exit:
 # r: 1.5
 size: 1
 pnl:                     # 账户盈亏（扣费后），可选
+pnlCurrency:             # 结算币种，如 USD、USDT
+initialRisk:             # 整笔初始风险金额，与 pnl 同币种，正数
+riskEstimated:           # 估算填 true，已核实填 false
 
 # —— 心理 & 执行 ——
 grade: A                 # A+ / A / B / C

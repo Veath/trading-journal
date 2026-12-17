@@ -1,7 +1,8 @@
 import type { AccountType, Trade } from '../types'
+import { isLinearUsdt } from './parse.ts'
 
 /**
- * 核心统计。所有 R 指标只统计 status=closed 且能算出 R 的交易。
+ * 累计 R 使用有 R 的平仓样本。金额及加权统计独立核对同币种的配对数据。
  * 指标定义详见 docs/STATS.md。
  */
 export interface Stats {
@@ -20,7 +21,10 @@ export interface Stats {
   profitFactor: number | null // 利润因子 = 总盈利 R / |总亏损 R|
   expectancyR: number | null // 期望值 = 平均每笔 R
   totalR: number
-  totalPnl: number | null // 有填写 pnl 时的账户盈亏合计
+  totalPnl: number | null // 单币种时才提供跨样本金额
+  riskWeightedR: number | null // 单币种时提供，分子和分母须来自同一批交易
+  settledCount: number
+  settlements: Settlement[]
 
   maxDrawdownR: number // 最大回撤（R，从权益峰值回落）
   maxWinStreak: number
@@ -92,6 +96,57 @@ export function equityCurve(trades: Trade[]): EquityPoint[] {
   })
 }
 
+export interface Settlement {
+  currency: string
+  count: number
+  pnlCount: number
+  totalPnl: number | null
+  weightedCount: number
+  estimatedCount: number
+  weightedPnl: number | null
+  totalRisk: number | null
+  riskWeightedR: number | null
+}
+
+const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n)
+
+// 只对本仓库以标的数量计量的 USDT 线性合约提供估算。CFD 的合约点值不能按 1 处理。
+export function initialRiskFor(t: Trade) {
+  if (t.initialRisk != null) {
+    return finite(t.initialRisk) && t.initialRisk > 0
+      ? { amount: t.initialRisk, estimated: t.riskEstimated === true } : null
+  }
+  if (t.pnlCurrency !== 'USDT' || !isLinearUsdt(t.symbol, t.body) ||
+      !finite(t.entry) || !finite(t.stop) || !finite(t.size) || t.size <= 0) return null
+  const amount = Math.abs(t.entry - t.stop) * t.size
+  return finite(amount) && amount > 0 ? { amount, estimated: true } : null
+}
+
+function summarizeMoney(closed: Trade[]): Settlement[] {
+  const groups = new Map<string, Trade[]>()
+  for (const t of closed) {
+    const currency = t.pnlCurrency?.trim().toUpperCase() || ''
+    const group = groups.get(currency)
+    if (group) group.push(t)
+    else groups.set(currency, [t])
+  }
+  return Array.from(groups, ([currency, rows]) => {
+    const pnls = rows.map(t => t.pnl).filter(finite)
+    const paired = rows.flatMap(t => {
+      const risk = initialRiskFor(t)
+      return risk && finite(t.pnl) ? [{ ...risk, pnl: t.pnl }] : []
+    })
+    const weightedPnl = paired.length ? sum(paired.map(p => p.pnl)) : null
+    const totalRisk = paired.length ? sum(paired.map(p => p.amount)) : null
+    return {
+      currency, count: rows.length, pnlCount: pnls.length, totalPnl: pnls.length ? sum(pnls) : null,
+      weightedCount: paired.length, estimatedCount: paired.filter(p => p.estimated).length,
+      weightedPnl, totalRisk,
+      riskWeightedR: weightedPnl != null && totalRisk != null ? weightedPnl / totalRisk : null,
+    }
+  })
+}
+
 /** 交易需已按时间排序 */
 export function computeStats(trades: Trade[]): Stats {
   const closed = closedTrades(trades)
@@ -109,7 +164,8 @@ export function computeStats(trades: Trade[]): Stats {
   const sd = stdDev(rs)
   const expectancyR = mean(rs)
 
-  const pnls = trades.filter(t => t.status === 'closed').map(t => t.pnl).filter((p): p is number => typeof p === 'number')
+  const settled = trades.filter(t => t.status === 'closed')
+  const settlements = summarizeMoney(settled)
   const planned = closed.map((t) => t.plannedRR).filter((p): p is number => p != null)
   const captures = closed
     .filter((t) => t.outcome === 'win' && t.plannedRR)
@@ -134,7 +190,10 @@ export function computeStats(trades: Trade[]): Stats {
     profitFactor: wins === 0 && grossLoss === 0 ? null : grossLoss === 0 ? Infinity : sum(winRs) / grossLoss,
     expectancyR,
     totalR: sum(rs),
-    totalPnl: pnls.length ? sum(pnls) : null,
+    settledCount: settled.length,
+    settlements,
+    totalPnl: settlements.length === 1 ? settlements[0].totalPnl : null,
+    riskWeightedR: settlements.length === 1 ? settlements[0].riskWeightedR : null,
     maxDrawdownR: Math.min(0, ...curve.map((p) => p.drawdownR)),
     maxWinStreak: maxWin,
     maxLossStreak: maxLoss,

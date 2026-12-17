@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 interface Props {
   label: string
-  value: string
+  value: React.ReactNode
   hint?: string
   tone?: string
   title?: string

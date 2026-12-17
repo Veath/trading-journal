@@ -1,6 +1,6 @@
 import type { Trade } from '../types'
 
-export type Period = 'all' | '7d' | '30d' | 'month' | 'year'
+export type Period = 'all' | 'latest' | '7d' | '30d' | 'month' | 'year'
 
 export interface Filters {
   period: Period
@@ -13,6 +13,7 @@ export const defaultFilters: Filters = { period: 'all', strategy: '', symbol: ''
 
 export const PERIOD_LABELS: Record<Period, string> = {
   all: '全部',
+  latest: '最新交易日',
   '7d': '近 7 天',
   '30d': '近 30 天',
   month: '本月',
@@ -26,6 +27,7 @@ export function hasActiveFilters(f: Filters): boolean {
 function periodStart(period: Period, now = new Date()): string | null {
   const iso = (d: Date) => d.toISOString().slice(0, 10)
   switch (period) {
+    case 'latest':
     case 'all':
       return null
     case '7d':
@@ -41,8 +43,10 @@ function periodStart(period: Period, now = new Date()): string | null {
 
 export function applyFilters(trades: Trade[], f: Filters): Trade[] {
   const start = periodStart(f.period)
+  const latest = f.period === 'latest' ? trades.reduce((last, t) => t.date > last ? t.date : last, '') : null
   return trades.filter(
     (t) =>
+      (!latest || t.date === latest) &&
       (!start || t.date >= start) &&
       (!f.strategy || t.strategy === f.strategy) &&
       (!f.symbol || t.symbol === f.symbol) &&

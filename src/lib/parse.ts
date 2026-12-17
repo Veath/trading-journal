@@ -53,17 +53,27 @@ export function exitLabel(r: number | null): string {
   return outcome === 'win' ? '止盈' : outcome === 'loss' ? '止损' : outcome === 'breakeven' ? '保本' : '出场'
 }
 
+export function isLinearUsdt(symbol: string, body: string): boolean {
+  return Boolean(symbol && (symbol.endsWith('USDT') || body.includes('Binance USDT 永续 ' + symbol + 'USDT')))
+}
+
 export function parseTrade(id: string, raw: string): Trade {
   const { data, body } = splitFrontmatter(raw)
   const fm = { ...data, date: normalizeDate(data.date) } as unknown as TradeFrontmatter
   const status = fm.status ?? 'closed'
   const rMultiple = status === 'open' ? null : computeRMultiple(fm)
+  const header = FRONTMATTER_RE.exec(raw)?.[1] ?? ''
+  // 旧日志可从成交注释或本仓库的 USDT 线性合约记录识别结算币种。
+  const currency = typeof fm.pnlCurrency === 'string' ? fm.pnlCurrency.trim().toUpperCase() : ''
+  const annotated = /^pnl:.*#.*\b(USD|USDT)\b/m.exec(header)?.[1]
+  const linear = isLinearUsdt(fm.symbol, body)
   return {
     ...fm,
-    accountType: fm.accountType ?? (/# FXCM Demo 交割单 #\d+\b/.test(FRONTMATTER_RE.exec(raw)?.[1] ?? '') ? 'demo' : 'live'),
+    accountType: fm.accountType ?? (/# FXCM Demo 交割单 #\d+\b/.test(header) ? 'demo' : 'live'),
     id,
     status,
     body,
+    pnlCurrency: currency || annotated || (linear ? 'USDT' : undefined),
     rMultiple,
     plannedRR: computePlannedRR(fm),
     outcome: classifyOutcome(rMultiple),
