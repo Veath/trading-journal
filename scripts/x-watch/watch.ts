@@ -17,6 +17,7 @@ import {
   isPromotion,
   largePhoto,
   markSeen,
+  navigateTimeline,
   nextDelay,
   pageStatus,
   pickNew,
@@ -151,20 +152,7 @@ async function open(cdp: Cdp, url: string): Promise<'ready' | 'protected' | 'tra
   const path = new URL(url).pathname
   const handle = path.split('/')[1]
   const hard = Date.now() - lastHardLoad > HARD_EVERY
-  const navigated = await cdp
-    .evaluate(
-      ({ path, hard }) => {
-        document.querySelectorAll('article[data-testid="tweet"]').forEach((a) => a.setAttribute('data-xw-old', ''))
-        // 已在目标页时站内跳转不会重新拉数据，只能整页刷新
-        if (hard || location.hostname !== 'x.com' || location.pathname === path || !document.querySelector('[data-testid="primaryColumn"]'))
-          return false
-        history.pushState({}, '', path)
-        dispatchEvent(new PopStateEvent('popstate', { state: {} }))
-        return true
-      },
-      { path, hard },
-    )
-    .catch(() => false)
+  const navigated = await cdp.evaluate(navigateTimeline, { path, hard }).catch(() => false)
   if (!navigated) {
     await cdp.send('Page.navigate', { url })
     lastHardLoad = Date.now()

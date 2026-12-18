@@ -25,10 +25,30 @@ const MAX_SEEN = 300
 
 export const stateKey = (handle: string, source: Source) => `${handle.toLowerCase()}/${source}`
 
+// 以下页面函数由 Cdp.evaluate 逐个序列化，不能引用模块作用域的常量或函数。
+export function navigateTimeline({ path, hard }: { path: string; hard: boolean }): boolean {
+  const posts = document.querySelectorAll(
+    'article[data-testid="tweet"], main [role="article"][data-href*="/status/"], main [data-navigation-stop]:not([role]) > article',
+  )
+  posts.forEach((a) => a.setAttribute('data-xw-old', ''))
+  if (hard || location.hostname !== 'x.com' || location.pathname === path) return false
+  if (document.querySelector('[data-testid="primaryColumn"]')) {
+    history.pushState({}, '', path)
+    dispatchEvent(new PopStateEvent('popstate', { state: {} }))
+    return true
+  }
+  // 新版使用页面自己的标签链接，跨账号没有对应标签时交给 Page.navigate。
+  const tab = [...document.querySelectorAll<HTMLAnchorElement>('main a[role="tab"]')]
+    .find((a) => a.getAttribute('href') === path)
+  if (!tab) return false
+  tab.click()
+  return true
+}
+
 /** 在浏览器里执行：采集前将 X 自动翻译的帖子切回原文。 */
 export async function restoreOriginalText(): Promise<boolean> {
   const originalButtons = () =>
-    [...document.querySelectorAll<HTMLElement>('article[data-testid="tweet"] button, article[data-testid="tweet"] [role="button"]')].filter(
+    [...document.querySelectorAll<HTMLElement>(':is(article[data-testid="tweet"], main article) :is(button, [role="button"])')].filter(
       (button) => /^(?:show original|显示原文|顯示原文)$/i.test((button.getAttribute('aria-label') || button.textContent || '').trim()),
     )
   const clicked = new WeakSet<HTMLElement>()
@@ -52,6 +72,9 @@ export async function restoreOriginalText(): Promise<boolean> {
  * 只取作者是 handle 的推文；转推的链接指向原作者，会被自然排除。
  */
 export function extractTimeline(handle: string): Post[] {
+  // 新版的「显示更多」按钮在正文内部，计入字数会让短一些的补全文本被误丢弃。
+  const showMore = (el: Element) =>
+    el.matches('button, [role="button"], a') && /^(show more|显示更多|顯示更多|展开|展開)$/i.test(el.textContent?.trim() ?? '')
   // 逐节点拼正文：innerText 会在 @提及 前后多出换行，也会丢掉用 <img> 显示的 emoji
   const textOf = (el: Element | null | undefined): string => {
     let s = ''
@@ -59,6 +82,7 @@ export function extractTimeline(handle: string): Post[] {
       if (n.nodeType === Node.TEXT_NODE) s += n.nodeValue
       else if (n.nodeName === 'IMG') s += (n as HTMLImageElement).alt
       else if (n.nodeName === 'BR') s += '\n'
+      else if (n.nodeType === Node.ELEMENT_NODE && showMore(n as Element)) return
       else n.childNodes.forEach(walk)
     }
     if (el) walk(el)
@@ -70,35 +94,58 @@ export function extractTimeline(handle: string): Post[] {
     return !!col && [...col.querySelectorAll('div')].some((d) => getComputedStyle(d).width === '2px')
   }
 
-  const rows = [...document.querySelectorAll('article[data-testid="tweet"]')].map((art) => {
-    const timeEl = art.querySelector('time')
-    const m = (timeEl?.closest('a')?.getAttribute('href') ?? '').match(/^\/([^/]+)\/status\/(\d+)/)
+  // 新版引用帖也包含 article、作者、正文和图片。只把外层状态链接作为时间线记录。
+  const embedded = '[data-slot="embedded-tweet-frame"]'
+  const selector = 'article[data-testid="tweet"], main [role="article"][data-href*="/status/"]'
+  const rows = [...document.querySelectorAll(selector)].filter((art) => !art.hasAttribute('data-xw-old')).map((art) => {
+    const modern = art.hasAttribute('data-href')
+    const time = art.querySelector('time')
+    const href = art.getAttribute('data-href') ?? time?.closest('a')?.getAttribute('href') ?? ''
+    const m = href.match(/^\/(\w+)\/status\/(\d+)(?:[/?#]|$)/)
+    let date = time?.getAttribute('datetime') ?? ''
+    // 新版通常只显示「7h」。Snowflake 高位是自 X 纪元以来的毫秒数，不能先转 Number。
+    if (!date && m && /^\d{16,19}$/.test(m[2])) {
+      date = new Date(Number(BigInt(m[2]) >> 22n) + 1288834974657).toISOString()
+    }
+    const name = textOf(art.querySelector(modern ? 'a[href^="/"] [dir="auto"]' : '[data-testid="User-Name"] a'))
     const texts = art.querySelectorAll('[data-testid="tweetText"]')
-    // User-Name 里第一个链接是昵称（引用推文的 User-Name 在后面，不会先匹配到）
-    const name = textOf(art.querySelector('[data-testid="User-Name"] a'))
-    return { art, timeEl, m, name, text: textOf(texts[0]), quote: textOf(texts[1]) }
+    const body = modern ? [...art.querySelectorAll('div[lang]')].find((el) => !el.closest(embedded)) : texts[0]
+    const quote = modern ? art.querySelector(embedded)?.querySelector('div[lang]') : texts[1]
+    return { art, modern, m, date, name, text: textOf(body), quote: textOf(quote) }
   })
 
   const out: Post[] = []
-  rows.forEach(({ art, timeEl, m, name, text, quote }, i) => {
-    if (!timeEl || !m || m[1].toLowerCase() !== handle.toLowerCase()) return
+  rows.forEach(({ art, modern, m, date, name, text, quote }, i) => {
+    if (!m || !date || m[1].toLowerCase() !== handle.toLowerCase()) return
     const prev = rows[i - 1]
-    const parent = prev?.m && linkedBelow(prev.art) ? { handle: prev.m[1], name: prev.name, text: prev.text } : null
+    // 新版把同一个对话串放进同一个 li，不跨列表项猜测上文。
+    const linked = prev && (modern
+      ? art.previousElementSibling === prev.art && !!art.closest('li')
+      : linkedBelow(prev.art))
+    const parent = linked && prev.m ? { handle: prev.m[1], name: prev.name, text: prev.text } : null
     const replyLine = [...art.querySelectorAll<HTMLElement>('div')].find((d) => /^(Replying to|回复)\s*@/.test(d.innerText ?? ''))
-    const card = art.querySelector<HTMLElement>('[data-testid="card.wrapper"]')
+    const card = modern
+      ? [...art.querySelectorAll<HTMLElement>('a[href^="https://t.co/"]')].find((a) => !a.closest('div[lang]') && !a.closest(embedded))
+      : art.querySelector<HTMLElement>('[data-testid="card.wrapper"]')
+    const photos = art.querySelectorAll<HTMLImageElement>(
+      modern ? 'img[src^="https://pbs.twimg.com/media/"]' : '[data-testid="tweetPhoto"] img',
+    )
+    const truncated = modern
+      ? [...art.querySelectorAll('button, [role="button"], a')].some((el) => !el.closest(embedded) && showMore(el))
+      : !!art.querySelector('[data-testid="tweet-text-show-more-link"]')
     out.push({
       id: m[2],
       handle: m[1],
       name,
-      date: timeEl.getAttribute('datetime') ?? '',
+      date,
       text,
       quote,
       replyTo: replyLine?.innerText.match(/@(\w+)/)?.[1] ?? '',
       parent,
       card: card ? (card.innerText.split('\n').map((s) => s.trim()).filter(Boolean).at(-1) ?? '') : '',
-      photos: [...art.querySelectorAll<HTMLImageElement>('[data-testid="tweetPhoto"] img')].map((img) => img.src),
-      hasVideo: !!art.querySelector('video, [data-testid="videoPlayer"]'),
-      truncated: !!art.querySelector('[data-testid="tweet-text-show-more-link"]'),
+      photos: [...photos].filter((img) => !img.closest(embedded)).map((img) => img.src),
+      hasVideo: [...art.querySelectorAll('video, [data-testid="videoPlayer"]')].some((el) => !el.closest(embedded)),
+      truncated,
     })
   })
   return out
@@ -117,8 +164,11 @@ export function extractFullText(head: string): string {
     walk(el)
     return s.trim()
   }
-  for (const art of document.querySelectorAll('article[data-testid="tweet"]')) {
-    const el = art.querySelector('[data-testid="tweetText"]')
+  // 新版详情页的主帖没有 role="article"，回复和嵌套引用不参与补全。
+  for (const art of document.querySelectorAll('article[data-testid="tweet"], main [data-navigation-stop]:not([role]) > article')) {
+    if (art.hasAttribute('data-xw-old')) continue
+    const el = art.querySelector('[data-testid="tweetText"]') ??
+      [...art.querySelectorAll('div[lang]')].find((node) => !node.closest('[data-slot="embedded-tweet-frame"]'))
     if (!el || art.querySelector('[data-testid="tweet-text-show-more-link"]')) continue
     const text = textOf(el)
     if (text.startsWith(head)) return text
@@ -131,9 +181,12 @@ export function extractFullText(head: string): string {
  * fresh = 没有被标记成「跳转前就在」的推文数（跳转前给旧推文加 data-xw-old，避免把上一页的内容当成新页面）。
  */
 export function pageStatus(handle: string): { challenge: boolean; fresh: number; protected: boolean } {
-  // 正常的 X 页面也会注入 /cdn-cgi/challenge-platform/ 脚本，不能当特征；验证页上没有 X 的应用（#react-root）
+  const posts = document.querySelectorAll(
+    'article[data-testid="tweet"]:not([data-xw-old]), main [role="article"][data-href*="/status/"]:not([data-xw-old]), main [data-navigation-stop]:not([role]) > article:not([data-xw-old])',
+  )
+  // 新版没有 #react-root。不要把正文中的「请稍候」当作 Cloudflare 提示。
   const challenge =
-    !document.querySelector('#react-root') &&
+    !posts.length && !document.querySelector('#react-root') &&
     ('_cf_chl_opt' in window ||
       /just a moment|安全验证|security verification|请稍候/i.test(document.title + ' ' + (document.body?.innerText ?? '').slice(0, 300)) ||
       !!document.querySelector('iframe[src*="challenges.cloudflare.com"], #challenge-form, .cf-turnstile'))
@@ -144,7 +197,7 @@ export function pageStatus(handle: string): { challenge: boolean; fresh: number;
     noticeHandle?.toLowerCase() === handle.toLowerCase() && !!notice?.querySelector('a[href$="/articles/14016"]')
   return {
     challenge,
-    fresh: document.querySelectorAll('article[data-testid="tweet"]:not([data-xw-old])').length,
+    fresh: posts.length,
     protected: protectedPosts,
   }
 }
